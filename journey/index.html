@@ -87,7 +87,10 @@
   .card img { width:220px; max-width:80%; }
   .card h1 { font-size:21px; margin:12px 0 6px; line-height:1.5; } .card p { margin:4px 0; color:#4b6b5e; font-size:15px; }
   .card button { margin-top:14px; font:800 17px Tajawal, system-ui, sans-serif; background:var(--brand); color:#fff; border:0; border-radius:12px; padding:12px 30px; cursor:pointer; }
-  #status { font-size:13px; color:#888; margin-top:8px; direction:ltr; }
+  #status { font-size:14px; color:#4b6b5e; margin-top:10px; }
+  .card button:disabled { opacity:.45; cursor:default; }
+  #bar { height:6px; border-radius:3px; background:#e4efe9; margin-top:8px; overflow:hidden; }
+  #bar i { display:block; height:100%; width:0; background:var(--mint); transition:width .3s; }
   .card .row2 { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
   .row span { line-height:1.4; }
   /* Phones: compact top bar, subtitles that stay off the phone, smaller cards */
@@ -254,7 +257,7 @@
   <p style="font-size:13px">القصة تمشي لحالها · اضغطي على الجوال لما يطلب · اسحبي بالماوس عشان تشوفين حواليك · في VR وجّهي الليزر واضغطي Trigger</p>
   <div class="row2"><button id="goVR" disabled style="background:var(--brand)">ادخل VR 🥽</button><button id="go" disabled>ابدأ في المتصفح</button><button id="goAuto" disabled style="background:#2FB48A;color:#06120d">▶ تشغيل تلقائي</button></div>
   <p style="font-size:13px;margin-top:10px">«تشغيل تلقائي» يمشّي القصة لحالها ويختار الخيارات بدالك (مناسب للعرض).</p>
-  <div id="status">Loading…</div>
+  <div id="status">جاري التحميل…</div><div id="bar"><i></i></div>
 </div></div>
 <div class="overlay" id="endCard" style="display:none"><div class="card">
   <img src="assets/branding/carehub_logo.png" alt="Care Hub">
@@ -329,7 +332,7 @@ function canvasPlane(w, h, draw, px = 1024) {
   mesh.userData.redraw = () => { draw(cnv.getContext('2d'), cnv.width, cnv.height); t.needsUpdate = true; };
   return mesh;
 }
-const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+const loadImg = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error('image ' + src)); i.src = src; });
 const logoImg = await loadImg('assets/branding/carehub_logo.png');
 // Shrink a font until the line fits the width, then draw it (keeps every sign readable whatever the wording)
 function fitText(c, text, x, y, maxW, weight, size, minSize = 18) {
@@ -460,8 +463,11 @@ function fit(root, { len, height }) {
   root.position.sub(new THREE.Vector3(c.x / g.scale.x, b.min.y / g.scale.x, c.z / g.scale.x));
   return g;
 }
+// Download progress for the start card: bytes per file, summed
+const prog = {}; const progEl = document.getElementById('bar').firstElementChild;
+function onProg(path) { return e => { prog[path] = [e.loaded, e.total || e.loaded]; let l = 0, t = 0; for (const [a, b] of Object.values(prog)) { l += a; t += b; } const pct = t ? Math.round(l / t * 100) : 0; progEl.style.width = pct + '%'; statusEl.textContent = (LANG === 'ar' ? 'جاري تحميل المشهد… ' : 'Loading the scene… ') + pct + '%'; }; }
 async function place(path, x, z, face, size, kind = 'furniture') {
-  const res = await gltf.loadAsync(path);
+  const res = await gltf.loadAsync(path, onProg(path));
   res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
   const holder = new THREE.Group();
   holder.position.set(x, 0, z);
@@ -473,17 +479,22 @@ async function place(path, x, z, face, size, kind = 'furniture') {
 const W = n => `assets/models/${n}.glb`;
 const people = {};
 const statusEl = document.getElementById('status');
-await Promise.all([
+// The living room is all you see for the first minute, so only it blocks the start card (and never for more than 90 s).
+// The clinic models download in the background; the story waits for them right before the first cut to the clinic.
+const homeReady = Promise.all([
   place(W('sofa'), 0.2, -2.55, 180, { len: 2.6 }),
   place(W('coffee_table'), 0.3, -1.05, 0, { len: 1.0 }),
   place(W('tv_unit'), -3.6, -0.6, -90, { len: 2.0 }),
   place(W('plant'), -3.5, -2.75, 0, { height: 1.6 }),
   place(W('plant'), 3.45, -2.8, 0, { height: 1.4 }),
+]).catch(e => console.warn('home model failed', e));
+const clinicReady = Promise.all([
   place(W('receptionist'), CX + 0.35, -5.25, 0, { height: 1.65 }, 'person').then(g => { people.lama = g; }),
   place(W('waiting_seats'), CX - 4.3, 0.6, 0, { len: 1.9 }), place(W('waiting_seats'), CX - 4.3, 2.4, 180, { len: 1.9 }),
   place(W('waiting_seats'), CX + 4.3, 0.6, 0, { len: 1.9 }),
   place(W('plant'), CX - 5.4, -5.9, 0, { height: 1.7 }), place(W('plant'), CX + 5.4, -5.9, 0, { height: 1.7 }), place(W('plant'), CX + 5.4, 3.3, 0, { height: 1.5 }),
-]).catch(e => console.warn('model failed', e));
+]).catch(e => console.warn('clinic model failed', e));
+await Promise.race([homeReady, wait(90000)]);
 
 // ------------------------------------------------------------------ camera ---
 // First person. Each set has an eye position and a few look targets; `focus` picks which one the view drifts to.
@@ -700,6 +711,7 @@ async function story() {
   focus = 'room'; await wait(400);
   for (const line of S.home_after_voucher) await speakScene(line);
   subEl.style.display = 'none';
+  statusEl.textContent = ''; await Promise.race([clinicReady, wait(120000)]);
   await transition(S.captions.to_clinic_cut, () => setView('clinicCut'));   // scene 3
   await wait(400);
   for (const line of S.clinic_notify) await speakScene(line);
@@ -722,7 +734,7 @@ document.getElementById('replay').onclick = () => story();
 const langBtn = document.getElementById('lang');
 function setLang(l) { LANG = l; langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; setAuto(AUTO); }
 langBtn.onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
-statusEl.textContent = '';
+statusEl.textContent = LANG === 'ar' ? 'جاهز' : 'Ready'; progEl.style.width = '100%';
 
 // --------------------------------------------------------------- VR panels ---
 // Inside the headset the HTML is invisible, so the subtitles, the phone app, the transition caption and the end card

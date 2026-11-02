@@ -63,7 +63,9 @@
   #go { background:var(--brand-dark); color:#fff; }
   #goVR { background:var(--brand); color:#fff; }
   #start button:disabled { opacity:.45; }
-  #status { font-size:20px; color:#888; margin-top:14px; direction:ltr; }
+  #status { font-size:18px; color:#4b6b5e; margin-top:14px; }
+  #bar { height:8px; border-radius:4px; background:#e4efe9; margin-top:10px; overflow:hidden; }
+  #bar i { display:block; height:100%; width:0; background:#2FB48A; transition:width .3s; }
   /* Phones and small tablets: smaller bars, dialogue and cards so nothing overflows */
   @media (max-width: 820px) {
     #top { top:10px; left:10px; right:10px; flex-wrap:wrap; gap:6px; }
@@ -150,7 +152,7 @@
     <button id="goVR" disabled>ادخل VR 🥽</button>
     <button id="go" disabled>ابدأ في المتصفح</button>
   </div>
-  <div id="status">Loading…</div>
+  <div id="status">جاري التحميل…</div><div id="bar"><i></i></div>
 </div></div>
 <div id="endCard"><div class="card">
   <img src="assets/branding/carehub_logo.png" alt="Care Hub كيرهب">
@@ -279,7 +281,7 @@ function canvasPlane(w, h, draw, px = 1024) {
   mesh.userData.redraw = () => { draw(cnv.getContext('2d'), cnv.width, cnv.height); t.needsUpdate = true; };
   return mesh;
 }
-const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+const loadImg = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error('image ' + src)); i.src = src; });
 // Shrink a font until the line fits the width, then draw it (keeps every sign readable whatever the wording)
 function fitText(c, text, x, y, maxW, weight, size, minSize = 18) {
   do c.font = `${weight} ${size}px Tajawal, sans-serif`; while (c.measureText(text).width > maxW && --size > minSize);
@@ -443,8 +445,11 @@ function fit(root, { len, height }) {
   return g;
 }
 // face: direction the model's front looks, degrees around Y (0 = +z, towards the entrance).
+// Download progress for the start card: bytes per file, summed (the three characters are ~17 MB each)
+const prog = {};
+function onProg(path) { return e => { prog[path] = [e.loaded, e.total || e.loaded]; let l = 0, t = 0; for (const [a, b] of Object.values(prog)) { l += a; t += b; } const pct = t ? Math.round(l / t * 100) : 0; document.querySelector('#bar i').style.width = pct + '%'; document.getElementById('status').textContent = (LANG === 'ar' ? 'جاري تحميل العيادة… ' : 'Loading the clinic… ') + pct + '%'; }; }
 async function place(file, x, z, face, size, collide = true) {
-  const res = await gltf.loadAsync(`assets/models/${file}.glb`);
+  const res = await gltf.loadAsync(`assets/models/${file}.glb`, onProg(file));
   res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const holder = new THREE.Group();
   holder.position.set(x, 0, z);
@@ -456,7 +461,7 @@ async function place(file, x, z, face, size, collide = true) {
 
 // People (Meshy characters face +z already)
 async function loadCharacter(c) {
-  const res = await gltf.loadAsync(c.model);
+  const res = await gltf.loadAsync(c.model, onProg(c.model));
   res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   c.group = new THREE.Group();
   c.group.add(fit(res.scene, { height: c.height }));
@@ -681,8 +686,8 @@ async function enterVR() {
 }
 document.getElementById('vrTop').onclick = enterVR;
 const statusEl = document.getElementById('status'), goBtn = document.getElementById('go'), goVRBtn = document.getElementById('goVR');
-statusEl.textContent = 'Loading Care Hub clinic…';
-await Promise.all([
+statusEl.textContent = 'جاري تحميل العيادة…';
+const allModels = Promise.all([
   ...CHARACTERS.map(loadCharacter),
   place('waiting_seats', -7.0, 0.5, 0, { len: 1.9 }), place('waiting_seats', -4.25, 0.5, 0, { len: 1.9 }),
   place('waiting_seats', -7.0, 3.0, 180, { len: 1.9 }), place('waiting_seats', -4.25, 3.0, 180, { len: 1.9 }),
@@ -691,7 +696,8 @@ await Promise.all([
   place('wheelchair', -8.6, 4.9, 120, { height: 0.95 }), place('wheelchair', -8.1, 4.1, 120, { height: 0.95 }),
   place('plant', -2.6, 1.75, 0, { height: 1.2 }),
 ]).catch(e => console.warn('Some models failed', e));
-statusEl.textContent = '';
+await Promise.race([allModels, new Promise(r => setTimeout(r, 120000))]);   // never block the start card for more than 2 min
+statusEl.textContent = LANG === 'ar' ? 'جاهز' : 'Ready'; document.querySelector('#bar i').style.width = '100%';
 goBtn.disabled = goVRBtn.disabled = false;
 function begin() {
   document.getElementById('start').style.display = 'none';
