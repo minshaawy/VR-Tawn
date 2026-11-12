@@ -144,7 +144,6 @@ const CARS = [   // Models/purchased/cars.json, shrunk for the web
   { file: 'mercedes_gls580', name: 'Mercedes-Benz GLS 580', len: 5.21, pos: [-5.6, -4.2] },
   { file: 'dodge_challenger', name: 'Dodge Challenger', len: 5.02, pos: [5.6, -4.2] },
   { file: 'mercedes_amg_c63', name: 'Mercedes-AMG C63', len: 4.75, pos: [-5.6, 3.6] },
-  { file: 'mclaren_senna', name: 'McLaren Senna', len: 4.74, pos: [5.6, 3.6] },
 ];
 for (const c of CHARACTERS) c.data = await (await fetch(c.dialog)).json();
 await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal'), document.fonts.load('800 64px Tajawal')]).catch(() => {});
