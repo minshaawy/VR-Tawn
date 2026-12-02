@@ -10,8 +10,8 @@
   },
   "greeting": {
     "id": "greeting",
-    "ar": "هلا وغلا، أنا الدكتورة ريم القحطاني. إنتي جاية بقسيمة كيرهب لتنظيف الأسنان، صح؟",
-    "en": "Welcome, I'm Dr. Reem Al-Qahtani. You're here with a Care Hub voucher for teeth cleaning, right?"
+    "ar": "هلا وغلا، أنا الدكتورة ريم القحطاني. جايتنا بقسيمة كيرهب لتنظيف الأسنان، صح؟ تفضلي ارتاحي.",
+    "en": "Welcome, I'm Dr. Reem Al-Qahtani. You're here with a Care Hub voucher for teeth cleaning, right? Make yourself comfortable."
   },
   "rounds": [
     {
@@ -23,34 +23,34 @@
         {
           "id": "n1a",
           "q": {
-            "ar": "الخدمة بقسيمة كيرهب نفس الخدمة العادية؟",
-            "en": "Is the Care Hub voucher service the same as the regular one?"
+            "ar": "فيه فرق في الخدمة لأني جاية بخصم؟",
+            "en": "Is the service different because I came with a discount?"
           },
           "a": {
-            "ar": "نفس الخدمة ونفس الجودة بالضبط. الفرق بس إن السعر هو سعر كيرهب اللي متفقين عليه مع العيادة، 200 ريال بدل 300.",
-            "en": "Exactly the same service and quality. The difference is the price: the Care Hub rate agreed with the clinic, 200 riyals instead of 300."
+            "ar": "أبداً، نفس الخدمة ونفس الجودة بالضبط. الفرق بس في السعر: 200 ريال بدل 300.",
+            "en": "Not at all, exactly the same service and quality. The only difference is the price: 200 riyals instead of 300."
           }
         },
         {
           "id": "n1b",
           "q": {
-            "ar": "في التطبيق كان في خيار «أي طبيب بسعر كيرهب» وخيار باسمك، وش الفرق؟",
-            "en": "The app had “any doctor at the Care Hub price” and an option with your name. What's the difference?"
+            "ar": "التنظيف يوجع؟",
+            "en": "Does the cleaning hurt?"
           },
           "a": {
-            "ar": "خيار «أي طبيب بسعر كيرهب» يعني العيادة تحدد لك الطبيب وقت ما تنسّق الموعد بالسعر المخفض، وخيار اسمي يحجز لك معي أنا بالذات بسعر 300. واليوم أنا اللي متوفرة، يعني حصلتي عليّ بسعر كيرهب!",
-            "en": "“Any doctor at the Care Hub price” means the clinic assigns the doctor when booking, at the discounted rate. My named option books me specifically at 300. Today I'm the one available, so you got me at the Care Hub price!"
+            "ar": "لا أبداً، يمكن تحسّين بحساسية خفيفة بس. ننظف الجير ونلمّع الأسنان في حوالي نص ساعة.",
+            "en": "Not at all, maybe slight sensitivity. We remove tartar and polish your teeth in about half an hour."
           }
         },
         {
           "id": "n1c",
           "q": {
-            "ar": "كم تاخذ جلسة التنظيف؟",
-            "en": "How long does the cleaning take?"
+            "ar": "ليش السعر كان أعلى لما اخترت اسمك في التطبيق؟",
+            "en": "Why was the price higher when I picked your name in the app?"
           },
           "a": {
-            "ar": "تقريباً 30 دقيقة، ننظف الجير ونلمّع الأسنان، وما فيها أي ألم.",
-            "en": "About 30 minutes. We remove the tartar and polish the teeth, and it doesn't hurt."
+            "ar": "خيار «أي طبيب بسعر كيرهب» العيادة تحدد فيه الطبيب، وخيار اسمي يحجز معي بالذات بـ 300. واليوم أنا المتوفرة، يعني جيتيني بسعر كيرهب!",
+            "en": "With “Any doctor at the Care Hub price” the clinic assigns the doctor; choosing my name books me specifically at 300. Today I'm the one available, so you got me at the Care Hub price!"
           }
         }
       ]
@@ -64,34 +64,34 @@
         {
           "id": "n2a",
           "q": {
-            "ar": "أقدر أضيف تبييض؟",
-            "en": "Can I add whitening?"
+            "ar": "كل كم شهر لازم أنظّف؟",
+            "en": "How often should I get a cleaning?"
           },
           "a": {
-            "ar": "أكيد. التبييض خدمة ثانية في كيرهب ولها قسيمة لحالها. تطلعينها من التطبيق والاستقبال يرتّب لك الموعد.",
-            "en": "Of course. Whitening is a separate Care Hub service with its own voucher. Issue it in the app and reception will arrange the appointment."
+            "ar": "كل ستة شهور. وقتها تاخذين قسيمة جديدة من كيرهب، والعيادة تتصل عليك تحدد الموعد.",
+            "en": "Every six months. Then you get a new Care Hub voucher, and the clinic calls you to set the date."
           }
         },
         {
           "id": "n2b",
           "q": {
-            "ar": "متى أرجع للتنظيف؟",
-            "en": "When should I come back for a cleaning?"
+            "ar": "أقدر أسوي تبييض بنفس الجلسة؟",
+            "en": "Can I do whitening in the same session?"
           },
           "a": {
-            "ar": "كل 6 شهور. وقتها تاخذين قسيمة جديدة من كيرهب، والعيادة تتصل عليك عشان تحدد الموعد.",
-            "en": "Every 6 months. Get a new Care Hub voucher then, and the clinic will call you to set the appointment."
+            "ar": "التبييض خدمة ثانية ولها قسيمة لحالها في كيرهب. تطلّعينها من التطبيق، والاستقبال يرتّب لك موعد.",
+            "en": "Whitening is a separate service with its own Care Hub voucher. Get it in the app and reception will arrange a time."
           }
         },
         {
           "id": "n2c",
           "q": {
-            "ar": "في نصايح بعد الجلسة؟",
-            "en": "Any advice after the session?"
+            "ar": "وش أسوي بعد التنظيف؟",
+            "en": "What should I do after the cleaning?"
           },
           "a": {
-            "ar": "ابعدي عن القهوة والشاي أول 24 ساعة، واستخدمي الفرشاة والخيط كل يوم. وتابعي عروض كيرهب للفحص الدوري.",
-            "en": "Avoid coffee and tea for the first 24 hours, brush and floss daily, and keep an eye on Care Hub offers for your check-ups."
+            "ar": "خففي القهوة والشاي أول أربع وعشرين ساعة، واستخدمي الفرشاة والخيط كل يوم.",
+            "en": "Go easy on coffee and tea for the first twenty-four hours, and brush and floss every day."
           }
         }
       ]
@@ -99,7 +99,7 @@
   ],
   "closing": {
     "id": "closing",
-    "ar": "خلاص، أشوفك داخل بعد شوي. ابتسامتك بتصير أحلى!",
-    "en": "Great, see you inside shortly. Your smile is about to get even better!"
+    "ar": "تفضلي على الكرسي... ابتسامتك بتصير أحلى!",
+    "en": "Have a seat in the chair... your smile is about to get even brighter!"
   }
 }

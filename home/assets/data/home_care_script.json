@@ -36,56 +36,56 @@
     {
       "id": "f1",
       "who": "father",
-      "ar": "آه يا ولدي... والله إني تعبان اليوم، وحاس بحرارة ودوخة.",
-      "en": "Oh my son... I'm really unwell today. I feel feverish and dizzy."
+      "ar": "يا ولدي... والله إني تعبان اليوم، فيني حرارة ودوخة.",
+      "en": "My son... I'm really unwell today, I have a fever and I feel dizzy."
     },
     {
       "id": "s1",
       "who": "son",
-      "ar": "سلامتك يبه! يلا نروح المستشفى نكشف عليك.",
-      "en": "Get well, Dad! Come on, let's go to the hospital and get you checked."
+      "ar": "سلامتك يبه، ما تشوف شر! قم نوديك المستشفى.",
+      "en": "Get well, Dad! Come on, let's take you to the hospital."
     },
     {
       "id": "f2",
       "who": "father",
-      "ar": "ما أقدر يا ولدي... تعبان وما فيني حيل أنزل وأطلع.",
-      "en": "I can't, son... I'm too tired to go out."
+      "ar": "ما فيني حيل يا ولدي... ما أقدر أطلع ولا أنتظر هناك.",
+      "en": "I have no strength, son... I can't go out and wait there."
     },
     {
       "id": "s2",
       "who": "son",
-      "ar": "ولا يهمك يبه، عندنا خدمة الاستشارة الطبية عن بُعد من التعاونية. تكلّم الدكتور بالفيديو وإنت مرتاح في البيت.",
-      "en": "Don't worry, Dad. We have Tawuniya's remote medical consultation — you can see a doctor by video from home."
+      "ar": "ولا يهمك يبه، من تطبيق التعاونية نطلب استشارة طبية عن بُعد. تكلّم الدكتور بالفيديو وإنت مرتاح في مكانك.",
+      "en": "Don't worry, Dad. We can request a remote medical consultation from the Tawuniya app. You can talk to the doctor by video right where you are."
     },
     {
       "id": "f3",
       "who": "father",
-      "ar": "صدق؟ زين، خلنا نجرّب.",
-      "en": "Really? Alright, let's try it."
+      "ar": "صدق يا ولدي؟ زين، خلنا نجرّب.",
+      "en": "Really, son? Alright, let's try it."
     }
   ],
   "call": {
     "greeting": {
       "id": "d1",
       "who": "doctor",
-      "ar": "السلام عليكم يا عم أبو محمد، أنا الدكتور خالد. سلامات، وش تحس فيه؟",
-      "en": "Peace be upon you, Abu Mohammed. I'm Dr. Khalid. What are you feeling?"
+      "ar": "السلام عليكم يا عم أبو محمد، معك الدكتور خالد. سلامات، وش تشتكي منه؟",
+      "en": "Peace be upon you, Abu Mohammed. This is Dr. Khalid. What's bothering you?"
     },
     "symptoms": [
       {
         "id": "d2a",
         "q": {
-          "ar": "حرارة وتعب عام من أمس",
-          "en": "Fever and general fatigue since yesterday"
+          "ar": "حرارة وتعب من أمس",
+          "en": "Fever and fatigue since yesterday"
         },
         "a": {
-          "ar": "الله يشفيك. الأعراض تدل على نزلة برد، بكتب لك خافض حرارة، وارتاح واشرب سوائل كثير.",
-          "en": "Get well soon. It looks like a cold — I'll prescribe a fever reducer. Rest and drink plenty of fluids."
+          "ar": "الله يشفيك. يمكن تكون نزلة برد، بكتب لك خافض حرارة، وارتاح واشرب سوايل كثير.",
+          "en": "May God heal you. It may be a cold. I'll prescribe a fever reducer; rest and drink plenty of fluids."
         },
         "rx": [
           {
-            "ar": "خافض حرارة · ٥٠٠ ملغ",
-            "en": "Fever reducer · 500 mg"
+            "ar": "خافض حرارة",
+            "en": "Fever reducer"
           },
           {
             "ar": "أملاح إماهة فموية",
@@ -97,11 +97,11 @@
         "id": "d2b",
         "q": {
           "ar": "كحة وألم في الحلق",
-          "en": "Cough and a sore throat"
+          "en": "Cough and sore throat"
         },
         "a": {
-          "ar": "سلامتك. واضح إنه التهاب بسيط في الحلق، بكتب لك دواء للكحة وغسول للحلق، وإذا زادت الحرارة كلّمنا.",
-          "en": "Get well. It looks like a mild throat infection — I'll prescribe cough medicine and a gargle. Call us if the fever rises."
+          "ar": "سلامتك. هذا التهاب بسيط في الحلق، بكتب لك شراب للكحة وغسول، وإذا ارتفعت الحرارة تواصل معنا.",
+          "en": "Get well. It's a mild throat infection. I'll prescribe a cough syrup and a gargle; if the fever rises, contact us."
         },
         "rx": [
           {
@@ -121,8 +121,8 @@
           "en": "Dizziness and headache"
         },
         "a": {
-          "ar": "سلامتك يا عم. لازم نقيس الضغط، وبكتب لك دواء للصداع، وإذا استمرت الدوخة لازم تزور الطوارئ.",
-          "en": "Get well. We need to check your blood pressure — I'll prescribe something for the headache. If the dizziness continues, please go to the ER."
+          "ar": "سلامتك يا عم. بكتب لك مسكّن للصداع، ولازم نتابع ضغطك. وإذا زادت الدوخة لا تتأخر، روح الطوارئ على طول.",
+          "en": "Get well, uncle. I'll prescribe a headache reliever and we need to monitor your blood pressure. If the dizziness gets worse, go to the ER right away."
         },
         "rx": [
           {
@@ -139,8 +139,8 @@
     "closing": {
       "id": "d3",
       "who": "doctor",
-      "ar": "الوصفة وصلتك الحين على التطبيق، وتقدر تختار توصيل الدواء لين البيت. الله يشفيك ويعافيك.",
-      "en": "Your prescription is in the app now, and you can have the medicine delivered home. Get well soon."
+      "ar": "الوصفة وصلتك الحين في تطبيق التعاونية، وتقدر تطلب توصيل الدوا لين باب البيت. الله يشفيك ويعافيك.",
+      "en": "The prescription is now in your Tawuniya app, and you can have the medicine delivered to your door. Get well soon."
     }
   },
   "delivery": {
@@ -158,13 +158,13 @@
       "id": "f4",
       "who": "father",
       "ar": "الله يجزاك خير يا ولدي... والدكتور ما قصّر.",
-      "en": "May God reward you, son... the doctor was great."
+      "en": "God bless you, my son... and the doctor did a great job."
     },
     {
       "id": "s3",
       "who": "son",
-      "ar": "العفو يبه، صحتك أهم شي. والدوا جايك لين الباب.",
-      "en": "Anytime, Dad. Your health comes first — and the medicine is on its way to the door."
+      "ar": "العفو يبه، صحتك عندنا أهم شي. والدوا بيوصلك لين الباب.",
+      "en": "Don't mention it, Dad. Your health matters most to us. The medicine will come right to the door."
     }
   ]
 }

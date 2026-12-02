@@ -33,8 +33,9 @@
            box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 0 0 2px #333; position:relative; transform:translateY(85vh) rotate(-8deg);
            transition:transform .9s cubic-bezier(.2,.9,.3,1.05); }
   #phoneWrap.on #phone { transform:translateY(3vh) rotate(-2deg); }
-  #phoneWrap.ring #phone { animation:ring .5s infinite; }
-  @keyframes ring { 0%,100% { transform:translateY(3vh) rotate(-2deg); } 25% { transform:translateY(3vh) rotate(-3.5deg); } 75% { transform:translateY(3vh) rotate(-.5deg); } }
+  #phoneWrap.ring #phone { animation:ring 1.4s ease-in-out infinite; }
+  /* incoming call: a short gentle buzz, then still (no constant rattle) */
+  @keyframes ring { 0%,30%,100% { transform:translateY(3vh) rotate(-2deg); } 6%,18% { transform:translateY(3vh) rotate(-2.8deg); } 12%,24% { transform:translateY(3vh) rotate(-1.2deg); } }
   #island { position:absolute; top:20px; left:50%; transform:translateX(-50%); width:110px; height:30px; background:#000; border-radius:16px; z-index:5; }
   #app { width:100%; height:100%; border-radius:36px; overflow:hidden; background:#F4F8F6; color:#1a2a24; position:relative; }
   .screen { position:absolute; inset:0; display:none; flex-direction:column; padding:58px 18px 18px; box-sizing:border-box; overflow-y:auto; animation:in .35s ease; }
@@ -130,7 +131,7 @@
     <a class="tb" href="../">🏠 الرئيسية</a>
     <a class="tb" href="../carehub/" data-scene="../carehub/">🦷 عيادة كيرهب</a>
     <a class="tb" href="../reception/" data-scene="../reception/">🏥 الاستقبال</a>
-    <a class="tb" href="../home/" data-scene="../home/">👴 البيت</a>
+    <a class="tb" href="../home2/" data-scene="../home2/">👴 البيت</a>
     <button id="lang">English</button>
     <button id="autoTop" title="يشغّل القصة لحالها بدون لمس">▶ تلقائي: إيقاف</button>
     <button id="vrTop" class="vr">ادخل VR 🥽</button>
@@ -267,7 +268,7 @@
   <div class="row2">
     <a href="../carehub/" data-scene="../carehub/">🦷 عيادة كيرهب</a>
     <a href="../reception/" data-scene="../reception/">🏥 الاستقبال</a>
-    <a href="../home/" data-scene="../home/">👴 البيت</a>
+    <a href="../home2/" data-scene="../home2/">👴 البيت</a>
   </div>
 </div></div>
 
@@ -464,8 +465,8 @@ function fit(root, { len, height }) {
   return g;
 }
 // Download progress for the start card: bytes per file, summed
-const prog = {}; const progEl = document.getElementById('bar').firstElementChild;
-function onProg(path) { return e => { prog[path] = [e.loaded, e.total || e.loaded]; let l = 0, t = 0; for (const [a, b] of Object.values(prog)) { l += a; t += b; } const pct = t ? Math.round(l / t * 100) : 0; progEl.style.width = pct + '%'; statusEl.textContent = (LANG === 'ar' ? 'جاري تحميل المشهد… ' : 'Loading the scene… ') + pct + '%'; }; }
+const prog = {}; const progEl = document.getElementById('bar').firstElementChild; let loadedShown = false;
+function onProg(path) { return e => { prog[path] = [e.loaded, e.total || e.loaded]; let l = 0, t = 0; for (const [a, b] of Object.values(prog)) { l += a; t += b; } const pct = t ? Math.round(l / t * 100) : 0; if (loadedShown) return; progEl.style.width = pct + '%'; statusEl.textContent = (LANG === 'ar' ? 'جاري تحميل المشهد… ' : 'Loading the scene… ') + pct + '%'; }; }
 async function place(path, x, z, face, size, kind = 'furniture') {
   const res = await gltf.loadAsync(path, onProg(path));
   res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
@@ -734,7 +735,7 @@ document.getElementById('replay').onclick = () => story();
 const langBtn = document.getElementById('lang');
 function setLang(l) { LANG = l; langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; setAuto(AUTO); }
 langBtn.onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
-statusEl.textContent = LANG === 'ar' ? 'جاهز' : 'Ready'; progEl.style.width = '100%';
+statusEl.textContent = LANG === 'ar' ? 'جاهز' : 'Ready'; progEl.style.width = '100%'; loadedShown = true;
 
 // --------------------------------------------------------------- VR panels ---
 // Inside the headset the HTML is invisible, so the subtitles, the phone app, the transition caption and the end card
@@ -1002,21 +1003,23 @@ if (arrival({ setLang, enterVR: () => { begin(); enterVR(); } })) goVRBtn.focus(
 
 // ------------------------------------------------------------------- loop ---
 const clock = new THREE.Clock();
+let voiceLevel = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   const inXR = renderer.xr.isPresenting;
   if (!inXR) {
     if (!dragging && performance.now() - lastDrag > 2500) { yawOff *= 1 - Math.min(1, dt * 0.8); pitchOff *= 1 - Math.min(1, dt * 0.8); }
     camLook.lerp(LOOK[focus] || LOOK.room, Math.min(1, dt * 2.2));
-    camera.position.set(EYE.x + Math.sin(t * 0.5) * 0.01, EYE.y + Math.sin(t * 1.1) * 0.008, EYE.z);
+    camera.position.copy(EYE);   // steady: the old breathing sway read as shaking
     camera.lookAt(camLook);
     camera.rotateY(yawOff); camera.rotateX(pitchOff);
   }
-  const level = analyser ? (analyser.getByteFrequencyData(freq), freq.slice(2, 12).reduce((a, v) => a + v, 0) / (10 * 255)) : 0;
+  const raw = analyser ? (analyser.getByteFrequencyData(freq), freq.slice(2, 12).reduce((a, v) => a + v, 0) / (10 * 255)) : 0;
+  voiceLevel += (raw - voiceLevel) * Math.min(1, dt * 6);   // smoothed, so the nod follows the voice without twitching
   for (const [k, g] of Object.entries(people)) {
     const body = g.children[0];
     body.scale.y = body.scale.x * (1 + Math.sin(t * 1.6) * 0.004);
-    body.rotation.x = (speaking === k ? -level * 0.07 : 0) + Math.sin(t * 0.6) * 0.004;
+    body.rotation.x = (speaking === k ? -voiceLevel * 0.035 : 0) + Math.sin(t * 0.6) * 0.003;
     body.rotation.z = Math.sin(t * 0.45) * 0.01;
   }
   vrUpdate(t);

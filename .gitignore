@@ -1,2 +1,8 @@
 .DS_Store
 **/.DS_Store
+.env
+node_modules/
+
+# local generation logs (contain local paths)
+PROMPT_LOG.md
+images/son_avatar/prompts/.*

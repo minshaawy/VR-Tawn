@@ -1,5 +1,5 @@
 {
-  "_note": "PLACEHOLDER WORDING - must be reviewed by Tawuniya / the hospital before any public use. Audio files are generated from 'ar' into Web/media/reception/<id>.mp3.",
+  "_note": "must be reviewed by Tawuniya / the hospital before any public use. Audio files are generated from 'ar' into Web/media/reception/<id>.mp3.",
   "doctor_name": {
     "ar": "سارة",
     "en": "Sarah"
@@ -10,8 +10,8 @@
   },
   "greeting": {
     "id": "greeting",
-    "ar": "هلا والله، أهلاً فيك في المستشفى. كيف أقدر أخدمك؟",
-    "en": "Hello and welcome to the hospital. How can I help you?"
+    "ar": "هلا والله، حيّاك الله في المستشفى. أنا سارة من الاستقبال، وش أقدر أخدمك فيه؟",
+    "en": "Hello and welcome to the hospital. I'm Sarah at reception, how can I help you?"
   },
   "rounds": [
     {
@@ -23,34 +23,34 @@
         {
           "id": "r1a",
           "q": {
-            "ar": "عندي موعد، وين أسجّل؟",
-            "en": "I have an appointment — where do I check in?"
+            "ar": "أبي أسجّل، وش تحتاجين مني؟",
+            "en": "I want to check in, what do you need from me?"
           },
           "a": {
-            "ar": "حيّاك، عطني هويتك وبطاقة التعاونية الطبية، وأسجّلك الحين خلال دقيقة.",
-            "en": "Welcome — give me your ID and your Tawuniya medical card and I'll check you in within a minute."
+            "ar": "بس هويتك أو إقامتك. نتحقق من تأمينك مع التعاونية إلكترونياً برقم الهوية، فغالباً ما تحتاج البطاقة.",
+            "en": "Just your ID or iqama. We verify your Tawuniya cover electronically with your ID number, so usually no card is needed."
           }
         },
         {
           "id": "r1b",
           "q": {
-            "ar": "ما عندي موعد، أقدر أشوف دكتور اليوم؟",
-            "en": "I don't have an appointment — can I see a doctor today?"
+            "ar": "التعاونية تغطي الكشف هنا؟",
+            "en": "Does Tawuniya cover the visit here?"
           },
           "a": {
-            "ar": "أكيد، عندنا مواعيد متاحة اليوم. أحجز لك مع أقرب دكتور متوفر، والتحقق من تغطيتك يتم إلكترونياً برقم هويتك.",
-            "en": "Of course, we have slots today. I'll book you with the next available doctor and your insurance approval comes through electronically."
+            "ar": "إي نعم، المستشفى ضمن شبكة التعاونية. وتقدر تتأكد من شبكتك بنفسك من تطبيق التعاونية حسب فئة وثيقتك.",
+            "en": "Yes, the hospital is in Tawuniya's network. You can check your network yourself in the Tawuniya app, based on your policy class."
           }
         },
         {
           "id": "r1c",
           "q": {
-            "ar": "نسيت بطاقة التأمين، وش أسوي؟",
-            "en": "I forgot my insurance card — what do I do?"
+            "ar": "ولدي مضاف على تأميني، أقدر أسجّله؟",
+            "en": "My son is on my policy, can I check him in?"
           },
           "a": {
-            "ar": "ولا يهمك، افتح تطبيق التعاونية واعرض البطاقة الرقمية، أو أتحقق منها برقم هويتك.",
-            "en": "No problem — open the Tawuniya app and show your digital card, or I can verify it with your ID number."
+            "ar": "أكيد، إذا هو مضاف على وثيقتك. عطني رقم هويته، وتطلع لي تغطيته خلال ثواني.",
+            "en": "Of course, as long as he's on your policy. Give me his ID number and his cover shows up in seconds."
           }
         }
       ]
@@ -64,34 +64,34 @@
         {
           "id": "r2a",
           "q": {
-            "ar": "كم مدة الانتظار تقريباً؟",
-            "en": "About how long is the wait?"
+            "ar": "فيه مبلغ أدفعه من جيبي؟",
+            "en": "Do I pay anything out of pocket?"
           },
           "a": {
-            "ar": "الانتظار حوالي عشر دقائق، وبيطلع رقمك على الشاشة فوق، وتجيك رسالة على جوالك.",
-            "en": "About ten minutes. Your number will show on the screen above, and you'll get a text message."
+            "ar": "ممكن يكون فيه نسبة تحمّل بسيطة على الكشف حسب فئة وثيقتك، وأقولك كم بالضبط قبل ما تدخل عند الدكتور.",
+            "en": "There may be a small co-payment on the visit depending on your policy class, and I'll tell you exactly how much before you see the doctor."
           }
         },
         {
           "id": "r2b",
           "q": {
-            "ar": "وين الصيدلية؟",
-            "en": "Where is the pharmacy?"
+            "ar": "لو الدكتور طلب تحاليل أو أشعة؟",
+            "en": "What if the doctor orders tests or an X-ray?"
           },
           "a": {
-            "ar": "الصيدلية على يمينك بعد العيادات، وتقدر تصرف أدويتك من أي صيدلية معتمدة ضمن شبكة التعاونية.",
-            "en": "The pharmacy is on your right past the clinics — or order home delivery from the app."
+            "ar": "إذا احتاجت موافقة نرسلها للتعاونية إلكترونياً، وحسب أنظمة مجلس الضمان الصحي يوصلنا الرد خلال ستين دقيقة بالكثير.",
+            "en": "If it needs approval we send it to Tawuniya electronically, and under Council of Health Insurance rules the reply comes within sixty minutes at most."
           }
         },
         {
           "id": "r2c",
           "q": {
-            "ar": "هل في رسوم أدفعها؟",
-            "en": "Are there any fees to pay?"
+            "ar": "وين أصرف الوصفة؟",
+            "en": "Where do I fill my prescription?"
           },
           "a": {
-            "ar": "حسب وثيقتك ممكن يكون في نسبة تحمّل على الكشف، وأوضّحها لك قبل ما تدخل.",
-            "en": "Depending on your policy class there may be a small co-pay — I'll confirm it before your visit."
+            "ar": "من أي صيدلية ضمن شبكة التعاونية، الوصفة توصلها إلكترونياً. وأدوية الأمراض المزمنة تقدر تطلب توصيلها لبيتك من تطبيق التعاونية.",
+            "en": "At any pharmacy in Tawuniya's network, the prescription reaches it electronically. Chronic medication can be delivered home from the Tawuniya app."
           }
         }
       ]
@@ -99,7 +99,7 @@
   ],
   "closing": {
     "id": "closing",
-    "ar": "تفضّل استريح في منطقة الانتظار، والتعاونية معك لتطمئن.",
-    "en": "Please have a seat in the waiting area — take care."
+    "ar": "تفضّل ارتاح في منطقة الانتظار، وبينادونك برقمك على الشاشة. والتعاونية معك لتطمئن.",
+    "en": "Please relax in the waiting area, your number will be called on the screen. Tawuniya is with you, so you can feel at ease."
   }
 }

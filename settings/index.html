@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../gate.js"></script>
+<title>إعدادات الـ API</title>
+<style>
+  @font-face { font-family: Tajawal; src: local("Tajawal"); }
+  :root { --brand:#6B47F5; --ink:#34295E; --muted:#6b6480; --ok:#1F9D6B; --err:#D9443B; --line:#d9d3ef; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+         background:#0E0C14 radial-gradient(900px 500px at 85% -10%, rgba(107,71,245,.35), transparent 60%);
+         font-family:Tajawal, system-ui, sans-serif; color:var(--ink); }
+  .card { width:min(620px,100%); background:#fff; border-radius:28px; padding:34px 30px; }
+  h1 { margin:0 0 6px; font-size:28px; font-weight:800; }
+  .sub { margin:0 0 24px; color:var(--muted); font-size:17px; line-height:1.6; }
+  .status { display:flex; align-items:center; gap:10px; padding:14px 16px; border-radius:16px; background:#f5f2fd; font-size:17px; margin-bottom:22px; }
+  .dot { width:12px; height:12px; border-radius:50%; background:#bbb; flex:none; }
+  .dot.ok { background:var(--ok); } .dot.err { background:var(--err); }
+  label { display:block; font-weight:700; margin-bottom:8px; font-size:17px; }
+  input { width:100%; font:inherit; font-size:18px; direction:ltr; text-align:left; padding:14px 16px; border:3px solid var(--line); border-radius:16px; outline:none; }
+  input:focus { border-color:var(--brand); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  button { font:inherit; font-weight:800; font-size:18px; border:0; border-radius:16px; padding:13px 20px; cursor:pointer; }
+  .primary { background:var(--brand); color:#fff; flex:1; }
+  .ghost { background:#efeafd; color:var(--ink); }
+  .danger { background:#fdecea; color:var(--err); }
+  button:disabled { opacity:.5; cursor:default; }
+  .msg { min-height:26px; margin-top:16px; font-size:17px; line-height:1.6; white-space:pre-wrap; }
+  .msg.ok { color:var(--ok); } .msg.err { color:var(--err); }
+  .note { margin-top:22px; padding-top:18px; border-top:1px solid #eee; color:var(--muted); font-size:15px; line-height:1.7; }
+  code { direction:ltr; unicode-bidi:embed; background:#f3f1f8; padding:1px 6px; border-radius:6px; font-size:14px; }
+  a { color:var(--brand); }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>مفتاح Anthropic API</h1>
+  <p class="sub">مفتاح واحد بيشتغل لكل مشاهد التعاونية VR. بيتحفظ على الجهاز ده بس في ملف <code>.env</code>، ومش بيتبعت للمتصفح ولا بيترفع على GitHub.</p>
+
+  <div class="status"><span class="dot" id="dot"></span><span id="statusText">بيتأكد…</span></div>
+
+  <form id="form" autocomplete="off">
+    <label for="key">المفتاح</label>
+    <input id="key" type="password" placeholder="sk-ant-..." spellcheck="false" autocapitalize="off" autocorrect="off">
+    <div class="row">
+      <button class="primary" type="submit" id="save">حفظ</button>
+      <button class="ghost" type="button" id="test">جرّب الاتصال</button>
+      <button class="danger" type="button" id="del">امسح المفتاح</button>
+    </div>
+  </form>
+  <div class="msg" id="msg" role="status"></div>
+
+  <div class="note">
+    تجيب المفتاح من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.<br>
+    الصفحة دي بتشتغل بس لما الموقع يتفتح من <code>serve.command</code> على الماك. على GitHub Pages مفيش سيرفر يمسك المفتاح، فمميزات الـ AI بتتقفل لوحدها.<br>
+    في أي مشهد: <code>&lt;script src="../ai.js"&gt;&lt;/script&gt;</code> وبعدين <code>await TawuniyaAI.ask("...")</code>.
+  </div>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const msg = (text, cls = '') => { $('msg').textContent = text; $('msg').className = 'msg ' + cls; };
+  let serverUp = false;
+
+  async function refresh() {
+    try {
+      const r = await fetch('/api/status', { cache: 'no-store' });
+      if (!r.ok) throw 0;
+      const s = await r.json();
+      serverUp = true;
+      $('dot').className = 'dot ' + (s.hasKey ? 'ok' : 'err');
+      $('statusText').textContent = s.hasKey ? `المفتاح متحطّ (${s.keyHint}) · الموديل ${s.model}` : 'مفيش مفتاح لسه';
+    } catch (e) {
+      serverUp = false;
+      $('dot').className = 'dot err';
+      $('statusText').textContent = 'السيرفر المحلي مش شغّال. افتح الموقع من serve.command';
+    }
+    for (const id of ['save', 'test', 'del']) $(id).disabled = !serverUp;
+  }
+
+  async function call(method, path, body) {
+    const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'HTTP ' + r.status);
+    return data;
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const key = $('key').value.trim();
+    if (!key) return msg('الصق المفتاح الأول', 'err');
+    try { await call('POST', '/api/key', { key }); $('key').value = ''; msg('اتحفظ ✓ جرّب الاتصال دلوقتي', 'ok'); }
+    catch (err) { msg(err.message, 'err'); }
+    refresh();
+  });
+  $('test').addEventListener('click', async () => {
+    msg('بيكلّم Claude…');
+    try { const r = await call('POST', '/api/test'); msg(`شغّال ✓ (${r.model})\n${r.text}`, 'ok'); }
+    catch (err) { msg(err.message, 'err'); }
+  });
+  $('del').addEventListener('click', async () => {
+    if (!confirm('تمسح المفتاح من الجهاز؟')) return;
+    try { await call('DELETE', '/api/key'); msg('اتمسح', 'ok'); } catch (err) { msg(err.message, 'err'); }
+    refresh();
+  });
+  refresh();
+</script>
+</body>
+</html>

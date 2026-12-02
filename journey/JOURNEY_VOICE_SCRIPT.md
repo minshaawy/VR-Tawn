@@ -1,3 +1,5 @@
+> ⚠️ ملف قديم: النصوص والأصوات الحالية في `VOICE_SCRIPT.md` في جذر المشروع.
+
 # سكريبت صوت رحلة كيرهب — Tawuniya World VR
 
 كل الجمل باللهجة السعودية البيضاء. الأصوات متولّدة بـ ElevenLabs v4 عبر Magnific في `tawuniya-vr/journey/media/journey/<id>.mp3`.

@@ -1,13 +1,13 @@
 {
-  "_note": "PLACEHOLDER WORDING - must be reviewed by Tawuniya (coverage, approvals, app features) before any public use. Audio files are generated from 'ar' into Web/media/clinic/<id>.mp3. Doctor voice: Saad Al-Qahtani.",
+  "_note": "must be reviewed by Tawuniya (coverage, approvals, app features) before any public use. Audio files are generated from 'ar' into Web/media/clinic/<id>.mp3. Doctor voice: Saad Al-Qahtani.",
   "doctor_name": {
     "ar": "د. خالد",
     "en": "Dr. Khalid"
   },
   "greeting": {
     "id": "greeting",
-    "ar": "أهلاً وسهلاً، أنا الدكتور خالد. كيف أقدر أساعدك اليوم؟",
-    "en": "Welcome, I'm Dr. Khalid. How can I help you today?"
+    "ar": "أهلين وسهلين، أنا الدكتور خالد. قبل نبدأ الكشف، إذا عندك أي سؤال عن تغطيتك تفضّل.",
+    "en": "Welcome, I'm Dr. Khalid. Before we start, if you have any question about your cover, go ahead."
   },
   "rounds": [
     {
@@ -19,34 +19,34 @@
         {
           "id": "q1a",
           "q": {
-            "ar": "هل الكشف مغطى بتأميني من التعاونية؟",
-            "en": "Is this visit covered by my Tawuniya insurance?"
+            "ar": "الكشف عندك يحتاج موافقة من التعاونية؟",
+            "en": "Does seeing you need Tawuniya approval?"
           },
           "a": {
-            "ar": "أكيد. العيادة ضمن شبكة التعاونية، قدّم بطاقتك الطبية أو هويتك في الاستقبال، والتحقق من التغطية يتم إلكترونياً.",
-            "en": "Of course. This clinic is in the Tawuniya network — show your medical card at reception and approval is done electronically within minutes."
+            "ar": "الكشف نفسه ما يحتاج. بعض الإجراءات والتحاليل تحتاج موافقة مسبقة، نرسلها إحنا إلكترونياً والرد يوصل خلال ساعة بالكثير.",
+            "en": "The visit itself doesn't. Some procedures and tests need pre-approval; we send it electronically and the reply comes within an hour at most."
           }
         },
         {
           "id": "q1b",
           "q": {
-            "ar": "أحتاج موافقة مسبقة قبل العلاج؟",
-            "en": "Do I need prior approval before treatment?"
+            "ar": "ولو انرفضت الموافقة؟",
+            "en": "And if the approval is rejected?"
           },
           "a": {
-            "ar": "بعض الإجراءات تحتاج موافقة مسبقة، وإحنا نرسلها للتعاونية إلكترونياً مباشرة، والرد يوصل خلال ساعة على الأكثر، وتتابعه من تطبيق التعاونية.",
-            "en": "Some procedures need prior approval. We send it to Tawuniya electronically and you get the result by text message."
+            "ar": "لازم يوضّحون لك سبب الرفض كتابياً، وتقدر تتابع الطلب من تطبيق التعاونية، ولو عندك اعتراض ترفعه وتنراجع حالتك.",
+            "en": "They must explain the reason in writing. You can follow the request in the Tawuniya app, and if you disagree you can appeal and have it reviewed."
           }
         },
         {
           "id": "q1c",
           "q": {
-            "ar": "كيف أعرف المستشفيات اللي ضمن شبكتي؟",
-            "en": "How do I find hospitals in my network?"
+            "ar": "عندي سكر، أدويتي الشهرية مغطاة؟",
+            "en": "I have diabetes, is my monthly medication covered?"
           },
           "a": {
-            "ar": "من تطبيق التعاونية تقدر تشوف كل المستشفيات والعيادات اللي ضمن شبكتك، حسب موقعك وفئة وثيقتك.",
-            "en": "In the Tawuniya app you can see every hospital and clinic in your network, by location and policy class."
+            "ar": "أدوية الأمراض المزمنة مغطاة حسب وثيقتك، وتقدر تطلب توصيلها لبيتك كل شهر من تطبيق التعاونية.",
+            "en": "Chronic medication is covered according to your policy, and you can have it delivered home every month from the Tawuniya app."
           }
         }
       ]
@@ -60,34 +60,34 @@
         {
           "id": "q2a",
           "q": {
-            "ar": "وش أسوي في حالة الطوارئ؟",
-            "en": "What do I do in an emergency?"
+            "ar": "لو صار لي طارئ بالليل، وين أروح؟",
+            "en": "If I have an emergency at night, where do I go?"
           },
           "a": {
-            "ar": "في الطوارئ توجّه لأقرب مستشفى مباشرة، ما تحتاج موافقة مسبقة، والمستشفى يبلّغ التعاونية، والتغطية حسب وثيقتك.",
-            "en": "In an emergency go straight to the nearest hospital — no prior approval needed, and you're covered according to your policy."
+            "ar": "روح لأقرب مستشفى على طول. الحالة الطارئة ما تحتاج موافقة مسبقة، والمستشفى يبلّغ شركة التأمين خلال أربع وعشرين ساعة.",
+            "en": "Go straight to the nearest hospital. Emergencies don't need pre-approval; the hospital informs the insurer within twenty-four hours."
           }
         },
         {
           "id": "q2b",
           "q": {
-            "ar": "هل الأدوية مغطاة؟",
-            "en": "Are medicines covered?"
+            "ar": "أقدر أتابع حالتي عن بُعد؟",
+            "en": "Can I follow up on my condition remotely?"
           },
           "a": {
-            "ar": "الأدوية الموصوفة مغطاة حسب وثيقتك، وتقدر تستلمها من أي صيدلية معتمدة ضمن شبكة التعاونية.",
-            "en": "Prescribed medicines are covered under your policy — pick them up at an approved pharmacy or have them delivered home."
+            "ar": "إي نعم، من تطبيق التعاونية تطلب استشارة طبية عن بُعد بالفيديو، وتوصلك الوصفة على التطبيق.",
+            "en": "Yes, request a video consultation from the Tawuniya app, and the prescription arrives in the app."
           }
         },
         {
           "id": "q2c",
           "q": {
-            "ar": "أقدر أستشير طبيب عن بُعد؟",
-            "en": "Can I consult a doctor remotely?"
+            "ar": "لو احتجت استشاري متخصص؟",
+            "en": "What if I need a specialist?"
           },
           "a": {
-            "ar": "إيه، من تطبيق التعاونية تقدر تطلب خدمة «استشر طبيبك»، ويتصل فيك طبيب معتمد في أي وقت.",
-            "en": "Yes, you can book a remote consultation in the Tawuniya app and talk to a doctor by video."
+            "ar": "أحوّلك لاستشاري داخل الشبكة، والتحويل يمشي إلكترونياً مع التعاونية حسب وثيقتك.",
+            "en": "I'll refer you to a specialist in the network, and the referral goes through Tawuniya electronically according to your policy."
           }
         }
       ]
@@ -95,7 +95,7 @@
   ],
   "closing": {
     "id": "closing",
-    "ar": "سلامتك، وإذا احتجت أي شي، التعاونية معك لتطمئن.",
-    "en": "Get well soon — and whatever you need, Tawuniya is always with you."
+    "ar": "سلامتك ما تشوف شر. وإذا احتجت أي شي، التعاونية معك لتطمئن.",
+    "en": "Get well soon. And if you need anything, Tawuniya is with you, so you can feel at ease."
   }
 }

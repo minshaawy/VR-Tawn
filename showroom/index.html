@@ -86,7 +86,7 @@
     <a class="tbtn" href="../">🏠 الرئيسية</a>
     <a class="tbtn" href="../reception/" data-portal="0" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🏥 الاستقبال</a>
     <a class="tbtn" href="../accident/" data-portal="1" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🚗 موقع الحادث</a>
-    <a class="tbtn" href="../home/" data-portal="2" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">👴 البيت</a>
+    <a class="tbtn" href="../home2/" data-portal="2" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">👴 البيت</a>
     <button class="tbtn" id="lang">English</button>
     <button class="tbtn vr" id="vrTop">ادخل VR 🥽</button>
   </div>
@@ -117,7 +117,7 @@
   <img src="assets/branding/tawuniya_logo.png" alt="Tawuniya">
   <h1>معرض السيارات · تأمين المركبات</h1>
   <p>تجوّل بين السيارات، وكلّم سلطان مستشار تأمين المركبات عن الشامل وضد الغير والتعاونية درايف.</p>
-  <p style="font-size:20px">في VR: امشي بالـ KAT أو العصا الشمال · وجّه الليزر واضغط الـ Trigger للاختيار · A للتحدث</p>
+  <p style="font-size:20px">في VR: امشي بالعصا الشمال · وجّه الليزر واضغط الـ Trigger للاختيار · A للتحدث</p>
   <div class="row">
     <button id="goVR" disabled>ادخل VR 🥽</button>
     <button id="go" disabled>ابدأ في المتصفح</button>
@@ -136,7 +136,7 @@ import { addPortal, arrival } from '../portal.js';
 // Same layout as the Unreal map (Scripts/ue_build_showroom.py): room x[-11,11] z[-9,11], four turning platforms.
 const CHARACTERS = [
   { key: 'advisor', model: 'assets/models/advisor.glb', height: 1.78,
-    pos: [1.6, 6.8], dialog: 'assets/data/motor_advisor_dialog.json', audio: 'media/showroom', ext: 'm4a', avatar: 'media/showroom/advisor_avatar.png',
+    pos: [1.6, 6.8], dialog: 'assets/data/motor_advisor_dialog.json', audio: 'media/showroom', ext: 'mp3', avatar: 'media/showroom/advisor_avatar.png',
     name: { ar: 'سلطان', en: 'Sultan' }, role: { ar: 'مستشار تأمين المركبات · التعاونية', en: 'Motor insurance advisor · Tawuniya' },
     prompt: { ar: 'تحدّث مع مستشار التأمين', en: 'Talk to the insurance advisor' }, baseYaw: -15 * Math.PI / 180, maxTurn: 1.2 },
 ];
@@ -144,6 +144,7 @@ const CARS = [   // Models/purchased/cars.json, shrunk for the web
   { file: 'mercedes_gls580', name: 'Mercedes-Benz GLS 580', len: 5.21, pos: [-5.6, -4.2] },
   { file: 'dodge_challenger', name: 'Dodge Challenger', len: 5.02, pos: [5.6, -4.2] },
   { file: 'mercedes_amg_c63', name: 'Mercedes-AMG C63', len: 4.75, pos: [-5.6, 3.6] },
+  { file: 'porsche_gt4', name: 'Porsche 718 Cayman GT4', len: 4.46, pos: [5.6, 3.6] },
 ];
 for (const c of CHARACTERS) c.data = await (await fetch(c.dialog)).json();
 await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal'), document.fonts.load('800 64px Tajawal')]).catch(() => {});
@@ -478,7 +479,7 @@ goVRBtn.onclick = () => { begin(); enterVR(); };
 const portals = [
   addPortal({ THREE, scene, ...{ x: -8.3, z: 9.2, face: [0, 5], href: '../reception/', color: '#3FB8C9', label: { ar: 'روح لاستقبال المستشفى', en: 'Go to the hospital reception' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
   addPortal({ THREE, scene, ...{ x: 8.3, z: 9.2, face: [0, 5], href: '../accident/', color: '#F2A33A', label: { ar: 'روح لموقع الحادث', en: 'Go to the accident site' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
-  addPortal({ THREE, scene, ...{ x: -4.2, z: 10.4, face: [0, 5], href: '../home/', color: '#2FA36B', label: { ar: 'روح لبيت أبو محمد', en: 'Go to Abu Mohammed\'s home' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
+  addPortal({ THREE, scene, ...{ x: -4.2, z: 10.4, face: [0, 5], href: '../home2/', color: '#2FA36B', label: { ar: 'روح لبيت أبو محمد', en: 'Go to Abu Mohammed\'s home' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
 ];
 for (const a of document.querySelectorAll('[data-portal]')) a.onclick = e => { e.preventDefault(); portals[+a.dataset.portal].go(); };
 if (arrival({ setLang, enterVR })) goVRBtn.focus();

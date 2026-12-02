@@ -1,5 +1,5 @@
 {
-  "_note": "PLACEHOLDER WORDING - must be reviewed by Tawuniya before any public use. Audio: UnrealImport/Audio/motor_advisor/<id>.wav",
+  "_note": "must be reviewed by Tawuniya before any public use. Audio: UnrealImport/Audio/motor_advisor/<id>.wav",
   "doctor_name": {
     "ar": "سلطان",
     "en": "Sultan"
@@ -10,8 +10,8 @@
   },
   "greeting": {
     "id": "greeting",
-    "ar": "هلا فيك في معرض التعاونية! اختر سيارتك، وأنا أختار لك التأمين اللي يناسبها.",
-    "en": ""
+    "ar": "هلا وغلا فيك في معرض التعاونية! أنا سلطان. اختر السيارة اللي عاجبتك، وأنا أقولك وش التأمين اللي يناسبها.",
+    "en": "Welcome to the Tawuniya showroom! I'm Sultan. Pick the car you like and I'll tell you which insurance suits it."
   },
   "rounds": [
     {
@@ -23,34 +23,34 @@
         {
           "id": "q1a",
           "q": {
-            "ar": "وش الفرق بين الشامل وضد الغير؟",
-            "en": ""
+            "ar": "وش الفرق بين ضد الغير والشامل؟",
+            "en": "What's the difference between third-party and comprehensive?"
           },
           "a": {
-            "ar": "ضد الغير يغطي الأضرار اللي تسببها للناس وسياراتهم، أما الشامل فيغطي سيارتك أنت كمان، حتى لو الحادث منك، وضد الحريق والسرقة.",
-            "en": ""
+            "ar": "ضد الغير هو الإلزامي، يغطي الأضرار اللي تسببها للناس وسياراتهم. والشامل يغطي هذا كله، ويغطي سيارتك بعد حتى لو الحادث منك، وكمان السرقة، حسب شروط الوثيقة.",
+            "en": "Third-party is the mandatory one: it covers damage you cause to others. Comprehensive covers that plus your own car, even if you're at fault, and theft, under the policy terms."
           }
         },
         {
           "id": "q1b",
           "q": {
-            "ar": "وش هو ضد الغير بلس؟",
-            "en": ""
+            "ar": "وش يعني ضد الغير بلس؟",
+            "en": "What is Third-Party Plus?"
           },
           "a": {
-            "ar": "هو ضد الغير مع إضافات تحميك، مثل تغطية أضرار سيارتك لو الطرف الثاني هو المتسبب، والمساعدة على الطريق، بسعر قريب من ضد الغير.",
-            "en": ""
+            "ar": "ضد الغير ومعه تغطية لسيارتك إذا الحادث منك، لين أربعين ألف ريال حسب شروط الوثيقة.",
+            "en": "Third-party plus extra cover for your own car when you're at fault, up to forty thousand riyals under the policy terms."
           }
         },
         {
           "id": "q1c",
           "q": {
-            "ar": "سيارتي خرجت من الضمان، وش يحميني من الأعطال؟",
-            "en": ""
+            "ar": "سيارتي طلعت من ضمان الوكالة، وش الحل؟",
+            "en": "My car's dealer warranty ended, what now?"
           },
           "a": {
-            "ar": "عندنا تأمين الأعطال الميكانيكية، يغطي المحرك وناقل الحركة والأجزاء الأساسية لما ينتهي ضمان الوكالة.",
-            "en": ""
+            "ar": "عندنا تأمين الأعطال الميكانيكية، يغطي الأعطال الميكانيكية والكهربائية اللي مو من حادث، زي المحرك والقير والمكيف.",
+            "en": "We have Mechanical Breakdown insurance: it covers mechanical and electrical failures not caused by an accident, like the engine, gearbox and A/C."
           }
         }
       ]
@@ -58,40 +58,40 @@
     {
       "prompt": {
         "ar": "عندك سؤال ثاني؟",
-        "en": "Anything else?"
+        "en": "Another question?"
       },
       "options": [
         {
           "id": "q2a",
           "q": {
-            "ar": "كيف أوفّر في قسط التأمين؟",
-            "en": ""
+            "ar": "كيف أوفّر في القسط؟",
+            "en": "How can I save on the premium?"
           },
           "a": {
-            "ar": "مع التعاونية درايف، التطبيق يقيس أسلوب قيادتك، وكل ما كنت سوّاق آمن تجمع نقاط ومكافآت وخصومات عند التجديد.",
-            "en": ""
+            "ar": "إذا ما عندك مطالبات تاخذ خصم عدم المطالبة عند التجديد، ومع برنامج التعاونية درايف كل ما كانت قيادتك آمنة تجمع مكافآت.",
+            "en": "With no claims you get a no-claims discount at renewal, and with Tawuniya Drive the safer you drive the more rewards you earn."
           }
         },
         {
           "id": "q2b",
           "q": {
-            "ar": "كيف أطلّع الوثيقة؟",
-            "en": ""
+            "ar": "أبي أسافر بسيارتي للبحرين، تغطيني؟",
+            "en": "I want to drive to Bahrain, am I covered?"
           },
           "a": {
-            "ar": "من تطبيق التعاونية أو الموقع خلال دقائق: تدخل رقم الهوية وبيانات السيارة، تختار التغطية، تدفع، وتنربط الوثيقة بنظام المرور على طول.",
-            "en": ""
+            "ar": "تقدر تضيف تغطية دول الخليج على وثيقتك حسب شروطها، وعندنا بعد وثيقة خاصة لسيارتك وإنت مسافر للبحرين.",
+            "en": "You can add GCC cover to your policy under its terms, and we also have a dedicated policy for driving your car to Bahrain."
           }
         },
         {
           "id": "q2c",
           "q": {
-            "ar": "لو صار لي حادث، وش أسوي؟",
-            "en": ""
+            "ar": "لو سيارتي في الورشة بعد حادث، وش أسوي؟",
+            "en": "If my car is in the workshop after an accident?"
           },
           "a": {
-            "ar": "تأكد من سلامتك، بلّغ نجم أو المرور، وارفع المطالبة من التطبيق مع الصور والتقرير، وتتابعها خطوة بخطوة. وزميلي في موقع الحادث يشرح لك أكثر.",
-            "en": ""
+            "ar": "تضيف ميزة السيارة البديلة، وتاخذ سيارة لفترة محددة لين تتصلّح سيارتك بعد الحادث المشمول.",
+            "en": "Add the replacement car benefit and get a car for a set period while yours is repaired after a covered accident."
           }
         }
       ]
@@ -99,7 +99,7 @@
   ],
   "closing": {
     "id": "closing",
-    "ar": "مبروك عليك السيارة مقدماً، وقيادة آمنة... التعاونية معك في كل مشوار.",
-    "en": ""
+    "ar": "مبروك عليك السيارة مقدماً! وتطلّع وثيقتك من تطبيق التعاونية خلال دقايق... قيادة آمنة، والتعاونية معك في كل مشوار.",
+    "en": "Congratulations on the car in advance! Get your policy in the Tawuniya app in minutes... Drive safe, Tawuniya is with you on every trip."
   }
 }

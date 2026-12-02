@@ -1,0 +1,170 @@
+{
+  "_note": "PLACEHOLDER WORDING - medical and service wording must be reviewed by Tawuniya before any public use. Audio: Web/media/home_care/<id>.mp3 (generated from 'ar').",
+  "people": {
+    "father": {
+      "name": {
+        "ar": "أبو محمد",
+        "en": "Abu Mohammed"
+      },
+      "role": {
+        "ar": "الوالد",
+        "en": "Father"
+      }
+    },
+    "son": {
+      "name": {
+        "ar": "محمد",
+        "en": "Mohammed"
+      },
+      "role": {
+        "ar": "الابن",
+        "en": "Son"
+      }
+    },
+    "doctor": {
+      "name": {
+        "ar": "د. خالد",
+        "en": "Dr. Khalid"
+      },
+      "role": {
+        "ar": "استشارة طبية عن بُعد · التعاونية",
+        "en": "Tawuniya telemedicine"
+      }
+    }
+  },
+  "living_room": [
+    {
+      "id": "f1",
+      "who": "father",
+      "ar": "يا ولدي... والله إني تعبان اليوم، فيني حرارة ودوخة.",
+      "en": "My son... I'm really unwell today, I have a fever and I feel dizzy."
+    },
+    {
+      "id": "s1",
+      "who": "son",
+      "ar": "سلامتك يبه، ما تشوف شر! قم نوديك المستشفى.",
+      "en": "Get well, Dad! Come on, let's take you to the hospital."
+    },
+    {
+      "id": "f2",
+      "who": "father",
+      "ar": "ما فيني حيل يا ولدي... ما أقدر أطلع ولا أنتظر هناك.",
+      "en": "I have no strength, son... I can't go out and wait there."
+    },
+    {
+      "id": "s2",
+      "who": "son",
+      "ar": "ولا يهمك يبه، من تطبيق التعاونية نطلب استشارة طبية عن بُعد. تكلّم الدكتور بالفيديو وإنت مرتاح في مكانك.",
+      "en": "Don't worry, Dad. We can request a remote medical consultation from the Tawuniya app. You can talk to the doctor by video right where you are."
+    },
+    {
+      "id": "f3",
+      "who": "father",
+      "ar": "صدق يا ولدي؟ زين، خلنا نجرّب.",
+      "en": "Really, son? Alright, let's try it."
+    }
+  ],
+  "call": {
+    "greeting": {
+      "id": "d1",
+      "who": "doctor",
+      "ar": "السلام عليكم يا عم أبو محمد، معك الدكتور خالد. سلامات، وش تشتكي منه؟",
+      "en": "Peace be upon you, Abu Mohammed. This is Dr. Khalid. What's bothering you?"
+    },
+    "symptoms": [
+      {
+        "id": "d2a",
+        "q": {
+          "ar": "حرارة وتعب من أمس",
+          "en": "Fever and fatigue since yesterday"
+        },
+        "a": {
+          "ar": "الله يشفيك. يمكن تكون نزلة برد، بكتب لك خافض حرارة، وارتاح واشرب سوايل كثير.",
+          "en": "May God heal you. It may be a cold. I'll prescribe a fever reducer; rest and drink plenty of fluids."
+        },
+        "rx": [
+          {
+            "ar": "خافض حرارة",
+            "en": "Fever reducer"
+          },
+          {
+            "ar": "أملاح إماهة فموية",
+            "en": "Oral rehydration salts"
+          }
+        ]
+      },
+      {
+        "id": "d2b",
+        "q": {
+          "ar": "كحة وألم في الحلق",
+          "en": "Cough and sore throat"
+        },
+        "a": {
+          "ar": "سلامتك. هذا التهاب بسيط في الحلق، بكتب لك شراب للكحة وغسول، وإذا ارتفعت الحرارة تواصل معنا.",
+          "en": "Get well. It's a mild throat infection. I'll prescribe a cough syrup and a gargle; if the fever rises, contact us."
+        },
+        "rx": [
+          {
+            "ar": "شراب للكحة",
+            "en": "Cough syrup"
+          },
+          {
+            "ar": "غسول للحلق",
+            "en": "Throat gargle"
+          }
+        ]
+      },
+      {
+        "id": "d2c",
+        "q": {
+          "ar": "دوخة وصداع",
+          "en": "Dizziness and headache"
+        },
+        "a": {
+          "ar": "سلامتك يا عم. بكتب لك مسكّن للصداع، ولازم نتابع ضغطك. وإذا زادت الدوخة لا تتأخر، روح الطوارئ على طول.",
+          "en": "Get well, uncle. I'll prescribe a headache reliever and we need to monitor your blood pressure. If the dizziness gets worse, go to the ER right away."
+        },
+        "rx": [
+          {
+            "ar": "مسكّن للصداع",
+            "en": "Headache relief"
+          },
+          {
+            "ar": "جهاز قياس ضغط منزلي",
+            "en": "Home blood-pressure monitor"
+          }
+        ]
+      }
+    ],
+    "closing": {
+      "id": "d3",
+      "who": "doctor",
+      "ar": "الوصفة وصلتك الحين في تطبيق التعاونية، وتقدر تطلب توصيل الدوا لين باب البيت. الله يشفيك ويعافيك.",
+      "en": "The prescription is now in your Tawuniya app, and you can have the medicine delivered to your door. Get well soon."
+    }
+  },
+  "delivery": {
+    "address": {
+      "ar": "المنزل · حي النرجس، الرياض",
+      "en": "Home · Al Narjis, Riyadh"
+    },
+    "eta": {
+      "ar": "خلال ٦٠ دقيقة",
+      "en": "Within 60 minutes"
+    }
+  },
+  "ending": [
+    {
+      "id": "f4",
+      "who": "father",
+      "ar": "الله يجزاك خير يا ولدي... والدكتور ما قصّر.",
+      "en": "God bless you, my son... and the doctor did a great job."
+    },
+    {
+      "id": "s3",
+      "who": "son",
+      "ar": "العفو يبه، صحتك عندنا أهم شي. والدوا بيوصلك لين الباب.",
+      "en": "Don't mention it, Dad. Your health matters most to us. The medicine will come right to the door."
+    }
+  ]
+}

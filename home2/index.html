@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="../gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tawuniya Home Care VR</title>
+<link href="../vendor/fonts/tajawal.css" rel="stylesheet">
+<style>
+  :root { --brand:#6B47F5; --brand-dark:#34295E; --teal:#3FB8C9; --ok:#2FA36B; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#0E0C14; color:#fff; font-family:Tajawal, system-ui, sans-serif; }
+  canvas#view { display:block; width:100%; height:100%; transition:filter .8s; }
+  canvas#view.blur { filter:blur(3px) brightness(.7); }
+  #top { position:fixed; top:16px; left:16px; right:16px; display:flex; justify-content:space-between; pointer-events:none; z-index:3; }
+  #top .chip { background:rgba(52,41,94,.85); border-radius:14px; padding:12px 18px; font-weight:800; font-size:20px; }
+  #top .tb, #top button { pointer-events:auto; text-decoration:none; font:800 19px Tajawal, system-ui, sans-serif; color:#fff; background:rgba(52,41,94,.88); border:2px solid rgba(255,255,255,.22); border-radius:14px; padding:12px 18px; cursor:pointer; }
+  /* Subtitles for the living-room scene */
+  #sub { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); width:min(720px, calc(100% - 32px)); display:none; z-index:3;
+         background:rgba(22,18,34,.9); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:14px 16px; box-sizing:border-box; backdrop-filter:blur(8px); }
+  #sub .who { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  #sub img { width:44px; height:44px; border-radius:50%; border:2px solid var(--brand); background:#fff; }
+  #sub b { font-size:16px; } #sub small { display:block; opacity:.7; font-size:12px; }
+  #subline { font-size:19px; line-height:1.65; min-height:58px; }
+  #say { display:none; width:100%; margin-top:8px; font:600 17px Tajawal, system-ui, sans-serif; text-align:start; color:#fff; background:var(--brand);
+         border:0; border-radius:12px; padding:12px 14px; cursor:pointer; box-shadow:0 0 0 0 rgba(107,71,245,.6); animation:pulse 1.6s infinite; }
+  #say::before { content:'🗣️  '; }
+  #next { display:none !important; margin-inline-start:auto; font:700 14px Tajawal, system-ui, sans-serif; color:#fff; background:rgba(107,71,245,.35); border:1px solid rgba(107,71,245,.7); border-radius:10px; padding:7px 14px; cursor:pointer; }
+  /* Phone overlay: the Tawuniya app, following the real "Online consultation - Video consultation" flow (Figma: Services) */
+  #phoneWrap { position:fixed; inset:0; display:none; align-items:flex-end; justify-content:center; z-index:4; }
+  #phone { width:min(370px, 92vw); height:min(760px, 94vh); background:#111; border-radius:46px; padding:12px; box-sizing:border-box;
+           box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 0 0 2px #333; position:relative; transform:translateY(85vh) rotate(-8deg);
+           transition:transform .9s cubic-bezier(.2,.9,.3,1.05); }
+  #phoneWrap.on #phone { transform:translateY(3vh) rotate(-2deg); }
+  body.xr #phone { width:370px; height:760px; transform:none !important; transition:none; }   /* the VR panel reads this layout */
+  #island { position:absolute; top:20px; left:50%; transform:translateX(-50%); width:110px; height:30px; background:#000; border-radius:16px; z-index:5; }
+  #app { width:100%; height:100%; border-radius:36px; overflow:hidden; background:#F5F5F8; color:#16131f; position:relative; font-size:13px; }
+  #sbar { position:absolute; top:0; left:0; right:0; height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 26px; box-sizing:border-box;
+          direction:ltr; font:700 14px Tajawal, system-ui, sans-serif; color:#16131f; z-index:3; pointer-events:none; }
+  #sbar img { width:62px; height:14px; }
+  #app[data-sb="light"] #sbar { color:#fff; }
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; padding-top:44px; box-sizing:border-box; overflow-y:auto; scrollbar-width:none; animation:in .35s ease; }
+  .screen::-webkit-scrollbar { display:none; }
+  .screen.on { display:flex; }
+  @keyframes in { from { opacity:0; transform:translateX(-18px); } to { opacity:1; transform:none; } }
+  @keyframes pulse { 0%,100% { box-shadow:0 0 0 0 rgba(107,71,245,.5); } 50% { box-shadow:0 0 0 10px rgba(107,71,245,0); } }
+  .hot { animation:pulse 1.6s infinite; }
+  img.i { width:20px; height:20px; flex:none; }
+  .nav { display:flex; align-items:center; gap:10px; padding:8px 16px 12px; background:#fff; border-radius:0 0 16px 16px; flex:none; }
+  .nav b { flex:1; font-size:15px; font-weight:700; }
+  .nav.dark { background:#17152A; color:#fff; }
+  .nav.dark b { text-align:center; }
+  .pad { padding:12px 14px; }
+  .h1 { font-size:19px; font-weight:800; margin:2px 0 2px; }
+  .sub { color:#5f5a70; font-size:12.5px; margin:0 0 12px; }
+  .lbl { font-weight:700; font-size:14px; margin:14px 0 9px; display:flex; justify-content:space-between; align-items:center; }
+  .lbl small { color:var(--brand); font-size:12px; font-weight:700; }
+  .box { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:9px; }
+  .btn { display:block; width:100%; font:700 15px Tajawal, system-ui, sans-serif; color:#fff; background:var(--brand); border:0; border-radius:12px; padding:13px; cursor:pointer; margin-top:8px; }
+  .btn.ghost { background:#fff; color:var(--brand); border:1.5px solid var(--brand); padding:11.5px; }
+  .btn:disabled { background:#E4E4EA; color:#8d8a99; cursor:default; }
+  .foot { margin-top:auto; position:sticky; bottom:0; padding:10px 14px 20px; background:#fff; border-top:1px solid #ecebf1; flex:none; }
+  /* Dashboard */
+  .dhead { background:linear-gradient(160deg, #7350FF, #5434D6); color:#fff; margin-top:-44px; padding:52px 14px 74px; }
+  .dhead .top { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .dhead .claim { background:#fff; color:var(--brand); border-radius:20px; padding:5px 12px; font-size:11.5px; font-weight:700; margin-inline-end:auto; }
+  .dhead h3 { font-size:21px; font-weight:800; margin:0 0 3px; }
+  .dhead p { font-size:11.5px; opacity:.85; margin:0 0 10px; }
+  .chips { display:flex; gap:6px; }
+  .chips span { border:1px solid rgba(255,255,255,.6); border-radius:20px; padding:3px 10px; font-size:11px; }
+  .chips .on { background:#fff; color:var(--brand); border-color:#fff; font-weight:700; }
+  .pcard { border-radius:18px; color:#fff; padding:14px 16px 16px; background:linear-gradient(135deg, #2C1F5E, #4E37A3); }
+  .dash .pcard { margin:-62px 14px 0; }
+  .pcard .t { display:flex; justify-content:space-between; align-items:center; }
+  .tagw { border:1px solid rgba(255,255,255,.85); border-radius:20px; padding:2px 10px; font-size:11px; }
+  .kv { display:flex; justify-content:space-between; margin-top:12px; }
+  .kv small { display:block; opacity:.7; font-size:10px; letter-spacing:.3px; }
+  .kv b { font-size:14px; }
+  .kv div:last-child { text-align:left; }
+  .quick { display:flex; gap:18px; padding:14px 18px 2px; }
+  .quick div { text-align:center; font-size:11px; font-weight:600; }
+  .quick span { display:flex; width:44px; height:44px; border-radius:12px; background:#3B2A7E; align-items:center; justify-content:center; margin:0 auto 5px; }
+  .lrow { display:flex; align-items:center; gap:10px; background:#fff; border-radius:12px; padding:11px 14px; margin-bottom:8px; font-weight:600; font-size:13px; }
+  .lrow .g { flex:1; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#F2B91E; flex:none; }
+  .redb { background:#C62E2E; color:#fff; border-radius:10px; padding:2px 8px; font-size:10.5px; font-weight:700; }
+  .tabbar { position:sticky; bottom:0; margin-top:auto; display:flex; justify-content:space-around; background:#fff; padding:8px 4px 18px; border-top:1px solid #ecebf1; flex:none; }
+  .tabbar div { text-align:center; font-size:10.5px; color:#6d6880; }
+  .tabbar .on { color:var(--brand); font-weight:700; }
+  .tabbar img { display:block; margin:0 auto 2px; }
+  /* Policy overview */
+  .tabs { display:flex; gap:16px; border-bottom:1px solid #e3e0ec; margin:8px 0 12px; font-size:12.5px; color:#6d6880; }
+  .tabs span { padding:6px 2px; }
+  .tabs .on { color:var(--brand); border-bottom:2px solid var(--brand); font-weight:700; }
+  .deps { display:flex; align-items:center; gap:10px; }
+  .deps big { font-size:34px; font-weight:300; padding-inline-end:12px; border-inline-end:1px solid #e3e0ec; }
+  .ini { width:38px; height:38px; border-radius:50%; border:1px solid #e3e0ec; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; background:#fff; }
+  .manage { margin-inline-start:auto; background:var(--brand); color:#fff; border-radius:16px; padding:5px 12px; font-size:11.5px; font-weight:700; }
+  .svcs { display:flex; gap:9px; }
+  .svc { flex:1; background:#fff; border-radius:14px; padding:10px 11px; min-height:104px; display:flex; flex-direction:column; gap:3px; cursor:pointer; }
+  .svc .new { align-self:flex-start; background:var(--brand); color:#fff; border-radius:10px; padding:1px 9px; font-size:10.5px; font-weight:700; }
+  .svc .soft { background:#EFEAFE; color:var(--brand); }
+  .svc b { font-size:13px; }
+  .svc span { font-size:11px; color:#5f5a70; }
+  .svc i { margin-top:auto; width:22px; height:22px; border-radius:50%; background:#2C1F5E; display:flex; align-items:center; justify-content:center; }
+  .map { height:86px; border-radius:12px; background:linear-gradient(135deg, #E9ECEF, #DDE2E6); margin-top:8px; }
+  /* Who needs the consultation */
+  .members { display:flex; gap:12px; overflow:hidden; padding:4px 2px 2px; }
+  .mem { width:70px; text-align:center; flex:none; cursor:pointer; }
+  .mem .c { position:relative; width:60px; height:60px; margin:0 auto 6px; border-radius:50%; background:#fff; border:1px solid #e3e0ec; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; }
+  .mem.sel .c { border:2px solid var(--brand); }
+  .mem .ck { position:absolute; top:-2px; left:-2px; width:20px; height:20px; display:none; }
+  .mem.sel .ck { display:block; }
+  .mem b { display:block; font-size:12px; font-weight:600; line-height:1.3; }
+  .mem small { color:var(--brand); font-size:11px; }
+  .ta { min-height:62px; font-size:13px; }
+  .ta .ph { color:#9a95ad; }
+  .ov { position:absolute; inset:0; display:none; flex-direction:column; justify-content:flex-end; background:rgba(16,12,34,.55); z-index:6; }
+  .ov.on { display:flex; }
+  .sheetw { background:#fff; border-radius:24px 24px 0 0; padding:20px 18px 26px; text-align:center; }
+  .sheetw h4 { font-size:19px; font-weight:800; margin:6px 0 4px; }
+  .sheetw p { font-size:12.5px; color:#5f5a70; margin:0 0 12px; line-height:1.6; }
+  .sheetw .big { width:110px; height:110px; margin:0 auto; display:block; }
+  .rate { text-align:start; border:1px solid #ecebf1; border-radius:14px; padding:10px 12px; margin:4px 0 8px; }
+  .rate b { font-size:13px; } .rate small { display:block; color:#6d6880; font-size:11px; }
+  .stars { display:flex; justify-content:center; gap:8px; margin-top:8px; }
+  .stars img { width:26px; height:26px; cursor:pointer; }
+  /* Video call */
+  #s-call { background:#0E0D1C; color:#fff; }
+  .vcard { position:relative; flex:1; margin:10px 14px 0; border-radius:22px; overflow:hidden; background:#1d1b30; }
+  #feed { position:absolute; inset:0; background:url(media/home_care/father_pip.jpg) center/cover; }
+  #s-call[data-st="live"] #feed { background-image:url(media/home_care/doctor_call.jpg); }
+  #shade { position:absolute; left:0; right:0; bottom:0; height:55%; background:linear-gradient(180deg, rgba(14,13,28,0) 0%, rgba(14,13,28,.85) 100%); }
+  .ctr { position:absolute; left:14px; right:14px; bottom:18px; text-align:center; display:none; }
+  .ctr b { display:block; font-size:15px; margin:4px 0; }
+  .ctr p { margin:0; font-size:11.5px; line-height:1.6; opacity:.85; }
+  .dots { font-size:20px; letter-spacing:4px; color:#b9a8ff; }
+  .okb { display:inline-block; background:#2FA36B; color:#fff; border-radius:12px; padding:3px 12px; font-size:12px; font-weight:700; }
+  #s-call[data-st="wait"] .w, #s-call[data-st="ready"] .r { display:block; }
+  .live { display:none; }
+  #s-call[data-st="live"] .live { display:flex; }
+  #s-call[data-st="live"] #shade { height:35%; }
+  #pip { position:absolute; top:14px; left:14px; width:84px; height:112px; border-radius:12px; background:url(media/home_care/father_pip.jpg) center/cover; border:2px solid rgba(255,255,255,.85); }
+  #recb { position:absolute; top:14px; right:14px; gap:6px; align-items:center; }
+  #recb span { background:rgba(20,18,40,.7); border-radius:8px; padding:4px 8px; font-size:13px; font-weight:700; }
+  #recb i { width:10px; height:10px; border-radius:50%; background:#E5484D; display:block; }
+  #plate { position:absolute; left:12px; right:12px; bottom:12px; align-items:center; gap:10px; background:rgba(20,18,40,.72); border-radius:12px; padding:8px 12px; }
+  #plate b { display:block; font-size:13.5px; } #plate small { font-size:11px; opacity:.8; }
+  #cap { position:absolute; left:12px; right:12px; bottom:70px; background:rgba(0,0,0,.62); border-radius:14px; padding:10px 12px; font-size:14.5px; line-height:1.6; display:none; }
+  #sheet { position:absolute; left:12px; right:12px; bottom:70px; display:none; flex-direction:column; gap:7px; }
+  #sheet .q { font-size:12.5px; text-align:center; opacity:.9; }
+  #sheet button { font:600 14px Tajawal, system-ui, sans-serif; color:#fff; background:rgba(107,71,245,.92); border:0; border-radius:12px; padding:10px 12px; cursor:pointer; text-align:start; }
+  .ctl { display:flex; justify-content:center; gap:14px; padding:16px 0 26px; flex:none; }
+  .ctl span { width:46px; height:46px; border-radius:50%; background:#2B2752; display:flex; align-items:center; justify-content:center; }
+  .ctl #endBtn { background:#E5484D; cursor:pointer; }
+  /* Request tracker */
+  .banner { display:flex; align-items:center; gap:8px; background:#FFF6DC; border-radius:10px; padding:9px 12px; font-size:12.5px; color:#7a5a00; }
+  .banner.done { background:#E4F5EC; color:#1f7a4d; }
+  .acc { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:9px; }
+  .acc .hd { display:flex; align-items:center; gap:8px; font-weight:700; font-size:13.5px; }
+  .acc .hd .g { flex:1; }
+  .okc { display:flex; align-items:center; gap:4px; background:#E9F6EF; color:#2FA36B; border-radius:10px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .upc { display:flex; align-items:center; gap:4px; background:#F1F0F5; color:#8d8a99; border-radius:10px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .acc.up .hd { color:#8d8a99; font-weight:600; }
+  .acc .bd { margin-top:10px; padding-top:10px; border-top:1px solid #ecebf1; }
+  .note { background:#F3F2F8; border-radius:10px; padding:10px 12px; font-size:12.5px; }
+  .note small { display:block; color:#6d6880; font-size:11px; margin-top:3px; }
+  .rep { border:1px solid #ecebf1; border-radius:12px; overflow:hidden; margin-top:10px; }
+  .rep .rh { background:#A08CFA; color:#fff; padding:7px 12px; font-size:12px; font-weight:700; }
+  .rep .rb { padding:8px 12px 10px; }
+  .rep small { display:block; color:#8d8a99; font-size:11px; margin-top:8px; }
+  .rep p { margin:2px 0 0; font-size:12.5px; line-height:1.6; }
+  .rx { background:#F3F2F8; border-radius:8px; padding:7px 10px; margin-top:6px; }
+  .rx b { display:block; font-size:12.5px; } .rx span { font-size:10.5px; color:#6d6880; }
+  .dl { display:inline-flex; align-items:center; gap:5px; background:var(--brand); color:#fff; border-radius:14px; padding:4px 12px; font-size:11.5px; font-weight:700; margin-top:10px; }
+  .outl { display:inline-block; border:1.5px solid var(--brand); color:var(--brand); border-radius:14px; padding:3px 12px; font-size:11.5px; font-weight:700; margin-top:8px; }
+  /* Start / end cards */
+  .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(14,12,20,.86); z-index:6; }
+  .card { background:#fff; color:var(--brand-dark); border-radius:20px; padding:26px 30px; max-width:440px; width:calc(100% - 32px); box-sizing:border-box; text-align:center; }
+  .card img { width:220px; max-width:80%; }
+  .card h1 { font-size:21px; margin:12px 0 6px; } .card p { margin:4px 0; color:#555; font-size:15px; }
+  .card button { margin-top:14px; font:800 17px Tajawal, system-ui, sans-serif; background:var(--brand); color:#fff; border:0; border-radius:12px; padding:12px 30px; cursor:pointer; }
+  #status { font-size:13px; color:#888; margin-top:8px; direction:ltr; }
+  #top .vr { background:var(--brand); border-color:transparent; }
+  .card .row2 { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .card .row2 button, .card .row2 a { margin-top:10px; font:800 16px Tajawal, system-ui, sans-serif; color:#fff; background:var(--brand-dark); border:0; border-radius:12px; padding:11px 18px; cursor:pointer; text-decoration:none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../vendor/three/three.module.js",
+  "three/addons/": "../vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="top">
+  <div class="chip" id="where">من منظورك · أنت محمد</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+    <a class="tb" href="../">🏠 الرئيسية</a>
+    <a class="tb" href="../reception/" data-scene="../reception/">🏥 الاستقبال</a>
+    <a class="tb" href="../accident/" data-scene="../accident/">🚗 موقع الحادث</a>
+    <a class="tb" href="../showroom/" data-scene="../showroom/">🚘 معرض السيارات</a>
+    <button id="lang">English</button>
+    <button id="vrTop" class="vr">ادخل VR 🥽</button>
+  </div>
+</div>
+
+<div id="sub">
+  <div class="who"><img id="subAvatar" alt=""><div><b id="subName"></b><small id="subRole"></small></div><button id="next">التالي</button></div>
+  <div id="subline"></div>
+  <button id="say"></button>
+</div>
+
+<!-- Tawuniya app inside the son's phone: the real "Online consultation - Video consultation" flow (Figma: Services) -->
+<div id="phoneWrap"><div id="phone"><div id="island"></div><div id="app" data-sb="light">
+  <div id="sbar"><span>10:01</span><img alt="" data-i="sbar"></div>
+
+  <!-- 1. Dashboard -->
+  <div class="screen dash" id="s-home">
+    <div class="dhead">
+      <div class="top"><span class="claim">تقديم مطالبة</span><img class="i" data-i="bell" data-c="#fff" alt=""><img class="i" data-i="search" data-c="#fff" alt=""></div>
+      <h3>هلا، محمد!</h3>
+      <p>اختر الوثيقة لعرض وإدارة تفاصيل تأمينك بسهولة.</p>
+      <div class="chips"><span class="on">صحي</span><span>مركبات</span><span>عام</span><span>حماية وادخار</span></div>
+    </div>
+    <div class="pcard hot" data-go="s-policy">
+      <div class="t"><span class="tagw">صحي</span><img class="i" data-i="more" data-c="#fff" alt=""></div>
+      <div class="kv"><div><small>النوع</small><b>عائلتي</b></div><div><small>التغطية</small><b>٤ أفراد</b></div></div>
+      <div class="kv"><div><small>رقم الوثيقة</small><b>2430560603</b></div><div><small>تنتهي في</small><b>12.09.2027</b></div></div>
+    </div>
+    <div class="quick">
+      <div><span><img class="i" data-i="shield" data-c="#fff" alt=""></span>المنافع</div>
+      <div><span><img class="i" data-i="hosp" data-c="#fff" alt=""></span>المستشفيات</div>
+      <div><span><img class="i" data-i="users" data-c="#fff" alt=""></span>إدارة الأفراد</div>
+    </div>
+    <div class="pad">
+      <div class="lbl">طلباتي <small>عرض الكل</small></div>
+      <div class="lrow"><span class="g">تحتاج انتباهك</span><span class="dot"></span></div>
+      <div class="lrow"><span class="g">قيد التنفيذ</span><img class="i" data-i="chev" data-c="#6B47F5" alt=""></div>
+    </div>
+    <div class="tabbar">
+      <div class="on"><img class="i" data-i="home" data-c="#6B47F5" alt="">الرئيسية</div>
+      <div><img class="i" data-i="card" data-c="#6d6880" alt="">الوثائق</div>
+      <div><img class="i" data-i="doc" data-c="#6d6880" alt="">الطلبات</div>
+      <div><img class="i" data-i="store" data-c="#6d6880" alt="">المتجر</div>
+      <div><img class="i" data-i="grid" data-c="#6d6880" alt="">المزيد</div>
+    </div>
+  </div>
+
+  <!-- 2. My Family policy - Overview -->
+  <div class="screen" id="s-policy">
+    <div class="nav"><img class="i" data-i="back" alt=""><b>عائلتي #2430560603</b><img class="i" data-i="help" alt=""></div>
+    <div class="pad">
+      <div class="pcard">
+        <div class="t"><span class="tagw">صحي</span><img class="i" data-i="more" data-c="#fff" alt=""></div>
+        <div class="kv"><div><small>النوع</small><b>عائلتي</b></div><div><small>التغطية</small><b>٤ أفراد</b></div></div>
+        <div class="kv"><div><small>رقم الوثيقة</small><b>2430560603</b></div><div><small>تنتهي في</small><b>12.09.2027</b></div></div>
+      </div>
+      <div class="lrow" style="margin-top:10px"><img class="i" data-i="plusc" data-c="#6B47F5" alt=""><span class="g">رفع مطالبة جديدة</span><img class="i" data-i="chev" alt=""></div>
+      <div class="lrow"><span class="g">تحتاج انتباهك</span><span class="redb">إجراء واحد مطلوب</span><img class="i" data-i="chev" alt=""></div>
+      <div class="tabs"><span class="on">نظرة عامة</span><span>التغطية</span><span>الخدمات</span><span>الطلبات (٢)</span></div>
+      <div class="box">
+        <div class="lbl" style="margin:0 0 8px;font-size:12px;color:#6d6880;font-weight:600">التابعين</div>
+        <div class="deps"><big>٣</big><span class="ini">أم</span><span class="ini">س</span><span class="ini">ف</span><span class="manage">إدارة</span></div>
+      </div>
+      <div class="lbl">الخدمات <small>عرض الكل</small></div>
+      <div class="svcs">
+        <div class="svc hot" id="svcConsult" data-tap><span class="new">جديد</span><b>استشارة أونلاين</b><span>تواصل مع أطباء معتمدين</span><i><img class="i" data-i="arrow" data-c="#fff" alt="" style="width:12px;height:12px"></i></div>
+        <div class="svc"><span class="new soft">صحة</span><b>تطعيم الأطفال المنزلي</b><span>احجز تطعيم طفلك في البيت</span><i><img class="i" data-i="arrow" data-c="#fff" alt="" style="width:12px;height:12px"></i></div>
+      </div>
+      <div class="lbl">شبكتي الصحية</div>
+      <div class="box"><span style="font-size:12px;color:#5f5a70">تغطيتك سارية في مقدمي الخدمة المعتمدين من التعاونية.</span><div class="map"></div></div>
+    </div>
+  </div>
+
+  <!-- 3. Online consultation: who needs it, Call Now, reason -->
+  <div class="screen" id="s-who">
+    <div class="nav"><img class="i" data-i="x" alt=""><b>استشارة أونلاين</b><img class="i" data-i="help" alt=""></div>
+    <div class="pad">
+      <div class="h1">استشارة أونلاين</div>
+      <p class="sub">تواصل مع أطباء معتمدين من خلال مكالمة.</p>
+      <div class="lbl">مين يحتاج الاستشارة؟</div>
+      <div class="members">
+        <div class="mem"><div class="c">مق</div><b>محمد القحطاني</b><small>أنا</small></div>
+        <div class="mem hot" id="mFather" data-tap><div class="c">أم<img class="ck" data-i="check" alt=""></div><b>أبو محمد</b><small>الوالد</small></div>
+        <div class="mem"><div class="c">سق</div><b>سارة القحطاني</b><small>زوجة</small></div>
+        <div class="mem"><div class="c">فق</div><b>فهد القحطاني</b><small>ابن</small></div>
+      </div>
+      <div id="whoMore" style="display:none">
+        <div class="lbl">تواصل مع طبيب</div>
+        <div class="box" style="border:1.5px solid var(--brand)"><b style="font-size:13.5px">اتصل الآن</b><div style="font-size:11.5px;color:#5f5a70;margin-top:3px">مكالمة استشارة، بتنجدول في أقرب موعد متاح لك.</div></div>
+        <div class="lbl">سبب الاستشارة</div>
+        <div class="box ta"><span id="reason"><span class="ph">اكتب هنا…</span></span></div>
+      </div>
+    </div>
+    <div class="foot"><button class="btn" id="reqBtn" disabled>طلب استشارة</button><button class="btn ghost" data-inert>إلغاء</button></div>
+  </div>
+
+  <!-- 4. Video consultation: connecting, doctor connected, live -->
+  <div class="screen" id="s-call" data-st="wait">
+    <div class="nav dark"><img class="i" data-i="x" data-c="#fff" alt=""><b>استشارة أونلاين</b><img class="i" data-i="help" data-c="#fff" alt=""></div>
+    <div class="vcard">
+      <div id="feed"></div>
+      <div id="shade"></div>
+      <div class="ctr w"><div class="dots">• • •</div><b>جاري الاتصال بطبيبك…</b><p>بينضم لك طبيبك خلال ١٠ دقائق كحد أقصى. ملاحظة: حجم المرفقات لازم ما يتجاوز ٥ ميجابايت.</p></div>
+      <div class="ctr r"><span class="okb">✓ تم اتصال الطبيب</span><p style="margin-top:8px">طبيبك يراجع بياناتك الطبية عشان يقدم لك أفضل رعاية، وبينضم للمحادثة بعد لحظات. شكرًا لصبرك.</p></div>
+      <div id="pip" class="live"></div>
+      <div id="recb" class="live"><i></i><span id="timer">00:00</span></div>
+      <div id="cap"></div>
+      <div id="sheet"><div class="q">وش يحس فيه الوالد؟</div></div>
+      <div id="plate" class="live"><img class="i" data-i="user" data-c="#fff" alt="" style="width:26px;height:26px"><div><b>د. خالد</b><small>طبيب عام</small></div></div>
+    </div>
+    <div class="ctl">
+      <span id="endBtn" data-tap><img class="i" data-i="hang" data-c="#fff" alt=""></span>
+      <span><img class="i" data-i="video" data-c="#fff" alt=""></span>
+      <span><img class="i" data-i="mic" data-c="#fff" alt=""></span>
+      <span><img class="i" data-i="cam" data-c="#fff" alt=""></span>
+      <span><img class="i" data-i="plus" data-c="#fff" alt=""></span>
+    </div>
+  </div>
+
+  <!-- 5. Request tracker -->
+  <div class="screen" id="s-track">
+    <div class="nav"><img class="i" data-i="back" alt=""><b>الطلب #46528213</b><img class="i" data-i="help" alt=""></div>
+    <div class="pad">
+      <div class="banner" id="banner"><img class="i" data-i="info" alt=""><span id="bannerTxt">تم إصدار تقرير الاستشارة</span></div>
+      <div class="tabs"><span>الملخص</span><span class="on">المتتبع</span><span>المرفقات</span></div>
+      <div class="acc"><div class="hd"><span class="g">تقديم الطلب</span><span class="okc">✓ مكتمل</span><img class="i" data-i="down" alt=""></div></div>
+      <div class="acc"><div class="hd"><span class="g">مراجعة الاستشارة</span><span class="okc">✓ مكتمل</span><img class="i" data-i="down" alt=""></div></div>
+      <div class="acc" id="accReport"><div class="hd"><span class="g">تقرير الاستشارة</span><span class="okc">✓ مكتمل</span><img class="i" data-i="up" alt=""></div>
+        <div class="bd">
+          <div class="note">تم إصدار تقرير الاستشارة حسب استشارتك الطبية<small>١ ديسمبر ٢٠٢٦ · ١٠:٤٥ ص</small></div>
+          <div class="rep"><div class="rh">تقرير الاستشارة</div><div class="rb">
+            <small style="margin-top:0">المريض</small><p>أبو محمد · الوالد</p>
+            <small>التشخيص</small><p id="diag"></p>
+            <small>ملاحظات الطبيب</small><p id="docNote"></p>
+            <small>الوصفة الطبية</small><div id="rxList"></div>
+            <small>*الوصفة صالحة لمدة ٦ أشهر.</small>
+            <span class="dl"><img class="i" data-i="dl" data-c="#fff" alt="" style="width:13px;height:13px">تحميل</span>
+          </div></div>
+        </div>
+      </div>
+      <div class="acc up" id="accEnd"><div class="hd"><span class="g">إنهاء الطلب</span><span id="endChip" class="upc">↻ قادم</span><img class="i" data-i="down" alt=""></div>
+        <div class="bd" id="endBody" style="display:none">
+          <div class="note" id="endNote">تم إرسال الوصفة للصيدلية، والدواء بيوصلك لين باب البيت.<small id="endEta"></small></div>
+          <span class="outl">خطاب تأكيد الدفع</span>
+        </div>
+      </div>
+      <div class="acc" id="accRate" style="display:none"><div class="hd"><span class="g">قيّم تجربتك</span></div>
+        <div style="font-size:11.5px;color:#6d6880;margin-top:3px">طلبك اكتمل، شاركنا رأيك عشان نتحسن!</div>
+        <div class="stars" id="stars2"></div>
+      </div>
+    </div>
+    <div class="foot" id="trackFoot" style="display:none"><button class="btn" id="finishPhone">تم</button></div>
+  </div>
+
+  <!-- Overlays (drawn on top of the current screen) -->
+  <div class="ov" id="consent"><div class="sheetw">
+    <img class="big" data-i="clip" alt="">
+    <h4>نحتاج موافقتك</h4>
+    <p>بالمتابعة، توافق على مشاركة بياناتك الطبية مع الطبيب المعالج لغرض الاستشارة عن بُعد.</p>
+    <button class="btn" id="consentOk">موافقة ومتابعة</button><button class="btn ghost" data-inert>إلغاء</button>
+  </div></div>
+  <div class="ov" id="endSheet"><div class="sheetw">
+    <h4>تأكيد</h4>
+    <p>متأكد إنك تبي تنهي المكالمة؟</p>
+    <button class="btn" id="endYes">نعم، أنهها</button><button class="btn ghost" id="endBack">رجوع للمكالمة</button>
+  </div></div>
+  <div class="ov" id="doneSheet"><div class="sheetw">
+    <div style="font-size:44px;line-height:1.2">🙌</div>
+    <h4>تمت استشارتك</h4>
+    <div style="font-size:12px;color:#6d6880">رقم الطلب: #46528213</div>
+    <p style="margin-top:8px">تقرير الاستشارة والوصفة الطبية بيكونون جاهزين في متتبع الطلب خلال ١٠ دقائق.</p>
+    <div class="rate"><b>قيّم تجربتك</b><small>استشارتك الطبية اكتملت، شاركنا رأيك عشان نتحسن!</small><div class="stars" id="stars"></div></div>
+    <button class="btn" id="toTracker">عرض متتبع الطلب</button><button class="btn ghost" data-inert>تم</button>
+  </div></div>
+</div></div></div>
+
+<div class="overlay" id="start"><div class="card">
+  <img src="assets/branding/tawuniya_logo.png" alt="Tawuniya">
+  <h1>أنت محمد · رعاية في البيت</h1>
+  <p>أبوك تعبان وما يقدر يطلع… ساعده من خلال تطبيق التعاونية.</p>
+  <p style="font-size:13px">الحوار بيمشي لوحده · اسحب بالماوس عشان تبص حواليك · في VR وجّه الليزر واضغط Trigger على الجوال</p>
+  <div class="row2"><button id="goVR" disabled style="background:var(--brand)">ادخل VR 🥽</button><button id="go" disabled>ابدأ في المتصفح</button></div>
+  <div id="status">Loading…</div>
+</div></div>
+<div class="overlay" id="endCard" style="display:none"><div class="card">
+  <img src="assets/branding/tawuniya_logo.png" alt="Tawuniya">
+  <h1>التعاونية معك… حتى وإنت في البيت</h1>
+  <p>استشارة طبية عن بُعد · وصفة إلكترونية · توصيل الدواء لين الباب</p>
+  <button id="replay">إعادة المشهد</button>
+  <div class="row2">
+    <a href="../reception/" data-scene="../reception/">🏥 الاستقبال</a>
+    <a href="../accident/" data-scene="../accident/">🚗 موقع الحادث</a>
+    <a href="../showroom/" data-scene="../showroom/">🚘 معرض السيارات</a>
+  </div>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { arrival } from '../portal.js';
+
+const S = await (await fetch('assets/data/home_care_script.json')).json();
+await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal')]).catch(() => {});
+let LANG = 'ar';
+const pick = v => v[LANG] ?? v.ar;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// ------------------------------------------------------------------- scene ---
+// Living room in metres: sofa against the back wall (z=-3), father on it, son standing to his right.
+const canvas = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#e9e2d6');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.environmentIntensity = 0.65;
+scene.add(new THREE.HemisphereLight('#fff6e8', '#9a8a72', 0.5));
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 100);
+const rig = new THREE.Group(); rig.add(camera); scene.add(rig);   // in VR the rig stands where the son stands
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+const texLoader = new THREE.TextureLoader();
+function tex(name, rep, srgb = true) {
+  const t = texLoader.load(`assets/textures/${name}.jpg`);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const wallMat = new THREE.MeshStandardMaterial({ color: '#efe9df', roughness: 0.92 });
+const accentMat = new THREE.MeshStandardMaterial({ color: '#cdbfa8', roughness: 0.9 });
+function box(w, h, d, mat, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
+}
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshStandardMaterial({ map: tex('parquet', [3.2, 2.8]), roughness: 0.4 }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -0.5); floor.receiveShadow = true; scene.add(floor);
+box(8, 3, 0.1, accentMat, 0, 1.5, -3.2);            // back wall (behind the sofa)
+box(0.1, 3, 7, wallMat, -4, 1.5, -0.5);
+box(0.1, 3, 7, wallMat, 4, 1.5, -0.5);
+box(8, 0.1, 7, new THREE.MeshStandardMaterial({ color: '#faf7f2' }), 0, 3.05, -0.5);
+// Window with daylight on the right wall
+const win = box(0.04, 1.5, 1.9, new THREE.MeshBasicMaterial({ color: '#dff0ff' }), 3.94, 1.6, -1.2);
+box(0.08, 1.6, 0.06, new THREE.MeshStandardMaterial({ color: '#fff' }), 3.92, 1.6, -0.22); box(0.08, 1.6, 0.06, new THREE.MeshStandardMaterial({ color: '#fff' }), 3.92, 1.6, -2.18);
+// Framed calligraphy-style art and a wall lamp glow
+const art = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.8), new THREE.MeshStandardMaterial({ color: '#2f3b45', roughness: 0.6 }));
+art.position.set(0.3, 2.05, -3.14); scene.add(art);
+const artInner = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshStandardMaterial({ color: '#c9a86a', roughness: 0.5, metalness: 0.4 }));
+artInner.position.set(0.3, 2.05, -3.13); scene.add(artInner);
+
+const sun = new THREE.DirectionalLight('#fff1dc', 1.8);
+sun.position.set(6, 5, -1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 20 }); sun.shadow.bias = -0.0004; sun.shadow.radius = 5;
+scene.add(sun);
+const lamp = new THREE.PointLight('#ffd9a8', 4, 6, 2); lamp.position.set(-2.4, 2.2, -2.2); scene.add(lamp);
+
+const gltf = new GLTFLoader();
+function fit(root, { len, height }) {
+  const g = new THREE.Group(); g.add(root); g.updateMatrixWorld(true);
+  let b = new THREE.Box3().setFromObject(g); const s = b.getSize(new THREE.Vector3());
+  g.scale.setScalar(height ? height / s.y : len / Math.max(s.x, s.z)); g.updateMatrixWorld(true);
+  b = new THREE.Box3().setFromObject(g); const c = b.getCenter(new THREE.Vector3());
+  root.position.sub(new THREE.Vector3(c.x / g.scale.x, b.min.y / g.scale.x, c.z / g.scale.x));
+  return g;
+}
+// face: degrees around Y the model's front looks (0 = +z, towards the camera). furniture = generated
+// furniture (faces -z), people = Meshy characters (face +z).
+async function place(path, x, z, face, size, kind = 'furniture') {
+  const res = await gltf.loadAsync(path);
+  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  const holder = new THREE.Group();
+  holder.position.set(x, 0, z);
+  holder.rotation.y = (face + (kind === 'furniture' ? 180 : 0)) * Math.PI / 180;
+  holder.add(fit(res.scene, size));
+  scene.add(holder);
+  return holder;
+}
+const W = n => `assets/models/${n}.glb`;
+const people = {};
+const statusEl = document.getElementById('status');
+await Promise.all([
+  place(W('sofa'), 0.2, -2.55, 180, { len: 2.6 }),   // this sofa model faces +z, unlike the other furniture
+  place(W('coffee_table'), 0.3, -1.05, 0, { len: 1.0 }),
+  place(W('tv_unit'), -3.6, -0.6, -90, { len: 2.0 }),   // on the left wall, out of the camera's way
+  place(W('plant'), -3.5, -2.75, 0, { height: 1.6 }),
+  place(W('plant'), 3.45, -2.8, 0, { height: 1.4 }),
+  place('assets/models/father.glb', 0.55, -2.47, -45, { height: 1.32 }, 'person').then(g => { people.father = g; g.position.y = -0.035; }),   // sunk slightly into the cushion
+]).catch(e => console.warn('model failed', e));
+const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2), new THREE.MeshStandardMaterial({ color: '#8a6f5a', roughness: 1 }));
+rug.rotation.x = -Math.PI / 2; rug.position.set(0.3, 0.005, -1.2); rug.receiveShadow = true; scene.add(rug);
+
+// ------------------------------------------------------------------ camera ---
+// First person: you stand where the son stood, at eye height, looking at your father.
+// Drag to look around; the view drifts back to whoever is speaking.
+const EYE = new THREE.Vector3(-1.5, 1.66, -0.6);
+const LOOK = { father: new THREE.Vector3(0.5, 0.95, -2.45), room: new THREE.Vector3(0.3, 1.2, -2.6), phone: new THREE.Vector3(-1.2, 0.7, -1.2) };
+let focus = 'room', yawOff = 0, pitchOff = 0, dragging = false, lx = 0, ly = 0, lastDrag = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+addEventListener('pointerup', () => { dragging = false; lastDrag = performance.now(); });
+addEventListener('pointermove', e => {
+  if (!dragging) return;
+  yawOff = Math.max(-1.6, Math.min(1.6, yawOff - (e.clientX - lx) * 0.004));
+  pitchOff = Math.max(-0.8, Math.min(0.6, pitchOff - (e.clientY - ly) * 0.004));
+  lx = e.clientX; ly = e.clientY;
+});
+camera.position.copy(EYE);
+const camLook = LOOK.room.clone();
+camera.lookAt(camLook);
+let shot = 'room';   // kept so the shared story code can set it
+
+// ---------------------------------------------------------------- audio / UI ---
+let audioCtx = null, analyser = null, audio = null, speaking = null;
+const freq = new Uint8Array(32);
+function playLine(dir, id) {
+  return new Promise(resolve => {
+    if (audio) audio.pause();
+    audio = new Audio(`media/home_care/${id}.mp3`);
+    try {
+      audioCtx = audioCtx || new AudioContext();
+      const src = audioCtx.createMediaElementSource(audio);
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 64; src.connect(analyser); analyser.connect(audioCtx.destination);
+    } catch (e) { analyser = null; }
+    audio.onended = () => { analyser = null; resolve(); };
+    audio.play().catch(() => setTimeout(resolve, 2500));
+  });
+}
+const subEl = document.getElementById('sub'), sublineEl = document.getElementById('subline');
+let skip = null;
+document.getElementById('next').onclick = () => { if (skip) skip(); };
+async function speakScene(line) {
+  const P = S.people[line.who];
+  const sayBtn = document.getElementById('say');
+  if (line.who === 'son') {
+    // Your turn: the line waits for you to press it
+    document.getElementById('subAvatar').src = 'media/home_care/son_avatar_nohead.png';
+    document.getElementById('subName').textContent = LANG === 'ar' ? 'أنت' : 'You';
+    document.getElementById('subRole').textContent = LANG === 'ar' ? 'دورك تتكلم' : 'Your turn';
+    subEl.style.display = 'block';
+    sublineEl.textContent = '';
+    focus = 'father';   // auto version: your line plays straight away
+    document.getElementById('subName').textContent = LANG === 'ar' ? 'أنت (محمد)' : 'You (Mohammed)';
+    document.getElementById('subRole').textContent = pick(P.role);
+  }
+  if (line.who !== 'son') {
+    document.getElementById('subAvatar').src = `media/home_care/${line.who}_avatar.png`;
+    document.getElementById('subName').textContent = pick(P.name);
+    document.getElementById('subRole').textContent = pick(P.role);
+  }
+  subEl.style.display = 'block';
+  focus = 'father';
+  speaking = line.who;
+  const text = pick(line); let i = 0;
+  sublineEl.textContent = '';
+  const typer = setInterval(() => { sublineEl.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typer); }, 30);
+  await Promise.race([playLine('home_care', line.id), new Promise(r => { skip = r; })]);
+  if (audio) audio.pause();
+  clearInterval(typer); sublineEl.textContent = text; speaking = null; skip = null;
+  document.getElementById('say').style.display = 'none';
+  await wait(450);
+}
+
+// ---------------------------------------------------------------- phone app ---
+// Screens follow the real Tawuniya app flow "Online consultation - Video consultation" (Figma file: Services):
+// dashboard > My Family policy > Online consultation > who + Call Now + reason > consent > connecting > doctor connected >
+// video call > end call > consultation concluded + rating > request tracker (report, prescription) > request concluded.
+const ICONS = {
+  x: 'M6 6l12 12M18 6L6 18', back: 'M9 5l7 7-7 7', chev: 'M15 5l-7 7 7 7', arrow: 'M15 5l-7 7 7 7', down: 'M5 9l7 7 7-7', up: 'M5 15l7-7 7 7',
+  help: '<circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.6"/><circle cx="12" cy="17" r=".6" fill="C"/>',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0', search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+  more: '<circle cx="6" cy="12" r="1.3" fill="C"/><circle cx="12" cy="12" r="1.3" fill="C"/><circle cx="18" cy="12" r="1.3" fill="C"/>',
+  shield: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z', hosp: 'M4 20V8l8-4 8 4v12zM12 9v6M9 12h6', users: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6.5a3 3 0 0 1 0 5.8M17 14.5a5 5 0 0 1 3.5 4.5"/>',
+  home: 'M4 11l8-7 8 7v9H4z', card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>', doc: 'M6 3h9l4 4v14H6zM9 12h6M9 16h6',
+  store: 'M4 9l1.5-5h13L20 9v11H4zM4 9h16', grid: '<circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  plusc: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', plus: 'M12 5v14M5 12h14', user: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18a6.5 6.5 0 0 1 11 0"/>',
+  hang: 'M4 15c4-4 12-4 16 0l-2 2.5-3-1v-2.5a9 9 0 0 0-6 0V16.5l-3 1zM5 5l14 14', video: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3.5v9L15 13"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>', cam: 'M4 8h3l2-2.5h6L17 8h3v11H4z<circle cx="12" cy="13" r="3.5"/>',
+  info: '<circle cx="12" cy="12" r="10" fill="#E2A400" stroke="none"/><path d="M12 10.5v6" stroke="#fff"/><circle cx="12" cy="7.5" r="1.1" fill="#fff" stroke="none"/>',
+  ok: '<circle cx="12" cy="12" r="10" fill="#2FA36B" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff"/>',
+  check: '<circle cx="12" cy="12" r="11" fill="#6B47F5" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff"/>',
+  dl: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14',
+  star: '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z" fill="#FFC21A" stroke="#FFC21A"/>',
+  star0: '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z" stroke="#C9C5D6"/>',
+  clip: '<rect x="5" y="4" width="14" height="17" rx="2" fill="#F3F0FF" stroke="#6d6880" stroke-width=".8"/><rect x="9" y="2.5" width="6" height="3" rx="1" fill="#fff" stroke="#6d6880" stroke-width=".8"/><path d="M8 9h8M8 12h8M8 15h5" stroke="#8C74FF" stroke-width="1.4"/><path d="M16.5 17l2.5-2.5V21h-6z" fill="#6B47F5" stroke="none"/>',
+};
+function iconSrc(name, color = '#16131f') {
+  if (name === 'sbar') return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 14" fill="${color}"><rect x="0" y="9" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><path d="M24 12.5l-2-2.2a3 3 0 0 1 4 0zM19.5 7.8a6.5 6.5 0 0 1 9 0l-1.3 1.4a4.6 4.6 0 0 0-6.4 0zM17 5.3a10 10 0 0 1 14 0l-1.3 1.4a8 8 0 0 0-11.4 0z"/><rect x="36" y="2" width="22" height="10" rx="3" fill="none" stroke="${color}" stroke-width="1.2"/><rect x="38" y="4" width="14" height="6" rx="1.5"/><rect x="59" y="5" width="2" height="4" rx="1"/></svg>`);
+  const d = ICONS[name] || '';
+  const body = d.startsWith('<') || d.includes('<') ? d.replace(/^([^<]+)</, '<path d="$1"/><') : `<path d="${d}"/>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body.replaceAll('"C"', `"${color}"`)}</svg>`);
+}
+function paintIcons(root = document) { root.querySelectorAll('img[data-i]').forEach(im => { im.src = iconSrc(im.dataset.i, im.dataset.c); }); }
+function makeStars(el, n) { el.innerHTML = [1, 2, 3, 4, 5].map(i => `<img data-tap data-star="${i}" alt="" src="${iconSrc(i <= n ? 'star' : 'star0')}">`).join(''); }
+paintIcons();
+
+const app = document.getElementById('app');
+const phoneWrap = document.getElementById('phoneWrap');
+const $ = id => document.getElementById(id);
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  app.dataset.sb = id === 's-home' || id === 's-call' ? 'light' : 'dark';
+  document.querySelector('#sbar img').src = iconSrc('sbar', app.dataset.sb === 'light' ? '#fff' : '#16131f');
+  const s = $(id); if (s) s.scrollTop = 0;
+}
+const overlay = (id, on) => $(id).classList.toggle('on', on);
+function tapTo(selector) {
+  return new Promise(r => document.querySelectorAll(selector).forEach(el => el.addEventListener('click', () => r(el), { once: true })));
+}
+async function typeInto(el, text) { el.textContent = ''; for (const ch of text) { el.textContent += ch; await wait(45); } }
+function scrollToEl(scr, el) { scr.scrollTo({ top: Math.max(0, el.offsetTop - 60), behavior: 'smooth' }); }
+// Diagnosis and doctor notes per symptom, shown in the consultation report
+const REPORT = {
+  d2a: { dx: 'نزلة برد · عدوى فيروسية في الجهاز التنفسي', note: 'يُنصح بالراحة وشرب سوائل كثير ومتابعة الحرارة. إذا استمرت الأعراض أكثر من ٣ أيام يُرجى التواصل معنا.' },
+  d2b: { dx: 'التهاب بسيط في الحلق', note: 'يُنصح بالغرغرة بالغسول مرتين يوميًا وشرب المشروبات الدافئة. إذا ارتفعت الحرارة يُرجى التواصل معنا.' },
+  d2c: { dx: 'صداع ودوخة · يُشتبه بارتفاع ضغط الدم', note: 'يُنصح بقياس الضغط في البيت مرتين يوميًا. إذا استمرت الدوخة يجب زيارة الطوارئ.' },
+};
+let order = { sym: 'd2a', rx: [] };
+function resetPhone() {
+  $('mFather').classList.remove('sel'); $('mFather').classList.add('hot');
+  $('whoMore').style.display = 'none'; $('reason').innerHTML = '<span class="ph">اكتب هنا…</span>'; $('reqBtn').disabled = true;
+  ['consent', 'endSheet', 'doneSheet'].forEach(id => overlay(id, false));
+  $('s-call').dataset.st = 'wait'; $('endBtn').classList.remove('hot'); $('timer').textContent = '00:00';
+  $('banner').classList.remove('done'); $('banner').querySelector('img').src = iconSrc('info'); $('bannerTxt').textContent = 'تم إصدار تقرير الاستشارة';
+  $('accEnd').classList.add('up'); $('endChip').className = 'upc'; $('endChip').textContent = '↻ قادم'; $('endBody').style.display = 'none';
+  $('accRate').style.display = 'none'; $('trackFoot').style.display = 'none';
+  makeStars($('stars'), 0); makeStars($('stars2'), 0);
+}
+async function runPhone() {
+  $('where').textContent = 'جوالك · تطبيق التعاونية';
+  canvas.classList.add('blur');
+  resetPhone();
+  phoneWrap.style.display = 'flex';
+  requestAnimationFrame(() => phoneWrap.classList.add('on'));
+  // 1. Dashboard > My Family policy
+  showScreen('s-home');
+  await tapTo('#s-home [data-go]');
+  // 2. Policy overview > Services > Online consultation
+  showScreen('s-policy');
+  await tapTo('#svcConsult');
+  // 3. Who needs the consultation? > Call Now > reason > Request consultation
+  showScreen('s-who');
+  await tapTo('#mFather');
+  $('mFather').classList.replace('hot', 'sel');
+  $('whoMore').style.display = 'block';
+  await wait(500);
+  await typeInto($('reason'), 'الوالد عنده حرارة ودوخة وتعب عام من أمس.');
+  $('reqBtn').disabled = false; $('reqBtn').classList.add('hot');
+  await tapTo('#reqBtn');
+  $('reqBtn').classList.remove('hot');
+  // 4. Consent
+  overlay('consent', true);
+  await tapTo('#consentOk');
+  overlay('consent', false);
+  // 5. Video consultation
+  await runCall();
+  // 6. Request tracker: report + prescription, then the request concludes with home delivery
+  const scr = $('s-track');
+  $('diag').textContent = REPORT[order.sym].dx;
+  $('docNote').textContent = REPORT[order.sym].note;
+  $('rxList').innerHTML = order.rx.map(item => `<div class="rx"><b>${pick(item)}</b><span>حسب إرشادات الطبيب</span></div>`).join('');
+  $('endEta').textContent = `توصيل للمنزل · ${pick(S.delivery.eta)}`;
+  showScreen('s-track');
+  await wait(1400);
+  scrollToEl(scr, $('accReport'));
+  await wait(4200);
+  $('accEnd').classList.remove('up'); $('endChip').className = 'okc'; $('endChip').textContent = '✓ مكتمل'; $('endBody').style.display = 'block';
+  $('banner').classList.add('done'); $('banner').querySelector('img').src = iconSrc('ok'); $('bannerTxt').textContent = 'تم إنهاء الطلب';
+  $('accRate').style.display = 'block'; $('trackFoot').style.display = 'block';
+  scrollToEl(scr, $('accEnd'));
+  await tapTo('#finishPhone');
+  phoneWrap.classList.remove('on');
+  await wait(500);
+  phoneWrap.style.display = 'none';
+  canvas.classList.remove('blur');
+  $('where').textContent = 'من منظورك · أنت محمد';
+}
+// Stars on the rating cards can be tapped any time (in the browser or with the VR laser)
+document.addEventListener('click', e => {
+  const st = e.target.closest && e.target.closest('[data-star]');
+  if (st) makeStars(st.parentElement, +st.dataset.star);
+});
+async function runCall() {
+  const call = $('s-call');
+  showScreen('s-call');
+  call.dataset.st = 'wait';
+  await wait(2800);
+  call.dataset.st = 'ready';
+  await wait(2600);
+  call.dataset.st = 'live';
+  const capEl = $('cap'), sheet = $('sheet');
+  const t0 = Date.now();
+  const timer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('timer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500);
+  const doctorSays = async line => {
+    capEl.style.display = 'block'; capEl.textContent = pick(line);
+    await playLine('home_care', line.id);
+    await wait(350);
+  };
+  await doctorSays(S.call.greeting);
+  // Symptom choice
+  sheet.querySelectorAll('button').forEach(b => b.remove());
+  for (const o of S.call.symptoms) {
+    const b = document.createElement('button'); b.textContent = pick(o.q); b.dataset.id = o.id; sheet.appendChild(b);
+  }
+  capEl.style.display = 'none'; sheet.style.display = 'flex';
+  const chosenBtn = await tapTo('#sheet button');
+  sheet.style.display = 'none';
+  const chosen = S.call.symptoms.find(o => o.id === chosenBtn.dataset.id);
+  order = { sym: chosen.id, rx: chosen.rx };
+  await doctorSays({ id: chosen.id, ...chosen.a });
+  await doctorSays(S.call.closing);
+  capEl.style.display = 'none';
+  // End the call the way the app does: end button > confirmation > concluded + rating
+  $('endBtn').classList.add('hot');
+  for (;;) {
+    await tapTo('#endBtn');
+    overlay('endSheet', true);
+    const b = await tapTo('#endYes, #endBack');
+    overlay('endSheet', false);
+    if (b.id === 'endYes') break;
+  }
+  $('endBtn').classList.remove('hot');
+  clearInterval(timer);
+  overlay('doneSheet', true);
+  $('toTracker').classList.add('hot');
+  await tapTo('#toTracker');
+  $('toTracker').classList.remove('hot');
+  overlay('doneSheet', false);
+}
+
+// ------------------------------------------------------------------ story ---
+async function story() {
+  document.getElementById('endCard').style.display = 'none';
+  focus = 'room'; yawOff = pitchOff = 0; await wait(1800);
+  for (const line of S.living_room) await speakScene(line);
+  subEl.style.display = 'none';
+  focus = 'phone'; yawOff = pitchOff = 0; await wait(1200);
+  await runPhone();
+  focus = 'father'; await wait(900);
+  for (const line of S.ending) await speakScene(line);
+  subEl.style.display = 'none';
+  focus = 'room'; await wait(800);
+  document.getElementById('endCard').style.display = 'flex';
+}
+document.getElementById('replay').onclick = () => story();
+const langBtn = document.getElementById('lang');
+function setLang(l) { LANG = l; langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; }
+langBtn.onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
+
+statusEl.textContent = '';
+
+// --------------------------------------------------------------- VR panels ---
+// Inside the headset the HTML is invisible, so the subtitles, the phone app and the end card are drawn on canvas panels.
+// The phone panel mirrors whatever HTML screen is showing; laser + trigger clicks the real HTML element,
+// so the story code above runs unchanged in both modes.
+const imgCache = {};
+const img = src => { if (src && !imgCache[src]) { const i = new Image(); i.src = src; imgCache[src] = i; } return imgCache[src]; };
+const drawImg = (g, src, x, y, w, h) => { const i = img(src); if (i && i.complete && i.naturalWidth) g.drawImage(i, x, y, w, h); };
+function makePanel(W, H, PW) {
+  const cnv = document.createElement('canvas'); cnv.width = W; cnv.height = H;
+  const tex = new THREE.CanvasTexture(cnv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(PW, PW * H / W),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false }));
+  mesh.visible = false; mesh.renderOrder = 10; scene.add(mesh);
+  return { W, H, g: cnv.getContext('2d'), tex, mesh, rects: [], hover: null, last: 0 };
+}
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+function wrap(g, text, maxW) {
+  const words = String(text).split(/\s+/).filter(Boolean), lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur);
+  return lines;
+}
+const shown = el => el && getComputedStyle(el).display !== 'none';
+
+const subP = makePanel(1200, 400, 1.0), phoneP = makePanel(740, 1520, 0.34), endP = makePanel(1100, 800, 0.95);
+
+function drawSub(p) {
+  const { g, W, H } = p, P = 36;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(22,18,34,0.94)'; rr(g, 0, 0, W, H, 40); g.fill();
+  g.strokeStyle = 'rgba(107,71,245,0.8)'; g.lineWidth = 4; rr(g, 2, 2, W - 4, H - 4, 38); g.stroke();
+  g.direction = LANG === 'ar' ? 'rtl' : 'ltr'; g.textAlign = LANG === 'ar' ? 'right' : 'left';
+  const rtl = LANG === 'ar', AS = 96, ax = rtl ? W - P - AS : P, tx = rtl ? W - P - AS - 24 : P + AS + 24, X = rtl ? W - P : P;
+  g.save(); g.beginPath(); g.arc(ax + AS / 2, P + AS / 2, AS / 2, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.clip();
+  drawImg(g, document.getElementById('subAvatar').getAttribute('src'), ax, P, AS, AS); g.restore();
+  g.fillStyle = '#fff'; g.font = '800 44px Tajawal'; g.fillText(document.getElementById('subName').textContent, tx, P + 46);
+  g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = '500 30px Tajawal'; g.fillText(document.getElementById('subRole').textContent, tx, P + 88);
+  g.fillStyle = '#fff'; g.font = '500 42px Tajawal';
+  wrap(g, sublineEl.textContent, W - 2 * P).slice(0, 4).forEach((l, i) => g.fillText(l, X, P + AS + 60 + i * 58));
+  p.tex.needsUpdate = true;
+}
+
+// The phone panel paints the live HTML of the app (#app) onto the canvas: boxes, gradients, borders, images and each
+// word of text at the spot the browser laid it out. Tappable elements (buttons, [data-go], [data-tap]) become laser targets,
+// so any screen added to the HTML shows up in the headset without extra drawing code.
+const transparent = c => !c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
+const wordRange = document.createRange();
+function drawCover(g, src, x, y, w, h, contain) {
+  const i = img(src); if (!i || !i.complete || !i.naturalWidth) return;
+  const s = (contain ? Math.min : Math.max)(w / i.naturalWidth, h / i.naturalHeight), iw = i.naturalWidth * s, ih = i.naturalHeight * s;
+  g.drawImage(i, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+}
+function cssGradient(g, css, x, y, w, h) {
+  const ang = /(-?[\d.]+)deg/.exec(css), a = (ang ? +ang[1] : 180) * Math.PI / 180;
+  const stops = [...css.matchAll(/(rgba?\([^)]*\)|#[0-9a-f]{3,8})\s*([\d.]+%)?/gi)];
+  const dx = Math.sin(a), dy = -Math.cos(a), L = (Math.abs(w * dx) + Math.abs(h * dy)) / 2, cx = x + w / 2, cy = y + h / 2;
+  const gr = g.createLinearGradient(cx - dx * L, cy - dy * L, cx + dx * L, cy + dy * L);
+  stops.forEach((m, i) => gr.addColorStop(m[2] ? parseFloat(m[2]) / 100 : i / Math.max(1, stops.length - 1), m[1]));
+  return gr;
+}
+function drawPhone(p, t) {
+  const { g, W, H } = p, O = 24;
+  const A = app.getBoundingClientRect(), k = (W - 2 * O) / A.width;
+  const X = v => O + (v - A.left) * k, Y = v => O + (v - A.top) * k;
+  p.rects = [];
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#111'; rr(g, 0, 0, W, H, 96); g.fill();
+  g.save(); rr(g, O, O, W - 2 * O, H - 2 * O, 72); g.clip();
+  g.fillStyle = getComputedStyle(app).backgroundColor; g.fillRect(0, 0, W, H);
+  const textNode = (node, cs, a) => {
+    const s = node.data; if (!s.trim()) return;
+    const fs = parseFloat(cs.fontSize) * k;
+    g.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; g.fillStyle = cs.color; g.globalAlpha = a;
+    g.textBaseline = 'middle'; g.textAlign = 'left';
+    for (const m of s.matchAll(/\S+/g)) {
+      wordRange.setStart(node, m.index); wordRange.setEnd(node, m.index + m[0].length);
+      const b = wordRange.getClientRects()[0]; if (!b) continue;
+      g.direction = /[؀-ۿ]/.test(m[0]) ? 'rtl' : 'ltr';
+      g.fillText(m[0], X(b.left), Y(b.top + b.height / 2));
+    }
+  };
+  const walk = (el, alpha) => {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return;
+    const a = alpha * parseFloat(cs.opacity); if (a < 0.02) return;
+    const r = el.getBoundingClientRect();
+    const x = X(r.left), y = Y(r.top), w = r.width * k, h = r.height * k;
+    const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.width / 2, r.height / 2) * k;
+    g.globalAlpha = a;
+    if (w > 0 && h > 0) {
+      if (!transparent(cs.backgroundColor)) { g.fillStyle = cs.backgroundColor; rr(g, x, y, w, h, rad); g.fill(); }
+      const bi = cs.backgroundImage;
+      if (bi && bi !== 'none') {
+        if (bi.startsWith('url(')) { g.save(); rr(g, x, y, w, h, rad); g.clip(); drawCover(g, bi.slice(4, -1).replace(/^["']|["']$/g, ''), x, y, w, h); g.restore(); }
+        else if (bi.includes('gradient')) { g.fillStyle = cssGradient(g, bi, x, y, w, h); rr(g, x, y, w, h, rad); g.fill(); }
+      }
+      if (el.tagName === 'IMG' && el.getAttribute('src')) { g.save(); rr(g, x, y, w, h, rad); g.clip(); drawCover(g, el.getAttribute('src'), x, y, w, h, cs.objectFit !== 'cover'); g.restore(); }
+      const bt = parseFloat(cs.borderTopWidth), bb = parseFloat(cs.borderBottomWidth);
+      if (bt > 0 && bt === bb && !transparent(cs.borderTopColor)) { g.strokeStyle = cs.borderTopColor; g.lineWidth = bt * k; rr(g, x + bt * k / 2, y + bt * k / 2, w - bt * k, h - bt * k, Math.max(0, rad - bt * k / 2)); g.stroke(); }
+      else {
+        if (bt > 0 && !transparent(cs.borderTopColor)) { g.fillStyle = cs.borderTopColor; g.fillRect(x, y, w, bt * k); }
+        if (bb > 0 && !transparent(cs.borderBottomColor)) { g.fillStyle = cs.borderBottomColor; g.fillRect(x, y + h - bb * k, w, bb * k); }
+        const br = parseFloat(cs.borderRightWidth), bl = parseFloat(cs.borderLeftWidth);
+        if (br > 0 && !transparent(cs.borderRightColor) && bt === 0) { g.fillStyle = cs.borderRightColor; g.fillRect(x + w - br * k, y, br * k, h); }
+        if (bl > 0 && !transparent(cs.borderLeftColor) && bt === 0) { g.fillStyle = cs.borderLeftColor; g.fillRect(x, y, bl * k, h); }
+      }
+      if (el.classList.contains('hot')) {   // the CSS pulse, as a breathing ring
+        const ph = (t * 0.8) % 1;
+        g.strokeStyle = `rgba(107,71,245,${0.9 * (1 - ph)})`; g.lineWidth = 4 + ph * 14; rr(g, x - ph * 8, y - ph * 8, w + ph * 16, h + ph * 16, rad + ph * 8); g.stroke();
+      }
+      const tappable = el.matches('button:not([data-inert]):not(:disabled), [data-go], [data-tap]');
+      if (tappable) {
+        p.rects.push({ el, x, y, w, h });
+        if (p.hover === el) { g.fillStyle = 'rgba(107,71,245,0.16)'; rr(g, x, y, w, h, rad); g.fill(); g.strokeStyle = '#6B47F5'; g.lineWidth = 4; g.stroke(); }
+      }
+    }
+    const clip = cs.overflowY !== 'visible' || cs.overflowX !== 'visible';
+    if (clip) { g.save(); rr(g, x, y, w, h, rad); g.clip(); }
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) textNode(n, cs, a);
+      else if (n.nodeType === 1) walk(n, a);
+    }
+    if (clip) g.restore();
+    g.globalAlpha = alpha;
+  };
+  for (const el of app.children) walk(el, 1);
+  g.restore();
+  g.globalAlpha = 1; g.direction = 'ltr';
+  g.fillStyle = '#000'; rr(g, W / 2 - 110, 40, 220, 60, 30); g.fill();   // island
+  p.tex.needsUpdate = true;
+}
+
+function drawEnd(p) {
+  const { g, W, H } = p, card = document.querySelector('#endCard .card');
+  p.rects = [];
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#fff'; rr(g, 0, 0, W, H, 48); g.fill();
+  g.direction = 'rtl'; g.textAlign = 'center';
+  drawImg(g, 'assets/branding/tawuniya_logo.png', W / 2 - 170, 50, 340, 101);
+  g.fillStyle = '#34295E'; g.font = '800 46px Tajawal'; g.fillText(card.querySelector('h1').textContent, W / 2, 230);
+  g.fillStyle = '#555'; g.font = '500 30px Tajawal'; g.fillText(card.querySelector('p').textContent, W / 2, 285);
+  const btn = (el, label, x, y, w, color) => {
+    g.fillStyle = p.hover === el ? '#8a6bff' : color; rr(g, x, y, w, 100, 26); g.fill();
+    g.fillStyle = '#fff'; g.font = '800 32px Tajawal'; g.fillText(label, x + w / 2, y + 64); p.rects.push({ el, x, y, w, h: 100 });
+  };
+  btn(document.getElementById('replay'), LANG === 'ar' ? 'إعادة المشهد' : 'Replay', W / 2 - 220, 340, 440, '#6B47F5');
+  const links = [...card.querySelectorAll('[data-scene]')], bw = (W - 80 - 2 * 24) / 3;
+  links.forEach((a, i) => btn(a, a.textContent.replace(/^\S+\s/, ''), W - 40 - bw - i * (bw + 24), 490, bw, '#34295E'));
+  g.fillStyle = '#888'; g.font = '500 26px Tajawal'; g.fillText(LANG === 'ar' ? 'وجّه الليزر واضغط Trigger' : 'Point the laser and pull the trigger', W / 2, 680);
+  p.tex.needsUpdate = true;
+}
+
+const eyeV = new THREE.Vector3(), fwd = new THREE.Vector3();
+function placeAhead(mesh, dist, drop, side = 0) {
+  camera.getWorldPosition(eyeV); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+  const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+  mesh.position.copy(eyeV).addScaledVector(fwd, dist).addScaledVector(right, side); mesh.position.y = eyeV.y - drop;
+  mesh.lookAt(eyeV.x, mesh.position.y + drop * 0.5, eyeV.z);
+}
+function vrUpdate(t) {
+  const inXR = renderer.xr.isPresenting;
+  document.body.classList.toggle('xr', inXR);
+  const want = { sub: inXR && shown(subEl), phone: inXR && shown(phoneWrap), end: inXR && shown(document.getElementById('endCard')) };
+  if (want.sub && !subP.mesh.visible) placeAhead(subP.mesh, 1.5, 0.55);
+  if (want.phone && !phoneP.mesh.visible) placeAhead(phoneP.mesh, 0.5, 0.22);
+  if (want.end && !endP.mesh.visible) placeAhead(endP.mesh, 1.3, 0.25);
+  subP.mesh.visible = want.sub; phoneP.mesh.visible = want.phone; endP.mesh.visible = want.end;
+  if (want.sub && t - subP.last > 0.08) { subP.last = t; drawSub(subP); }
+  if (want.phone && t - phoneP.last > 0.1) { phoneP.last = t; drawPhone(phoneP, t); }
+  if (want.end && t - endP.last > 0.15) { endP.last = t; drawEnd(endP); }
+}
+
+// Controllers: a laser from each hand, trigger clicks whatever HTML element the panel spot stands for
+const ray = new THREE.Raycaster(), rayMat = new THREE.Matrix4();
+const lasers = [0, 1].map(i => {
+  const ctl = renderer.xr.getController(i);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]),
+    new THREE.LineBasicMaterial({ color: '#b9a8ff' }));
+  line.scale.z = 3; ctl.add(line);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.008, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+  dot.visible = false; scene.add(dot);
+  ctl.userData = { line, dot, target: null };
+  ctl.addEventListener('selectstart', () => { const tg = ctl.userData.target; if (tg) { tg.click(); phoneP.last = endP.last = 0; } });
+  rig.add(ctl);
+  return ctl;
+});
+function updateLasers() {
+  const panels = [phoneP, endP].filter(p => p.mesh.visible);
+  for (const p of [phoneP, endP]) p.hover = null;
+  for (const ctl of lasers) {
+    const u = ctl.userData;
+    rayMat.identity().extractRotation(ctl.matrixWorld);
+    ray.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
+    ray.ray.direction.set(0, 0, -1).applyMatrix4(rayMat);
+    const hit = panels.length ? ray.intersectObjects(panels.map(p => p.mesh), false)[0] : null;
+    u.target = null;
+    if (hit) {
+      const p = panels.find(q => q.mesh === hit.object), px = hit.uv.x * p.W, py = (1 - hit.uv.y) * p.H;
+      // topmost first: overlay sheets are painted after the screen under them
+      const r = [...p.rects].reverse().find(r => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h);
+      if (r) { u.target = r.el; p.hover = r.el; }
+    }
+    u.line.scale.z = hit ? hit.distance : 3; u.line.visible = panels.length > 0;
+    u.dot.visible = !!hit; if (hit) u.dot.position.copy(hit.point);
+  }
+}
+
+// ---------------------------------------------------------------- enter VR ---
+// You stand where the son stands, facing your father; the headset does the looking around.
+let xrSession = null;
+async function enterVR() {
+  if (!window.isSecureContext) { alert(LANG === 'ar' ? 'الـ VR يشتغل بس على https. افتح الرابط وهو يبدأ بـ https://' : 'VR only works over https. Open the link starting with https://'); return; }
+  if (!navigator.xr || !(await navigator.xr.isSessionSupported('immersive-vr').catch(() => false))) {
+    alert(LANG === 'ar' ? 'افتح الصفحة من متصفح الميتا كويست عشان تدخل VR' : 'Open this page in the Meta Quest browser to enter VR'); return;
+  }
+  if (audioCtx) audioCtx.resume();
+  xrSession = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
+  rig.position.set(EYE.x, 0, EYE.z);
+  rig.rotation.y = Math.atan2(-(LOOK.father.x - EYE.x), -(LOOK.father.z - EYE.z));
+  camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
+  xrSession.addEventListener('end', () => { xrSession = null; rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); });
+  await renderer.xr.setSession(xrSession);
+}
+
+window.__home = { people, story, showScreen, setFocus: f => { focus = f; }, panels: { subP, phoneP, endP, drawSub, drawPhone, drawEnd } };   // test hook
+
+// ------------------------------------------------------------------ start ---
+const goBtn = document.getElementById('go'), goVRBtn = document.getElementById('goVR');
+let started = false;
+function begin() {
+  document.getElementById('start').style.display = 'none';
+  audioCtx = audioCtx || new AudioContext(); audioCtx.resume();
+  if (!started) { started = true; story(); }
+}
+goBtn.disabled = goVRBtn.disabled = false;
+goBtn.onclick = begin;
+goVRBtn.onclick = () => { begin(); enterVR(); };
+document.getElementById('vrTop').onclick = () => { begin(); enterVR(); };
+// Links to the other scenes keep the language and, from VR, ask the next page to re-enter VR
+for (const a of document.querySelectorAll('[data-scene]')) a.onclick = e => {
+  e.preventDefault();
+  const q = new URLSearchParams({ lang: LANG }); if (renderer.xr.isPresenting) q.set('vr', '1');
+  location.href = `${a.dataset.scene}?${q}`;
+};
+if (arrival({ setLang, enterVR: () => { begin(); enterVR(); } })) goVRBtn.focus();
+
+// ------------------------------------------------------------------- loop ---
+const clock = new THREE.Clock(), tp = new THREE.Vector3(), tl = new THREE.Vector3();
+window.__dbg = { camera, scene, THREE, renderer, freeze: false };   // debug: freeze the camera to inspect the set
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if (window.__dbg.freeze) { renderer.render(scene, camera); return; }
+  const inXR = renderer.xr.isPresenting;
+  // First-person view: ease towards the focus point, apply your drag offset, breathe a little
+  if (!inXR) {
+    if (!dragging && performance.now() - lastDrag > 2500) { yawOff *= 1 - Math.min(1, dt * 0.8); pitchOff *= 1 - Math.min(1, dt * 0.8); }
+    camLook.lerp(LOOK[focus], Math.min(1, dt * 2.2));
+    camera.position.set(EYE.x + Math.sin(t * 0.5) * 0.01, EYE.y + Math.sin(t * 1.1) * 0.008, EYE.z);
+    camera.lookAt(camLook);
+    camera.rotateY(yawOff); camera.rotateX(pitchOff);
+  }
+  // People breathe; whoever is talking nods with their voice
+  const level = analyser ? (analyser.getByteFrequencyData(freq), freq.slice(2, 12).reduce((a, v) => a + v, 0) / (10 * 255)) : 0;
+  for (const [k, g] of Object.entries(people)) {
+    const body = g.children[0];
+    body.scale.y = body.scale.x * (1 + Math.sin(t * (k === 'father' ? 1.2 : 1.6)) * 0.005);
+    body.rotation.x = (speaking === k ? -level * 0.07 : 0) + Math.sin(t * 0.6 + (k === 'father' ? 1 : 0)) * 0.005;
+    body.rotation.z = Math.sin(t * 0.4 + (k === 'father' ? 2 : 0)) * (k === 'father' ? 0.01 : 0.008);
+  }
+  vrUpdate(t);
+  if (inXR) updateLasers();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

@@ -86,7 +86,7 @@
     <a class="tbtn" href="../">🏠 الرئيسية</a>
     <a class="tbtn" href="../reception/" data-portal="0" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🏥 الاستقبال</a>
     <a class="tbtn" href="../showroom/" data-portal="1" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🚘 معرض السيارات</a>
-    <a class="tbtn" href="../home/" data-portal="2" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">👴 البيت</a>
+    <a class="tbtn" href="../home2/" data-portal="2" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">👴 البيت</a>
     <button class="tbtn" id="lang">English</button>
     <button class="tbtn vr" id="vrTop">ادخل VR 🥽</button>
   </div>
@@ -117,7 +117,7 @@
   <img src="assets/branding/tawuniya_logo.png" alt="Tawuniya">
   <h1>موقع الحادث · تأمين المركبات</h1>
   <p>عبدالله معاين المطالبات وصل لموقع الحادث. كلّمه واختار أسئلتك عن نجم والمطالبة والمساعدة على الطريق.</p>
-  <p style="font-size:20px">في VR: امشي بالـ KAT أو العصا الشمال · وجّه الليزر واضغط الـ Trigger للاختيار · A للتحدث</p>
+  <p style="font-size:20px">في VR: امشي بالعصا الشمال · وجّه الليزر واضغط الـ Trigger للاختيار · A للتحدث</p>
   <div class="row">
     <button id="goVR" disabled>ادخل VR 🥽</button>
     <button id="go" disabled>ابدأ في المتصفح</button>
@@ -135,7 +135,7 @@ import { addPortal, arrival } from '../portal.js';
 // Same layout as the Unreal map (Scripts/world_scenes.py build_accident): road centred on z=-6, shoulder z[0,2.5].
 const CHARACTERS = [
   { key: 'surveyor', model: 'assets/models/surveyor.glb', height: 1.78,
-    pos: [0.8, 1.2], dialog: 'assets/data/surveyor_dialog.json', audio: 'media/accident', ext: 'm4a', avatar: 'media/accident/surveyor_avatar.png',
+    pos: [0.8, 1.2], dialog: 'assets/data/surveyor_dialog.json', audio: 'media/accident', ext: 'mp3', avatar: 'media/accident/surveyor_avatar.png',
     name: { ar: 'عبدالله', en: 'Abdullah' }, role: { ar: 'معاين مطالبات المركبات · التعاونية', en: 'Motor claims surveyor · Tawuniya' },
     prompt: { ar: 'تحدّث مع معاين المطالبات', en: 'Talk to the claims surveyor' }, baseYaw: -8 * Math.PI / 180, maxTurn: 1.2 },
 ];
@@ -523,7 +523,7 @@ goVRBtn.onclick = () => { begin(); enterVR(); };
 const portals = [
   addPortal({ THREE, scene, ...{ x: 4.5, z: 5.5, face: [0, 8], href: '../reception/', color: '#3FB8C9', label: { ar: 'روح لاستقبال المستشفى', en: 'Go to the hospital reception' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
   addPortal({ THREE, scene, ...{ x: -3.6, z: 6.0, face: [0, 8], href: '../showroom/', color: '#6B47F5', label: { ar: 'روح لمعرض السيارات', en: 'Go to the car showroom' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
-  addPortal({ THREE, scene, ...{ x: -7.5, z: 8.0, face: [0, 8], href: '../home/', color: '#2FA36B', label: { ar: 'روح لبيت أبو محمد', en: 'Go to Abu Mohammed\'s home' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
+  addPortal({ THREE, scene, ...{ x: -7.5, z: 8.0, face: [0, 8], href: '../home2/', color: '#2FA36B', label: { ar: 'روح لبيت أبو محمد', en: 'Go to Abu Mohammed\'s home' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
 ];
 for (const a of document.querySelectorAll('[data-portal]')) a.onclick = e => { e.preventDefault(); portals[+a.dataset.portal].go(); };
 if (arrival({ setLang, enterVR })) goVRBtn.focus();

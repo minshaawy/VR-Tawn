@@ -1,5 +1,5 @@
 {
-  "_note": "PLACEHOLDER WORDING - must be reviewed by Tawuniya before any public use. Audio: UnrealImport/Audio/surveyor/<id>.wav",
+  "_note": "must be reviewed by Tawuniya before any public use. Audio: UnrealImport/Audio/surveyor/<id>.wav",
   "doctor_name": {
     "ar": "عبدالله",
     "en": "Abdullah"
@@ -10,8 +10,8 @@
   },
   "greeting": {
     "id": "greeting",
-    "ar": "الحمد لله على السلامة! أنا عبدالله من التعاونية، جيت أعاين الحادث وأساعدك في المطالبة.",
-    "en": ""
+    "ar": "الحمد لله على السلامة! أنا عبدالله من التعاونية، جيتك أعاين الحادث وأمشي معك في المطالبة خطوة بخطوة.",
+    "en": "Thank God you're safe! I'm Abdullah from Tawuniya, here to inspect the accident and walk you through the claim step by step."
   },
   "rounds": [
     {
@@ -23,34 +23,34 @@
         {
           "id": "q1a",
           "q": {
-            "ar": "وش أول شي لازم أسويه بعد الحادث؟",
-            "en": ""
+            "ar": "وش أسوي الحين بالضبط؟",
+            "en": "What exactly do I do now?"
           },
           "a": {
-            "ar": "أول شي سلامتك وسلامة اللي معك، شغّل إشارات التنبيه، وبعدين بلّغ نجم أو المرور عشان يطلع لك تقرير الحادث.",
-            "en": ""
+            "ar": "أول شي تطمّن على نفسك واللي معك، وإذا فيه إصابات اتصل على 997. شغّل الإشارات، وبعدين بلّغ نجم على 920000560 أو من تطبيق نجم.",
+            "en": "First make sure you and your passengers are okay; if anyone is hurt call 997. Turn on the hazard lights, then report to Najm on 920000560 or through the Najm app."
           }
         },
         {
           "id": "q1b",
           "q": {
-            "ar": "الحادث بسيط، لازم تقرير؟",
-            "en": ""
+            "ar": "الحادث بسيط، لازم ننتظر هنا؟",
+            "en": "It's a minor accident, do we have to wait here?"
           },
           "a": {
-            "ar": "إيه، أي مطالبة تحتاج تقرير من نجم أو المرور يحدد نسبة المسؤولية، وفي الحوادث البسيطة تقدر توثّقه بسرعة من تطبيق نجم.",
-            "en": ""
+            "ar": "إذا ما فيه إصابات، صوّروا السيارات وبلّغوا من تطبيق نجم، وبعدين أبعدوا عن الطريق عشان سلامتكم وسلامة غيركم.",
+            "en": "If nobody is hurt, photograph the cars and report through the Najm app, then move off the road for your safety and others'."
           }
         },
         {
           "id": "q1c",
           "q": {
-            "ar": "كيف أرفع المطالبة؟",
-            "en": ""
+            "ar": "أخوي كان يسوق سيارتي، يغطيه التأمين؟",
+            "en": "My brother was driving my car, is he covered?"
           },
           "a": {
-            "ar": "من تطبيق التعاونية: ترفع التقرير وصور الأضرار، ونحدد لك ورشة معتمدة أو التعويض المالي، وتتابع حالة المطالبة لين تنتهي.",
-            "en": ""
+            "ar": "إي نعم، الوثيقة الموحدة من هيئة التأمين ما تشترط إن السائق هو مالك السيارة، المهم يسوق بإذنك ومعه رخصة سارية، والتغطية حسب نوع وثيقتك.",
+            "en": "Yes. The Insurance Authority's unified policy doesn't require the driver to be the owner, as long as he drives with your permission and a valid licence; cover depends on your policy type."
           }
         }
       ]
@@ -58,40 +58,40 @@
     {
       "prompt": {
         "ar": "عندك سؤال ثاني؟",
-        "en": "Anything else?"
+        "en": "Another question?"
       },
       "options": [
         {
           "id": "q2a",
           "q": {
-            "ar": "السيارة ما تمشي، مين يسحبها؟",
-            "en": ""
+            "ar": "كيف أرفع المطالبة؟",
+            "en": "How do I file the claim?"
           },
           "a": {
-            "ar": "خدمة المساعدة على الطريق تشمل السطحة وتغيير الكفر وتشغيل البطارية حسب وثيقتك، تتصل وتجيك وين ما كنت.",
-            "en": ""
+            "ar": "من تطبيق التعاونية: ترفع تقرير نجم وتقدير الأضرار وصور السيارة، وتتابع مطالبتك أول بأول لين يوصلك التعويض.",
+            "en": "In the Tawuniya app: upload the Najm report, the damage estimate and photos, and track your claim until you're compensated."
           }
         },
         {
           "id": "q2b",
           "q": {
-            "ar": "الطرف الثاني هو الغلطان، وش يصير؟",
-            "en": ""
+            "ar": "كم ياخذ التعويض؟",
+            "en": "How long does compensation take?"
           },
           "a": {
-            "ar": "إذا الطرف الثاني مؤمّن، تطالب شركته بالتعويض، ولو عندك تأمين شامل نصلّح سيارتك ونرجع نحن على الطرف الثاني.",
-            "en": ""
+            "ar": "حسب تعليمات هيئة التأمين، المطالبة تتسوّى خلال خمسة عشر يوماً من اكتمال مستنداتك.",
+            "en": "Under Insurance Authority rules, the claim is settled within fifteen days of your documents being complete."
           }
         },
         {
           "id": "q2c",
           "q": {
-            "ar": "كم تاخذ المطالبة وقت؟",
-            "en": ""
+            "ar": "سيارتي ما تمشي، مين يسحبها؟",
+            "en": "My car won't move, who tows it?"
           },
           "a": {
-            "ar": "أغلب المطالبات البسيطة تخلص خلال أيام إذا كانت المستندات كاملة، وتوصلك التحديثات أول بأول على جوالك.",
-            "en": ""
+            "ar": "إذا وثيقتك فيها المساعدة على الطريق، نرسل لك سطحة وين ما كنت وفي أي وقت.",
+            "en": "If your policy includes roadside assistance we send a tow truck wherever you are, any time."
           }
         }
       ]
@@ -99,7 +99,7 @@
   ],
   "closing": {
     "id": "closing",
-    "ar": "لا تشيل هم، كل شي بيمشي بسهولة. المهم إنك بخير... والتعاونية معك.",
-    "en": ""
+    "ar": "لا تشيل هم، المهم إنك بخير، والباقي علينا... التعاونية معك.",
+    "en": "Don't worry. What matters is you're fine, leave the rest to us... Tawuniya is with you."
   }
 }

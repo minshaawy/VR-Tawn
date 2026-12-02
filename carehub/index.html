@@ -113,7 +113,7 @@
   <div class="btns">
     <a class="tbtn" href="../" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🏠 الرئيسية</a>
     <a class="tbtn" href="../reception/" data-portal="0" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🏥 استقبال المستشفى</a>
-    <a class="tbtn" href="../home/" data-portal="1" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">👴 البيت</a>
+    <a class="tbtn" href="../home2/" data-portal="1" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">👴 البيت</a>
     <a class="tbtn" href="../accident/" data-portal="2" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🚗 موقع الحادث</a>
     <button class="tbtn" id="lang">English</button>
     <button class="tbtn vr" id="vrTop">ادخل VR 🥽</button>
@@ -147,7 +147,7 @@
   <img src="assets/branding/carehub_logo.png" alt="Care Hub كيرهب">
   <h1>عيادة الواحة الطبية · كيرهب</h1>
   <p>أخذتي قسيمة تنظيف الأسنان من تطبيق كيرهب، واليوم موعدك. كلّمي لمى في الاستقبال وورّيها رمز الـQR من «قسائمي»، واسألي دانة مندوبة كيرهب ود. ريم طبيبة الأسنان.</p>
-  <p style="font-size:20px">في VR: امشي بالـ KAT أو العصا الشمال · وجّه الليزر واضغط الـ Trigger للاختيار · A للتحدث</p>
+  <p style="font-size:20px">في VR: امشي بالعصا الشمال · وجّه الليزر واضغط الـ Trigger للاختيار · A للتحدث</p>
   <div class="row">
     <button id="goVR" disabled>ادخل VR 🥽</button>
     <button id="go" disabled>ابدأ في المتصفح</button>
@@ -711,7 +711,7 @@ goVRBtn.onclick = () => { begin(); enterVR(); };
 // Portal + top-bar link to the other scene (keeps the language; in VR it asks the next page to re-enter VR)
 const portals = [
   addPortal({ THREE, scene, ...{ x: 9.3, z: 1.8, face: [5, 1.8], href: '../reception/', color: '#3FB8C9', label: { ar: 'روح لاستقبال المستشفى', en: 'Go to the hospital reception' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
-  addPortal({ THREE, scene, ...{ x: 9.3, z: 4.0, face: [5, 4.0], href: '../home/', color: '#2FA36B', label: { ar: 'روح لبيت أبو محمد', en: 'Go to Abu Mohammed\'s home' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
+  addPortal({ THREE, scene, ...{ x: 9.3, z: 4.0, face: [5, 4.0], href: '../home2/', color: '#2FA36B', label: { ar: 'روح لبيت أبو محمد', en: 'Go to Abu Mohammed\'s home' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
   addPortal({ THREE, scene, ...{ x: 9.3, z: 6.2, face: [5, 6.2], href: '../accident/', color: '#F2A33A', label: { ar: 'روح لموقع الحادث', en: 'Go to the accident site' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
 ];
 for (const a of document.querySelectorAll('[data-portal]')) a.onclick = e => { e.preventDefault(); portals[+a.dataset.portal].go(); };
