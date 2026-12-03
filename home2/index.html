@@ -825,6 +825,9 @@ function drawPhone(p, t) {
   const A = app.getBoundingClientRect(), k = (W - 2 * O) / A.width;
   const X = v => O + (v - A.left) * k, Y = v => O + (v - A.top) * k;
   p.rects = [];
+  // In the headset the 2D page is not rendered, so CSS animations freeze at their first frame (screens at opacity 0).
+  if (document.body.classList.contains('xr')) for (const an of app.getAnimations({ subtree: true })) an.cancel();
+  let drewScreen = false;
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
   g.clearRect(0, 0, W, H);
   g.fillStyle = '#111'; rr(g, 0, 0, W, H, 96); g.fill();
@@ -846,6 +849,7 @@ function drawPhone(p, t) {
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') return;
     const a = alpha * parseFloat(cs.opacity); if (a < 0.02) return;
+    if (el.classList.contains('screen')) drewScreen = true;
     const r = el.getBoundingClientRect();
     const x = X(r.left), y = Y(r.top), w = r.width * k, h = r.height * k;
     const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.width / 2, r.height / 2) * k;
@@ -890,8 +894,17 @@ function drawPhone(p, t) {
   g.restore();
   g.globalAlpha = 1; g.direction = 'ltr';
   g.fillStyle = '#000'; rr(g, W / 2 - 110, 40, 220, 60, 30); g.fill();   // island
+  g.fillStyle = '#555'; g.font = '700 20px system-ui'; g.textAlign = 'center'; g.fillText(PHONE_VER, W / 2, H - 5); g.textAlign = 'left';
+  if (!drewScreen) {   // tell us on the headset why the phone is blank
+    const sc = app.querySelector('.screen.on'), c = sc && getComputedStyle(sc);
+    const lines = ['phone blank', 'screen: ' + (sc ? sc.id : 'none'), c ? `display ${c.display} · opacity ${c.opacity} · vis ${c.visibility}` : '',
+      `app ${Math.round(A.width)}x${Math.round(A.height)} · doc ${document.visibilityState}`, 'locked: ' + document.documentElement.classList.contains('tw-locked')];
+    g.fillStyle = '#D9443B'; g.font = '600 30px system-ui';
+    lines.forEach((l, i) => g.fillText(l, 70, 560 + i * 48));
+  }
   p.tex.needsUpdate = true;
 }
+const PHONE_VER = 'v3';
 
 function drawEnd(p) {
   const { g, W, H } = p, card = document.querySelector('#endCard .card');
