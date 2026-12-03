@@ -295,10 +295,14 @@ function fit(root, { len, height }) {
 }
 const draco = new DRACOLoader().setDecoderPath('../vendor/three/libs/draco/gltf/');
 gltf.setDRACOLoader(draco);
+// Car windows: solid black glass so the cabin can't be seen (window materials differ per model; headlight glass is left alone)
+const WINDOW_MAT = /^(WindowsTint|Window|Cam|glass)$/i;
+const blackGlass = new THREE.MeshPhysicalMaterial({ color: 0x050607, metalness: 0, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.04, side: THREE.DoubleSide });
+const tintWindows = o => { if (o.isMesh && WINDOW_MAT.test(o.material.name)) o.material = blackGlass; };
 // Car on its turntable: long axis along x, scaled to its real length
 async function car(c) {
   const res = await gltf.loadAsync(`assets/models/${c.file}.glb`);
-  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; tintWindows(o); } });
   const b = new THREE.Box3().setFromObject(res.scene), s = b.getSize(new THREE.Vector3());
   const inner = new THREE.Group(); inner.add(res.scene);
   inner.rotation.y = s.z > s.x ? Math.PI / 2 : 0;
