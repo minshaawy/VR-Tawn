@@ -32,6 +32,8 @@
            transition:transform .9s cubic-bezier(.2,.9,.3,1.05); }
   #phoneWrap.on #phone { transform:translateY(3vh) rotate(-2deg); }
   body.xr #phone { width:370px; height:760px; transform:none !important; transition:none; }   /* the VR panel reads this layout */
+  /* In the headset the 2D page is not rendered, so CSS animations never advance: screens would stay at opacity 0 (white phone). */
+  body.xr #app *, body.xr #app *::before, body.xr #app *::after { animation:none !important; transition:none !important; }
   #island { position:absolute; top:20px; left:50%; transform:translateX(-50%); width:110px; height:30px; background:#000; border-radius:16px; z-index:5; }
   #app { width:100%; height:100%; border-radius:36px; overflow:hidden; background:#F5F5F8; color:#16131f; position:relative; font-size:13px; }
   #sbar { position:absolute; top:0; left:0; right:0; height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 26px; box-sizing:border-box;
@@ -617,7 +619,7 @@ function tapTo(selector) {
   return new Promise(r => document.querySelectorAll(selector).forEach(el => el.addEventListener('click', () => r(el), { once: true })));
 }
 async function typeInto(el, text) { el.textContent = ''; for (const ch of text) { el.textContent += ch; await wait(45); } }
-function scrollToEl(scr, el) { scr.scrollTo({ top: Math.max(0, el.offsetTop - 60), behavior: 'smooth' }); }
+function scrollToEl(scr, el) { scr.scrollTo({ top: Math.max(0, el.offsetTop - 60), behavior: document.body.classList.contains('xr') ? 'auto' : 'smooth' }); }
 // Diagnosis and doctor notes per symptom, shown in the consultation report
 const REPORT = {
   d2a: { dx: 'نزلة برد · عدوى فيروسية في الجهاز التنفسي', note: 'يُنصح بالراحة وشرب سوائل كثير ومتابعة الحرارة. إذا استمرت الأعراض أكثر من ٣ أيام يُرجى التواصل معنا.' },
