@@ -1,0 +1,106 @@
+{
+  "_note": "Written from the 'A'amal Arabic User Guide' (Tawuniya Business portal guide). Must be reviewed by Tawuniya before any public use. 'screen' = which portal screen the big wall screen shows while the answer plays.",
+  "doctor_name": { "ar": "فيصل", "en": "Faisal" },
+  "role": { "ar": "مستشار تعاونية أعمال", "en": "Tawuniya Business advisor" },
+  "greeting": {
+    "id": "greeting",
+    "screen": "dash",
+    "ar": "هلا والله وحيّاك الله في صالة تعاونية أعمال! أنا فيصل. تعاونية أعمال هي البوابة اللي تدير منها تأمين شركتك كله، الطبي والمركبات، من مكان واحد. اسألني وأنا أوريك على الشاشة.",
+    "en": "Welcome to the Tawuniya Business lounge! I'm Faisal. Tawuniya Business is the portal where you run all your company's insurance, health and motor, in one place. Ask me and I'll show you on the screen."
+  },
+  "rounds": [
+    {
+      "prompt": { "ar": "اختر سؤالك الأول", "en": "Choose your first question" },
+      "options": [
+        {
+          "id": "q1a", "screen": "login",
+          "q": { "ar": "كيف أدخل على المنصة؟", "en": "How do I sign in to the portal?" },
+          "a": {
+            "ar": "تدخل باسم المستخدم وكلمة المرور، ويوصلك رمز تحقق على جوالك أو إيميلك المسجل. ولو نسيت اسم المستخدم أو كلمة المرور، تستعيدها بنفسك من نفس الشاشة برمز التحقق.",
+            "en": "You sign in with your username and password, then a verification code reaches your registered mobile or email. Forgot your username or password? Recover it yourself from the same screen with a verification code."
+          }
+        },
+        {
+          "id": "q1b", "screen": "dash",
+          "q": { "ar": "وش أشوف في لوحة التحكم؟", "en": "What does the dashboard show me?" },
+          "a": {
+            "ar": "تشوف ملخص شركتك كله: الوثائق السارية، وتذكيرات التجديد قبل ما تنتهي الوثيقة، وحالة المطالبات والتعديلات، وعروض الأسعار. وتقدر تفلتر على الطبي أو المركبات.",
+            "en": "A summary of your whole company: active policies, renewal reminders before a policy expires, the status of claims and endorsements, and your quotations. You can filter by health or motor."
+          }
+        },
+        {
+          "id": "q1c", "screen": "users",
+          "q": { "ar": "أقدر أعطي فريقي صلاحيات يدخلون؟", "en": "Can my team get their own access?" },
+          "a": {
+            "ar": "أكيد، من إدارة المستخدمين تنشئ حساب لكل واحد في فريقك، وتحدد له القطاعات والصفحات اللي يشوفها، وصلاحياته داخل النظام.",
+            "en": "Sure. From User Management you create an account for each team member and choose the lines of business, the pages and the permissions they get."
+          }
+        }
+      ]
+    },
+    {
+      "prompt": { "ar": "خلنا نتكلم عن التأمين الطبي لموظفينك", "en": "Let's talk about your employees' health insurance" },
+      "options": [
+        {
+          "id": "q2a", "screen": "health",
+          "q": { "ar": "عندي موظف جديد، كيف أضيفه؟", "en": "I have a new employee, how do I add him?" },
+          "a": {
+            "ar": "من الإجراءات السريعة في وثيقة التأمين الطبي تختار إضافة عضو، وتدخل رقم هويته واسمه وتاريخ ميلاده، تراجع الملخص وتأكد الدفع، ويضاف على طول. وتقدر تضيف تابعينه بعد.",
+            "en": "From the quick actions on the health policy choose Add Member, enter his ID number, name and date of birth, review the summary and confirm payment, and he's added. You can add his dependents too."
+          }
+        },
+        {
+          "id": "q2b", "screen": "bulk",
+          "q": { "ar": "عندي موظفين كثير، لازم واحد واحد؟", "en": "I have many employees, one by one?" },
+          "a": {
+            "ar": "لا أبد، تنزّل النموذج وتعبيه وترفعه مرة وحدة: تضيف، أو تحذف، أو تحدّث أرقام الهوية، أو تغيّر فئة المخاطر لمجموعة كاملة. والنظام يطلع لك الأخطاء قبل ما ترسل.",
+            "en": "Not at all. Download the template, fill it in and upload it once: add, delete, update ID numbers or change the risk class for a whole group. The system flags any errors before you submit."
+          }
+        },
+        {
+          "id": "q2c", "screen": "class",
+          "q": { "ar": "أبي أرقّي فئة موظف، كيف؟", "en": "How do I upgrade an employee's class?" },
+          "a": {
+            "ar": "من تغيير فئة العضو، تحدد تاريخ السريان، وتختار الفئة الجديدة وسبب التغيير، وتأكد الطلب. وتتابعه بعدها من صفحة التعديلات.",
+            "en": "From Change Member Class, set the effective date, pick the new class and the reason, and confirm. Then follow it from the Endorsements page."
+          }
+        }
+      ]
+    },
+    {
+      "prompt": { "ar": "وعن أسطول المركبات والمطالبات؟", "en": "And the vehicle fleet and claims?" },
+      "options": [
+        {
+          "id": "q3a", "screen": "motor",
+          "q": { "ar": "اشترينا سيارات جديدة للأسطول", "en": "We bought new cars for the fleet" },
+          "a": {
+            "ar": "تضيفها من تعديلات تأمين المركبات، وحدة وحدة أو بملف إكسل للأسطول كله. وبعد التأكيد تنزّل مستند التعديل والفاتورة وقائمة الأسطول المحدّثة.",
+            "en": "Add them from motor endorsements, one at a time or with an Excel file for the whole fleet. After confirming, download the endorsement document, the invoice and the updated fleet list."
+          }
+        },
+        {
+          "id": "q3b", "screen": "claims",
+          "q": { "ar": "صار حادث لسيارة من سياراتنا", "en": "One of our cars had an accident" },
+          "a": {
+            "ar": "تفتح الحادث المسجل على وثيقتك وتضغط إنشاء مطالبة، أو تبحث برقم التسلسل أو الهيكل وتعبّي تفاصيل الحادث. وبعدها تتابع حالة المطالبة خطوة بخطوة، وتنزّل خطاب التفويض.",
+            "en": "Open the accident recorded on your policy and tap Create Claim, or search by sequence or chassis number and fill in the accident details. Then follow the claim step by step and download the authorization letter."
+          }
+        },
+        {
+          "id": "q3c", "screen": "finance",
+          "q": { "ar": "وين ألقى الفواتير والكشوفات؟", "en": "Where do I find invoices and statements?" },
+          "a": {
+            "ar": "في سجل الحسابات تشوف المبالغ المستحقة والمتأخرة، وتنزّل فواتيرك وتقاريرك المالية بي دي إف أو إكسل.",
+            "en": "In the Statement of Account you see what's due and overdue, and download your invoices and financial reports as PDF or Excel."
+          }
+        }
+      ]
+    }
+  ],
+  "closing": {
+    "id": "closing",
+    "screen": "dash",
+    "ar": "كذا صار تأمين شركتك كله بين يدينك، من الموظفين للأسطول، في مكان واحد. تعاونية أعمال... والتعاونية معك لتطمئن.",
+    "en": "Now all your company's insurance is in your hands, from employees to the fleet, in one place. Tawuniya Business... Tawuniya is with you, for peace of mind."
+  }
+}

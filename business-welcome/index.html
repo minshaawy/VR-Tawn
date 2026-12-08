@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tawuniya · Aamal Motor Policy</title>
+<style>
+  html, body { margin:0; background:#F2F3F5; }
+  body { -webkit-tap-highlight-color:transparent; }
+  /* The page is the Welcome Kit design (1700 x 5361), drawn as 4 image slices */
+  .page { position:relative; max-width:1700px; margin:0 auto; container-type:inline-size; }
+  .page img { display:block; width:100%; height:auto; }
+  .hot { position:absolute; display:block; }
+  /* Tawuniya logo goes back to the scenes home */
+  .home { left:calc(80 / 1700 * 100%); top:calc(28 / 5361 * 100%); width:calc(160 / 1700 * 100%); height:calc(56 / 5361 * 100%); }
+  /* "Meet Tawuniya in VR" banner opens the Tawuniya Business lounge */
+  .vr { left:calc(80 / 1700 * 100%); top:calc(781 / 5361 * 100%); width:calc(1540 / 1700 * 100%); height:calc(652 / 5361 * 100%);
+        border-radius:calc(20 / 1700 * 100cqw); cursor:pointer; transition:box-shadow .25s, background .25s; }
+  .vr:hover, .vr:focus-visible { box-shadow:0 0 0 calc(4 / 1700 * 100cqw) #6B47F5, 0 18px 48px rgba(49,46,82,.35); background:rgba(255,255,255,.04); outline:none; }
+  /* soft pulse around the "Start Your VR Experience" button */
+  .vr .btn { position:absolute; left:calc(90 / 1540 * 100%); top:calc(448 / 652 * 100%); width:calc(225 / 1540 * 100%); height:calc(54 / 652 * 100%);
+             border-radius:calc(8 / 1700 * 100cqw); animation:pulse 2.2s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(160,130,255,.75); } 100% { box-shadow:0 0 0 calc(18 / 1700 * 100cqw) rgba(160,130,255,0); } }
+  #fade { position:fixed; inset:0; background:#0E0C14; opacity:0; pointer-events:none; transition:opacity .45s; z-index:9; }
+  #fade.on { opacity:1; }
+</style>
+</head>
+<body>
+<div class="page">
+  <img src="page0.webp" alt="Thank you for purchasing your Aamal Motor Policy">
+  <img src="page1.webp" alt="">
+  <img src="page2.webp" alt="">
+  <img src="page3.webp" alt="">
+  <a class="hot home" href="../" aria-label="Tawuniya VR home"></a>
+  <a class="hot vr" href="../business/" aria-label="Start your VR experience: Tawuniya Business lounge"><span class="btn"></span></a>
+</div>
+<div id="fade"></div>
+<script>
+  // Short fade before entering the lounge
+  document.querySelector('.vr').addEventListener('click', e => {
+    e.preventDefault();
+    const href = e.currentTarget.href;
+    document.getElementById('fade').classList.add('on');
+    setTimeout(() => { location.href = href; }, 450);
+  });
+  // Coming back with the browser's back button: clear the fade
+  addEventListener('pageshow', () => document.getElementById('fade').classList.remove('on'));
+</script>
+</body>
+</html>

@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="../gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tawuniya Business VR</title>
+<link href="../vendor/fonts/tajawal.css" rel="stylesheet">
+<style>
+  :root { --brand:#6B47F5; --brand-dark:#34295E; --teal:#3FB8C9; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#0E0C14; color:#fff; font-family:Tajawal, system-ui, sans-serif;
+               -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+  canvas#view { display:block; width:100%; height:100%; touch-action:none; }
+  button, a.tbtn { font-family:Tajawal, system-ui, sans-serif; cursor:pointer; }
+  /* Top bar */
+  #top { position:fixed; top:20px; left:20px; right:20px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; gap:12px; }
+  #top .chip { pointer-events:auto; background:rgba(52,41,94,.9); border-radius:18px; padding:14px 22px; font-weight:800; font-size:24px; }
+  #top .btns { display:flex; gap:12px; pointer-events:auto; }
+  .tbtn { font-weight:800; font-size:24px; color:#fff; background:rgba(52,41,94,.9); border:2px solid rgba(255,255,255,.25); border-radius:18px; padding:16px 26px; min-height:68px; box-sizing:border-box; text-decoration:none; display:inline-flex; align-items:center; }
+  .tbtn.vr { background:var(--brand); border-color:transparent; }
+  .tbtn:hover { filter:brightness(1.2); }
+  /* Talk prompt */
+  #prompt { position:fixed; bottom:150px; left:50%; transform:translateX(-50%); display:none; }
+  #prompt button { font-weight:800; font-size:30px; color:#fff; background:var(--brand); border:3px solid rgba(255,255,255,.35); border-radius:24px; padding:22px 40px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  #prompt button:hover { filter:brightness(1.15); }
+  /* Dialogue card */
+  #dialog { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); width:min(980px, calc(100% - 40px)); display:none; max-height:calc(100% - 140px); overflow:auto;
+            background:rgba(22,18,34,.95); border:2px solid rgba(255,255,255,.14); border-radius:28px; padding:26px; box-sizing:border-box; box-shadow:0 18px 50px rgba(0,0,0,.5); }
+  #dialog .who { display:flex; align-items:center; gap:18px; margin-bottom:14px; padding-inline-end:150px; }
+  #dialog .who img { width:84px; height:84px; border-radius:50%; border:3px solid var(--brand); background:#fff; object-fit:cover; }
+  #dialog .who b { font-size:30px; }
+  #dialog .who small { display:block; opacity:.75; font-size:21px; }
+  #speaking { margin-inline-start:auto; display:flex; gap:5px; align-items:flex-end; height:30px; }
+  #speaking i { width:7px; background:var(--teal); border-radius:3px; height:6px; transition:height .1s; }
+  #line { font-size:30px; line-height:1.65; min-height:100px; }
+  #you { font-size:23px; color:#C8BEFF; margin-bottom:8px; display:none; }
+  #options { display:flex; flex-direction:column; gap:14px; margin-top:18px; }
+  #options button { font-weight:700; font-size:27px; line-height:1.4; text-align:start; color:#fff; background:rgba(107,71,245,.22);
+                    border:3px solid rgba(107,71,245,.75); border-radius:20px; padding:22px 26px; min-height:88px; }
+  #options button:hover, #options button:focus-visible { background:rgba(107,71,245,.6); border-color:#fff; }
+  #options .muted { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.25); }
+  #closeTalk { position:absolute; top:18px; left:18px; font-weight:800; font-size:22px; color:#fff; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.25); border-radius:16px; padding:12px 20px; }
+  #steps { display:flex; gap:8px; margin-top:18px; }
+  #steps i { flex:1; height:7px; border-radius:4px; background:rgba(255,255,255,.15); }
+  #steps i.on { background:var(--brand); }
+  /* Go-to + walk pad (browser mode: the Quest has no keyboard) */
+  #nav { position:fixed; bottom:24px; left:24px; right:24px; display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none; }
+  #nav > div { display:flex; gap:12px; pointer-events:auto; }
+  .nbtn { font-weight:800; font-size:24px; color:#fff; background:rgba(52,41,94,.92); border:2px solid rgba(255,255,255,.25); border-radius:20px; padding:18px 24px; min-width:96px; min-height:84px; }
+  .nbtn:hover { background:rgba(107,71,245,.75); }
+  .nbtn.go { background:rgba(63,184,201,.9); color:#0d1b2a; }
+  #pad { direction:ltr; display:grid !important; grid-template-columns:repeat(3, 96px); grid-template-rows:repeat(2, 84px); gap:10px !important; }
+  #pad .nbtn { padding:0; font-size:36px; }
+  body.talking #nav { display:none; }
+  /* Start card */
+  #start { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(14,12,20,.88); z-index:5; }
+  #start .card { background:#fff; color:var(--brand-dark); border-radius:32px; padding:44px 48px; max-width:720px; width:calc(100% - 40px); box-sizing:border-box; text-align:center; }
+  #start img { width:200px; max-width:60%; }
+  #start h1 { font-size:36px; margin:20px 0 10px; }
+  #start p { margin:8px 0; color:#555; font-size:24px; line-height:1.5; }
+  #start .row { display:flex; gap:16px; justify-content:center; margin-top:26px; flex-wrap:wrap; }
+  #start button { font-weight:800; font-size:30px; border:0; border-radius:22px; padding:24px 40px; min-width:260px; }
+  #go { background:var(--brand-dark); color:#fff; }
+  #goVR { background:var(--brand); color:#fff; }
+  #start button:disabled { opacity:.45; }
+  #status { font-size:20px; color:#888; margin-top:14px; direction:ltr; }
+  /* Wide screens: dock the conversation on the right so Faisal and the portal screen stay in view */
+  @media (min-width:1000px) {
+    #dialog { left:auto; right:24px; bottom:24px; transform:none; width:min(600px, 38%); max-height:calc(100% - 130px); padding:22px; }
+    #dialog .who img { width:68px; height:68px; } #dialog .who b { font-size:26px; } #dialog .who small { font-size:18px; }
+    #line { font-size:24px; line-height:1.6; min-height:80px; } #you { font-size:20px; }
+    #options button { font-size:22px; padding:14px 20px; }
+  }
+  @media (max-width:700px) {
+    #top .chip { font-size:18px; padding:10px 14px; } .tbtn { font-size:18px; padding:10px 14px; min-height:52px; }
+    #pad { grid-template-columns:repeat(3, 70px); grid-template-rows:repeat(2, 64px); } .nbtn { min-height:64px; min-width:70px; font-size:18px; padding:10px 14px; }
+    #start .card { padding:28px 20px; } #start h1 { font-size:26px; } #start p { font-size:18px; } #start button { font-size:22px; min-width:200px; padding:18px 24px; }
+    #line { font-size:22px; } #options button { font-size:20px; padding:14px 18px; min-height:64px; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../vendor/three/three.module.js",
+  "three/addons/": "../vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="top">
+  <div class="chip" id="where">تعاونية أعمال · Tawuniya Business</div>
+  <div class="btns">
+    <a class="tbtn" href="../">🏠 الرئيسية</a>
+    <a class="tbtn" href="../showroom/" data-portal="0" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🚘 معرض السيارات</a>
+    <a class="tbtn" href="../home2/" data-portal="1" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">👴 البيت</a>
+    <button class="tbtn" id="lang">English</button>
+    <button class="tbtn vr" id="vrTop">ادخل VR 🥽</button>
+  </div>
+</div>
+<div id="prompt"><button id="talk"><span id="talkLabel"></span></button></div>
+<div id="dialog">
+  <button id="closeTalk">✕ إنهاء</button>
+  <div class="who">
+    <img id="avatar" src="" alt="">
+    <div><b id="docname"></b><small id="docrole"></small></div>
+    <div id="speaking"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div id="you"></div>
+  <div id="line"></div>
+  <div id="options"></div>
+  <div id="steps"><i></i><i></i><i></i><i></i></div>
+</div>
+<div id="nav">
+  <div>
+    <button class="nbtn go" data-goto="advisor">💼 روح لفيصل</button>
+  </div>
+  <div id="pad">
+    <button class="nbtn" data-hold="turnL">⟲</button><button class="nbtn" data-hold="fwd">▲</button><button class="nbtn" data-hold="turnR">⟳</button>
+    <span></span><button class="nbtn" data-hold="back">▼</button><span></span>
+  </div>
+</div>
+<div id="start"><div class="card">
+  <img src="assets/branding/aamal_logo.svg" alt="Tawuniya A'amal">
+  <h1>تعاونية أعمال · تأمين الشركات</h1>
+  <p>ادخل صالة تعاونية أعمال، وخلّ فيصل يوريك على الشاشة كيف تدير تأمين شركتك كله: موظفينك، وأسطولك، ومطالباتك، وفواتيرك.</p>
+  <p style="font-size:20px">في VR: امشي بالعصا الشمال · وجّه الليزر واضغط الـ Trigger للاختيار · A للتحدث</p>
+  <div class="row">
+    <button id="goVR" disabled>ادخل VR 🥽</button>
+    <button id="go" disabled>ابدأ في المتصفح</button>
+  </div>
+  <div id="status">Loading…</div>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { addPortal, arrival } from '../portal.js';
+
+// Tawuniya Business lounge in metres: x right, y up, z towards the entrance.
+// Room x[-4.5,5] z[-3,6]. The big wall screen shows the portal screen Faisal is talking about.
+const CHARACTERS = [
+  { key: 'advisor', model: 'assets/models/faisal.glb', height: 1.78,
+    pos: [-1.35, -1.9], lookY: 1.75, stand: [0.3, 1.5], look: [0.75, -2.4], talkRange: 4.2, dialog: 'assets/data/business_advisor_dialog.json', audio: 'media/business', ext: 'mp3', avatar: 'media/business/faisal_avatar.png',
+    name: { ar: 'فيصل', en: 'Faisal' }, role: { ar: 'مستشار تعاونية أعمال · التعاونية', en: 'Tawuniya Business advisor · Tawuniya' },
+    prompt: { ar: 'تحدّث مع مستشار تعاونية أعمال', en: 'Talk to the Tawuniya Business advisor' }, baseYaw: 12 * Math.PI / 180, maxTurn: 1.1 },
+];
+for (const c of CHARACTERS) c.data = await (await fetch(c.dialog)).json();
+await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal'), document.fonts.load('800 64px Tajawal'), document.fonts.load('500 64px Tajawal')]).catch(() => {});
+
+// ---------------------------------------------------------------- renderer ---
+const canvas = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.environmentIntensity = 0.7;
+scene.background = new THREE.Color('#e8dfd2');
+scene.add(new THREE.HemisphereLight('#fff4e6', '#8a7a68', 0.7));
+
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 200);
+const player = new THREE.Group();
+player.add(camera);
+scene.add(player);
+camera.position.y = 1.65;
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------------------------------------------------------------- materials ---
+const std = (color, roughness = 0.8, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+const M = {
+  floor: std('#d9cfc2', 0.35),
+  rug: std('#6a5a8a', 1),
+  walnut: std('#6b4a2e', 0.6),
+  purple: std('#3a2366', 0.7),
+  wall: std('#efe9df', 0.9),
+  ceiling: std('#f4efe8', 0.9),
+  mullion: std('#222222', 0.4, { metalness: 0.6 }),
+  bezel: std('#111111', 0.4),
+};
+
+// ------------------------------------------------------------------ helpers ---
+const colliders = [];   // axis-aligned boxes in XZ
+function box(w, h, d, mat, x, y, z, collide = true, cast = false) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.receiveShadow = true;
+  m.castShadow = cast;
+  scene.add(m);
+  if (collide && y - h / 2 < 1.7 && y + h / 2 > 0.3) colliders.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
+  return m;
+}
+function plane(w, d, mat, x, y, z) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m);
+  return m;
+}
+function canvasPlane(w, h, draw, px = 1024) {
+  const cnv = document.createElement('canvas');
+  cnv.width = px; cnv.height = Math.round(px * h / w);
+  draw(cnv.getContext('2d'), cnv.width, cnv.height);
+  const t = new THREE.CanvasTexture(cnv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
+}
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+const [logoImg, logoDark, aamalWhite] = await Promise.all([loadImg('assets/branding/tawuniya_logo_white.png'), loadImg('assets/branding/tawuniya_logo.png'), loadImg('assets/branding/aamal_logo_white.png')]);
+
+// A Riyadh skyline painted for the glass wall
+function skyline() {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, 1024);
+  sky.addColorStop(0, '#8fb8e0'); sky.addColorStop(0.55, '#f4d9b0'); sky.addColorStop(1, '#e9c79a');
+  g.fillStyle = sky; g.fillRect(0, 0, 2048, 1024);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let layer = 0; layer < 2; layer++) for (let x = 0; x < 2048;) {
+    const w = 40 + rnd() * 90, h = (layer ? 160 : 90) + rnd() * (layer ? 380 : 220);
+    g.fillStyle = layer ? '#b49c86' : '#cdb79f'; g.fillRect(x, 1024 - h - (layer ? 0 : 60), w, h);
+    x += w + 6;
+  }
+  g.fillStyle = '#9d8b7a'; g.beginPath(); g.moveTo(1180, 1024); g.lineTo(1215, 240); g.quadraticCurveTo(1260, 140, 1305, 240); g.lineTo(1340, 1024); g.fill();
+  g.fillStyle = sky; g.beginPath(); g.moveTo(1228, 260); g.quadraticCurveTo(1260, 190, 1292, 260); g.lineTo(1285, 330); g.lineTo(1235, 330); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// ------------------------------------------------------------- portal screen ---
+// The wall screen draws the Tawuniya Business portal in its real style (purple header with the top menu, white cards),
+// one screen per topic, following the A'amal user guide. Data shown is sample data.
+const portal = (() => {
+  const W = 1920, H = 1080, BRAND = '#6B47F5', DEEP = '#4B2FD0', INK = '#1d1830', MUTE = '#7a7590', LINE = '#ebe8f4', BG = '#f5f4fa';
+  const RED = '#E5484D', GREEN = '#2FA36B', ORANGE = '#F2A33A';
+  const cnv = document.createElement('canvas'); cnv.width = W; cnv.height = H;
+  const g = cnv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cnv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  function T(s, x, y, size, color = INK, weight = 700, align = 'right') {
+    g.font = `${weight} ${size}px Tajawal`; g.fillStyle = color; g.textAlign = align; g.direction = 'rtl'; g.fillText(s, x, y);
+  }
+  const card = (x, y, w, h) => { g.save(); g.shadowColor = 'rgba(60,40,140,0.10)'; g.shadowBlur = 24; g.shadowOffsetY = 6; g.fillStyle = '#fff'; rr(x, y, w, h, 22); g.fill(); g.restore(); };
+  const btn = (s, x, y, w, h = 64, bg = BRAND, fg = '#fff') => { g.fillStyle = bg; rr(x, y, w, h, 16); g.fill(); T(s, x + w / 2, y + h / 2 + 11, 28, fg, 800, 'center'); };
+  const chip = (s, xr, y, bg, fg) => { g.font = '700 24px Tajawal'; const w = g.measureText(s).width + 32; g.fillStyle = bg; rr(xr - w, y, w, 40, 20); g.fill(); T(s, xr - 16, y + 29, 24, fg, 700); return w; };
+  const field = (label, value, x, y, w) => { T(label, x + w, y, 24, MUTE, 600); g.strokeStyle = LINE; g.lineWidth = 3; g.fillStyle = '#fbfaff'; rr(x, y + 14, w, 66, 14); g.fill(); g.stroke(); T(value, x + w - 22, y + 58, 28, INK, 600); };
+  const MENU = ['لوحة التحكم', 'الوثائق', 'التعديلات', 'المطالبات', 'سجل الحسابات', 'إدارة المستخدمين'];
+  // Header like the portal: purple band, logo on the right, menu, greeting and breadcrumb
+  function header(active, crumb) {
+    const hg = g.createLinearGradient(0, 0, W, 0); hg.addColorStop(0, '#7B5CFF'); hg.addColorStop(1, DEEP);
+    g.fillStyle = BG; g.fillRect(0, 0, W, H);
+    g.fillStyle = hg; g.fillRect(0, 0, W, 300);
+    g.fillStyle = 'rgba(255,255,255,0.06)'; g.beginPath(); g.ellipse(260, 280, 360, 120, -0.3, 0, Math.PI * 2); g.fill();
+    if (logoImg) g.drawImage(logoImg, W - 250, 34, 190, 57);
+    T('أعمال', W - 62, 122, 26, 'rgba(255,255,255,0.85)', 700);
+    let x = W - 330;
+    MENU.forEach((m, i) => {
+      g.font = `${i === active ? 800 : 500} 28px Tajawal`; const w = g.measureText(m).width;
+      T(m, x, 80, 28, i === active ? '#fff' : 'rgba(255,255,255,0.75)', i === active ? 800 : 500);
+      if (i === active) { g.fillStyle = '#fff'; rr(x - w, 94, w, 5, 3); g.fill(); }
+      x -= w + 56;
+    });
+    T('English', 300, 80, 26, 'rgba(255,255,255,0.85)', 500, 'left');
+    g.fillStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.arc(110, 72, 26, 0, Math.PI * 2); g.fill();
+    T('ع', 110, 82, 26, '#fff', 800, 'center');
+    T('صباح الخير عبدالله', W - 60, 200, 44, '#fff', 800);
+    g.font = '800 44px Tajawal'; const gw = g.measureText('صباح الخير عبدالله').width;
+    T('· شركة النخبة للتجارة', W - 80 - gw, 200, 30, 'rgba(255,255,255,0.8)', 500);
+    T(crumb, W - 60, 248, 26, 'rgba(255,255,255,0.75)', 500);
+  }
+  // Business-line filter bar (overview / health / motor / general / protection & savings)
+  function tabs(y, on) {
+    card(60, y, W - 120, 92);
+    const L = ['نظرة عامة', 'الصحة', 'المركبات', 'تأمين عام', 'الحماية والادخار'];
+    let x = W - 90;
+    L.forEach((s, i) => {
+      g.font = '700 28px Tajawal'; const w = g.measureText(s).width + 48;
+      if (i === on) { g.fillStyle = BRAND; rr(x - w, y + 18, w, 56, 14); g.fill(); }
+      T(s, x - 24, y + 56, 28, i === on ? '#fff' : i > 2 ? '#b8b4c8' : INK, 700);
+      x -= w + 24;
+    });
+  }
+  const S = {
+    login() {
+      const hg = g.createLinearGradient(0, 0, W, H); hg.addColorStop(0, '#7B5CFF'); hg.addColorStop(1, '#2d1d7a');
+      g.fillStyle = hg; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,0.06)'; g.beginPath(); g.ellipse(1500, 900, 600, 220, -0.4, 0, Math.PI * 2); g.fill();
+      if (logoImg) g.drawImage(logoImg, 1300, 380, 400, 120);
+      T('تعاونية أعمال', 1700, 610, 72, '#fff', 800);
+      T('كل تأمين شركتك في مكان واحد', 1700, 680, 36, 'rgba(255,255,255,0.85)', 500);
+      card(180, 150, 760, 780);
+      T('تسجيل الدخول', 880, 250, 52, INK, 800);
+      field('اسم المستخدم', 'abdullah.alnokhba', 240, 310, 640);
+      field('كلمة المرور', '••••••••••', 240, 440, 640);
+      T('نسيت اسم المستخدم؟', 880, 600, 26, BRAND, 700); T('نسيت كلمة المرور؟', 240, 600, 26, BRAND, 700, 'left');
+      btn('تسجيل الدخول', 240, 640, 640, 76);
+      T('رمز التحقق أُرسل إلى جوالك المسجل', 880, 790, 28, MUTE, 600);
+      for (let i = 0; i < 4; i++) { g.strokeStyle = i < 3 ? BRAND : LINE; g.lineWidth = 4; rr(400 + i * 110, 815, 90, 90, 18); g.stroke(); if (i < 3) T(['4', '8', '1'][i], 445 + i * 110, 875, 44, INK, 800, 'center'); }
+    },
+    dash() {
+      header(0, 'لوحة التحكم  ›  نظرة عامة');
+      tabs(270, 0);
+      const k = [['إجمالي الوثائق', '4', BRAND], ['الصحة · الأعضاء', '48', RED], ['المركبات', '12', ORANGE]];
+      k.forEach(([s, n, c], i) => { const x = W - 60 - (i + 1) * 420 - i * 20 + 20; card(x, 400, 420, 150); g.fillStyle = c; g.beginPath(); g.arc(x + 370, 450, 22, 0, 7); g.fill(); T(s, x + 335, 460, 28, MUTE, 600); T(n, x + 370, 530, 56, INK, 800); });
+      // renewal calendar
+      card(60, 400, 560, 620);
+      T('تقويم الوثائق', 590, 460, 32, INK, 800); T('عرض الكل', 90, 460, 24, BRAND, 700, 'left');
+      ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'].forEach((d, i) => T(d, 560 - i * 75, 530, 20, MUTE, 600, 'center'));
+      for (let i = 0; i < 7; i++) { const d = 16 + i, on = d === 19; if (on) { g.fillStyle = BRAND; g.beginPath(); g.arc(560 - i * 75, 572, 26, 0, 7); g.fill(); } T(String(d), 560 - i * 75, 582, 26, on ? '#fff' : INK, 700, 'center'); }
+      [['التأمين الطبي للموظفين', 'يتجدد بعد ٢١ يوم', ORANGE], ['تأمين أسطول المركبات', 'يتجدد بعد ٤٥ يوم', BRAND]].forEach(([a, b, c], i) => {
+        const y = 640 + i * 170; g.fillStyle = BG; rr(90, y, 500, 140, 18); g.fill();
+        chip('تذكير تجديد', 570, y + 20, c === ORANGE ? '#FFF1DE' : '#EEE9FF', c);
+        T(a, 570, y + 100, 28, INK, 800); T(b, 570, y + 132, 22, MUTE, 500);
+      });
+      // claims chart
+      card(660, 580, 1200, 440);
+      T('اتجاه تسوية المطالبات', 1830, 640, 32, INK, 800); T('749,676 ر.س', 1830, 690, 30, BRAND, 800);
+      const vals = [0.4, 0.75, 0.3, 0.55, 0.9, 0.45, 0.7, 0.35, 0.8, 0.5, 0.95, 0.6];
+      vals.forEach((v, i) => { const x = 1760 - i * 88, h = v * 220; g.fillStyle = i === 10 ? DEEP : BRAND; rr(x, 980 - h, 30, h, 8); g.fill(); });
+      T('المطالبات  ·  التعديلات  ·  عروض الأسعار', 700, 640, 24, MUTE, 600, 'left');
+    },
+    users() {
+      header(5, 'إدارة المستخدمين');
+      card(60, 270, W - 120, 750);
+      T('مستخدمو الشركة', W - 100, 340, 36, INK, 800);
+      btn('+ إنشاء مستخدم جديد', 100, 290, 340);
+      const cols = ['الاسم', 'اسم المستخدم', 'القطاعات', 'الصلاحيات', 'الحالة'], cx = [W - 110, 1380, 1030, 680, 300];
+      cols.forEach((c, i) => T(c, cx[i], 430, 24, MUTE, 700));
+      const rows = [['عبدالله الشمري', 'abdullah.alnokhba', 'الصحة · المركبات', 'مدير النظام'], ['نورة القحطاني', 'noura.hr', 'الصحة', 'إضافة وحذف الأعضاء'], ['فهد الدوسري', 'fahad.fleet', 'المركبات', 'التعديلات والمطالبات'], ['سارة العتيبي', 'sara.finance', 'سجل الحسابات', 'عرض وتنزيل الفواتير']];
+      rows.forEach((r, k) => {
+        const y = 460 + k * 130; g.fillStyle = k % 2 ? '#fff' : '#faf9ff'; rr(90, y, W - 180, 110, 16); g.fill();
+        r.forEach((s, i) => T(s, cx[i], y + 66, 28, i ? INK : INK, i ? 600 : 800));
+        chip('نشط', 380, y + 34, '#E4F5EC', '#1f7a4d');
+      });
+    },
+    health() {
+      header(1, 'الوثائق  ›  التأمين الصحي  ›  إضافة عضو');
+      card(1280, 270, 580, 750);
+      T('وثيقة التأمين الصحي', 1830, 340, 32, INK, 800); T('رقم الوثيقة 52894321 · 48 عضو', 1830, 385, 24, MUTE, 500);
+      T('الإجراءات السريعة', 1830, 460, 26, MUTE, 700);
+      ['إضافة عضو', 'إضافة تابع', 'حذف عضو', 'تغيير فئة عضو', 'إجراءات جماعية'].forEach((s, i) => {
+        const y = 490 + i * 100, on = i === 0; g.fillStyle = on ? BRAND : BG; rr(1320, y, 500, 80, 16); g.fill();
+        T(s, 1790, y + 52, 30, on ? '#fff' : INK, 700);
+      });
+      card(60, 270, 1180, 750);
+      T('إضافة عضو جديد', 1200, 345, 40, INK, 800);
+      ['البيانات', 'الإقرار', 'الملخص والدفع'].forEach((s, i) => { const x = 1180 - i * 330; g.fillStyle = i === 0 ? BRAND : LINE; rr(x - 290, 380, 290, 10, 5); g.fill(); T(s, x, 425, 24, i === 0 ? BRAND : MUTE, 700); });
+      field('رقم الهوية الوطنية', '1098765432', 640, 470, 560);
+      field('الاسم الكامل', 'ماجد سعد الحربي', 100, 470, 500);
+      field('تاريخ الميلاد', '1994/03/12', 640, 610, 560);
+      field('الفئة', 'الذهبية', 100, 610, 500);
+      field('الجنس', 'ذكر', 640, 750, 560);
+      field('رقم الجوال', '05x xxx xxxx', 100, 750, 500);
+      btn('التالي', 100, 910, 260, 72); btn('رجوع', 380, 910, 200, 72, BG, INK);
+    },
+    bulk() {
+      header(2, 'التعديلات  ›  التأمين الصحي  ›  إضافة جماعية');
+      card(60, 270, W - 120, 250);
+      T('ارفع ملف الأعضاء', W - 100, 340, 36, INK, 800); T('نزّل النموذج، عبّه، وارفعه مرة وحدة', W - 100, 385, 26, MUTE, 500);
+      g.setLineDash([12, 10]); g.strokeStyle = BRAND; g.lineWidth = 3; rr(560, 300, 760, 190, 20); g.stroke(); g.setLineDash([]);
+      g.save(); g.direction = 'ltr'; g.font = '700 30px Tajawal'; g.fillStyle = INK; g.textAlign = 'center'; g.fillText('📄  members_bulk.xlsx', 940, 385); g.restore(); T('24 عضو جاهزين للرفع', 940, 435, 26, MUTE, 600, 'center');
+      btn('استيراد', 100, 330, 200); btn('تنزيل النموذج', 320, 330, 220, 64, BG, BRAND);
+      card(60, 550, W - 120, 470);
+      chip('الكل 24', W - 100, 580, '#EEE9FF', BRAND); chip('الأخطاء 2', W - 260, 580, '#FDECEC', RED);
+      const rows = [['خالد المطيري', '1087654321', 'إضافة', 0], ['ريم الزهراني', '1076543219', 'إضافة', 0], ['تركي العنزي', '10765', 'رقم الهوية غير صحيح', 1], ['هيا السبيعي', '1065432198', 'إضافة', 0]];
+      rows.forEach(([n, id, s, err], k) => {
+        const y = 640 + k * 82; g.fillStyle = err ? '#FFF5F5' : k % 2 ? '#fff' : '#faf9ff'; rr(90, y, W - 180, 70, 14); g.fill();
+        T(n, W - 120, y + 46, 28, INK, 700); T(id, 1300, y + 46, 28, err ? RED : INK, 600); T(s, 900, y + 46, 26, err ? RED : MUTE, 700);
+        if (err) btn('حذف', 110, y + 10, 130, 50, '#FDECEC', RED);
+      });
+      btn('إرسال', W - 360, 960 - 10, 260, 64);
+    },
+    class() {
+      header(2, 'التعديلات  ›  تغيير فئة العضو');
+      card(60, 270, W - 120, 750);
+      T('تغيير فئة العضو', W - 100, 345, 40, INK, 800); T('سعد الحربي · رقم العضو 4420018', W - 100, 392, 26, MUTE, 500);
+      field('تاريخ السريان', '2026/12/15', 1160, 450, 640);
+      T('الفئة الجديدة', 1800, 600, 26, MUTE, 700);
+      [['البلاتينية', 0], ['الذهبية', 1], ['الفضية', 0], ['البرونزية', 0]].forEach(([s, on], i) => { const x = 1800 - i * 175; g.fillStyle = on ? BRAND : BG; rr(x - 160, 620, 160, 70, 16); g.fill(); g.strokeStyle = on ? BRAND : LINE; g.lineWidth = 3; g.stroke(); T(s, x - 80, 665, 28, on ? '#fff' : INK, 700, 'center'); });
+      field('سبب التغيير', 'ترقية وظيفية', 1160, 730, 640);
+      card(120, 450, 900, 420); g.fillStyle = '#faf9ff'; rr(120, 450, 900, 420, 22); g.fill();
+      T('ملخص الطلب', 990, 515, 32, INK, 800);
+      [['الفئة الحالية', 'الفضية'], ['الفئة الجديدة', 'الذهبية'], ['تاريخ السريان', '15 ديسمبر 2026'], ['الحالة بعد الإرسال', 'قيد المعالجة · تابعه من التعديلات']].forEach(([a, b], i) => { T(a, 990, 590 + i * 70, 26, MUTE, 600); T(b, 640, 590 + i * 70, 28, INK, 800); });
+      btn('تأكيد', 120, 920, 300, 72);
+    },
+    motor() {
+      header(2, 'التعديلات  ›  تأمين المركبات  ›  إضافة مركبة');
+      card(60, 270, 1180, 750);
+      T('أسطول المركبات · وثيقة 67483928', 1200, 340, 34, INK, 800);
+      btn('+ رفع ملف إكسل للأسطول', 100, 295, 360);
+      const rows = [['تويوتا هايلكس 2025', 'أ ب ج 1234', 1], ['هيونداي H1 2025', 'د هـ و 5678', 1], ['فورد ترانزيت 2024', 'ر س ص 9012', 0], ['تويوتا كامري 2025', 'ط ع ق 3456', 0]];
+      rows.forEach(([n, p, isNew], k) => { const y = 410 + k * 140; g.fillStyle = BG; rr(100, y, 1100, 120, 18); g.fill(); T('🚙', 1170, y + 78, 44, INK, 400); T(n, 1090, y + 55, 30, INK, 800); T(p, 1090, y + 95, 24, MUTE, 500); chip(isNew ? 'جديدة' : 'سارية', 330, y + 40, isNew ? '#EEE9FF' : '#E4F5EC', isNew ? BRAND : '#1f7a4d'); });
+      card(1280, 270, 580, 750);
+      g.fillStyle = '#E4F5EC'; g.beginPath(); g.arc(1570, 400, 64, 0, 7); g.fill(); T('✓', 1570, 425, 64, GREEN, 800, 'center');
+      T('تمت إضافة المركبة بنجاح', 1570, 530, 32, INK, 800, 'center');
+      [['مستند التعديل', '📄'], ['فاتورة الدفع', '🧾'], ['قائمة الأسطول المحدّثة', '📋']].forEach(([s, ic], i) => { const y = 590 + i * 120; g.fillStyle = BG; rr(1320, y, 500, 96, 16); g.fill(); T(ic + '  ' + s, 1790, y + 60, 28, INK, 700); T('تنزيل ↓', 1350, y + 60, 26, BRAND, 800, 'left'); });
+    },
+    claims() {
+      header(3, 'المطالبات  ›  تأمين المركبات');
+      card(60, 270, W - 120, 300);
+      T('مطالبة #8812 · تويوتا هايلكس أ ب ج 1234', W - 100, 340, 34, INK, 800);
+      btn('+ إنشاء مطالبة', 100, 300, 280);
+      const steps = ['تقديم المطالبة', 'المراجعة', 'التقييم', 'خطاب التفويض', 'الإصلاح'];
+      const x0 = W - 200, x1 = 260, y = 450;
+      g.strokeStyle = LINE; g.lineWidth = 10; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+      g.strokeStyle = GREEN; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 - (x0 - x1) * 0.75, y); g.stroke();
+      steps.forEach((s, i) => { const x = x0 - (x0 - x1) * i / 4, done = i < 3, cur = i === 3; g.fillStyle = done ? GREEN : cur ? BRAND : LINE; g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill(); T(done ? '✓' : String(i + 1), x, y + 11, 30, '#fff', 800, 'center'); T(s, x, y + 80, 26, cur ? BRAND : INK, 700, 'center'); });
+      card(1000, 600, 860, 420);
+      T('تفاصيل الحادث', 1830, 660, 30, INK, 800);
+      [['تاريخ الحادث', '3 ديسمبر 2026'], ['الموقع', 'طريق الملك فهد، الرياض'], ['الرقم التسلسلي', '873421965'], ['رقم الهيكل (VIN)', 'MR0HA3CD5N0123456']].forEach(([a, b], i) => { T(a, 1830, 730 + i * 70, 26, MUTE, 600); T(b, 1440, 730 + i * 70, 28, INK, 700); });
+      card(60, 600, 900, 420);
+      T('المستندات', 930, 660, 30, INK, 800);
+      [['خطاب التفويض', 'تنزيل ↓'], ['الفاتورة النهائية', 'رفع ↑']].forEach(([a, b], i) => { const y = 700 + i * 130; g.fillStyle = BG; rr(100, y, 820, 104, 16); g.fill(); T('📄  ' + a, 890, y + 64, 30, INK, 700); T(b, 130, y + 64, 28, BRAND, 800, 'left'); });
+    },
+    finance() {
+      header(4, 'سجل الحسابات');
+      [['المبالغ المستحقة', '84,250 ر.س', INK], ['المبالغ المتأخرة', '12,400 ر.س', RED], ['آخر دفعة', '36,900 ر.س', GREEN]].forEach(([s, n, c], i) => { const x = W - 60 - (i + 1) * 580 - i * 20 + 20; card(x, 270, 580, 170); T(s, x + 540, 330, 28, MUTE, 600); T(n, x + 540, 405, 52, c, 800); });
+      card(60, 470, W - 120, 550);
+      T('الفواتير والكشوفات', W - 100, 535, 34, INK, 800);
+      btn('تنزيل PDF', 100, 495, 220); btn('تنزيل Excel', 340, 495, 220, 64, '#E4F5EC', '#1f7a4d');
+      ['رقم الفاتورة', 'الوثيقة', 'التاريخ', 'المبلغ', ''].forEach((c, i) => T(c, [W - 110, 1350, 980, 640, 0][i], 610, 24, MUTE, 700));
+      [['INV-2026-1184', 'التأمين الطبي للموظفين', '1 ديسمبر 2026', '48,600 ر.س'], ['INV-2026-1131', 'أسطول المركبات', '15 نوفمبر 2026', '23,250 ر.س'], ['INV-2026-1072', 'إضافة مركبة', '2 نوفمبر 2026', '12,400 ر.س']].forEach((r, k) => {
+        const y = 640 + k * 115; g.fillStyle = k % 2 ? '#fff' : '#faf9ff'; rr(90, y, W - 180, 96, 16); g.fill();
+        r.forEach((s, i) => T(s, [W - 110, 1350, 980, 640][i], y + 60, 28, INK, i ? 600 : 800));
+        T('تنزيل ↓', 130, y + 60, 26, BRAND, 800, 'left');
+      });
+    },
+  };
+  // Real portal screenshots from the A'amal user guide (cropped from its pages, numbered callouts left as in the guide).
+  // The drawn screens above are only a fallback if an image fails to load.
+  const SHOTS = {};
+  const ready = Promise.all(Object.keys(S).map(k => loadImg(`assets/portal/${k}.jpg`).then(img => { if (img) SHOTS[k] = img; })));
+  let current = '';
+  return {
+    tex, ready,
+    show(kind) {
+      if (!S[kind] || kind === current) return;
+      current = kind;
+      g.save(); g.clearRect(0, 0, W, H);
+      const img = SHOTS[kind];
+      if (img) {   // cover the 16:9 screen, keeping the top (header and menu) in view
+        const sc = Math.max(W / img.width, H / img.height), dw = img.width * sc, dh = img.height * sc;
+        g.fillStyle = BG; g.fillRect(0, 0, W, H);
+        g.drawImage(img, (W - dw) / 2, 0, dw, dh);
+      } else S[kind]();
+      g.restore();
+      tex.needsUpdate = true;
+    },
+  };
+})();
+await portal.ready;
+portal.show('dash');
+
+// ------------------------------------------------------------------- layout ---
+const RH = 3.2, X0 = -4.5, X1 = 5.0, Z0 = -3.0, Z1 = 6.0, RW = X1 - X0, RD = Z1 - Z0, XC = (X0 + X1) / 2, ZC = (Z0 + Z1) / 2;
+plane(RW, RD, M.floor, XC, 0, ZC);
+plane(4.2, 3.0, M.rug, 0.3, 0.004, 0.4);
+box(RW, RH, 0.12, M.walnut, XC, RH / 2, Z0);                                    // walnut back wall
+box(5.4, 2.2, 0.05, M.purple, 0.9, 1.75, Z0 + 0.08, false);                      // purple inset behind the screen
+{ const cove = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.04), new THREE.MeshBasicMaterial({ color: '#ffd9a0' })); cove.position.set(0.9, 0.66, Z0 + 0.11); scene.add(cove); }
+box(0.12, RH, RD, M.wall, X1, RH / 2, ZC);
+box(RW, RH, 0.12, M.wall, XC, RH / 2, Z1);
+{ const c = plane(RW, RD, M.ceiling, XC, RH, ZC); c.rotation.x = Math.PI / 2; }
+// Glass wall with the city on the left
+{
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(RD, RH), new THREE.MeshBasicMaterial({ map: skyline(), toneMapped: false }));
+  p.position.set(X0, RH / 2, ZC); p.rotation.y = Math.PI / 2; scene.add(p);
+  for (let i = 0; i <= 5; i++) box(0.07, RH, 0.07, M.mullion, X0 + 0.04, RH / 2, Z0 + RD * i / 5, false);
+  box(0.1, 0.06, RD, M.mullion, X0 + 0.04, 0.03, ZC, false);
+  colliders.push({ x0: X0 - 1, x1: X0 + 0.1, z0: Z0, z1: Z1 });
+}
+// The big portal screen on the purple inset
+const SCREEN_W = 3.4, SCREEN_H = SCREEN_W * 9 / 16;
+box(SCREEN_W + 0.08, SCREEN_H + 0.08, 0.05, M.bezel, 0.9, 1.8, Z0 + 0.14, false);
+const wallScreen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_W, SCREEN_H), new THREE.MeshBasicMaterial({ map: portal.tex, toneMapped: false }));
+wallScreen.position.set(0.9, 1.8, Z0 + 0.17); scene.add(wallScreen);
+// "Tawuniya Business" sign on the walnut wall
+{
+  // Official Tawuniya A'amal logo (109 x 69)
+  const sign = canvasPlane(1.1, 1.1 * 69 / 109, (c, w, h) => {
+    c.clearRect(0, 0, w, h);
+    if (aamalWhite) c.drawImage(aamalWhite, 0, 0, w, h);
+  }, 1308);
+  sign.position.set(4.3, 2.55, Z0 + 0.12); scene.add(sign);
+}
+// Lights: late-afternoon sun through the glass, warm fill inside
+const sun = new THREE.DirectionalLight('#ffe2b8', 2.0);
+sun.position.set(-8, 5, 2); sun.castShadow = true;
+sun.target.position.set(0, 0, 0); scene.add(sun.target);
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 });
+sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
+scene.add(sun);
+for (const [x, z] of [[0.5, -0.5], [0.5, 3.5]]) { const p = new THREE.PointLight('#fff1dd', 4, 7, 2); p.position.set(x, RH - 0.3, z); scene.add(p); }
+
+// ------------------------------------------------------------------ models ---
+const gltf = new GLTFLoader();
+function fit(root, { len, height }) {
+  const g = new THREE.Group(); g.add(root);
+  g.updateMatrixWorld(true);
+  let b = new THREE.Box3().setFromObject(g); const s = b.getSize(new THREE.Vector3());
+  g.scale.setScalar(height ? height / s.y : len / Math.max(s.x, s.z));
+  g.updateMatrixWorld(true);
+  b = new THREE.Box3().setFromObject(g); const c = b.getCenter(new THREE.Vector3());
+  root.position.sub(new THREE.Vector3(c.x / g.scale.x, b.min.y / g.scale.x, c.z / g.scale.x));
+  return g;
+}
+const draco = new DRACOLoader().setDecoderPath('../vendor/three/libs/draco/gltf/');
+gltf.setDRACOLoader(draco);
+// Furniture: file, x, z, rotation (deg), size, collider half-size
+async function prop(file, x, z, deg, size, hx, hz) {
+  const res = await gltf.loadAsync(`assets/models/${file}.glb`);
+  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const holder = new THREE.Group(); holder.add(fit(res.scene, size));
+  holder.position.set(x, 0, z); holder.rotation.y = deg * Math.PI / 180; scene.add(holder);
+  if (hx) colliders.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz });
+}
+// People (generated characters face +z)
+async function loadCharacter(c) {
+  const res = await gltf.loadAsync(c.model);
+  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  c.group = new THREE.Group();
+  c.group.add(fit(res.scene, { height: c.height }));
+  c.group.position.set(c.pos[0], 0, c.pos[1]);
+  c.group.rotation.y = c.baseYaw || 0;
+  scene.add(c.group);
+  colliders.push({ x0: c.pos[0] - 0.3, x1: c.pos[0] + 0.3, z0: c.pos[1] - 0.25, z1: c.pos[1] + 0.25 });
+}
+
+// ------------------------------------------------------------------- input ---
+let yaw = 0, pitch = -0.05, aHeld = false;
+player.position.set(0.4, 0, 4.6);
+const keys = new Set();
+addEventListener('keydown', e => {
+  keys.add(e.code);
+  if (e.code === 'KeyE' && nearest && !talking) startDialog(nearest);
+  if (e.code === 'KeyL') setLang(LANG === 'ar' ? 'en' : 'ar');
+});
+addEventListener('keyup', e => keys.delete(e.code));
+let dragging = false, lx = 0, ly = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+addEventListener('pointerup', () => { dragging = false; });
+addEventListener('pointermove', e => {
+  if (!dragging || talking) return;
+  yaw -= (e.clientX - lx) * 0.004; pitch = Math.max(-1.2, Math.min(1.2, pitch - (e.clientY - ly) * 0.004));
+  lx = e.clientX; ly = e.clientY;
+});
+function collide(x, z) {
+  const R = 0.28;
+  x = Math.max(-4.15, Math.min(4.65, x)); z = Math.max(-2.6, Math.min(5.6, z));   // inside the lounge walls
+  for (let k = 0; k < 2; k++) for (const b of colliders) {
+    const cx = Math.max(b.x0, Math.min(b.x1, x)), cz = Math.max(b.z0, Math.min(b.z1, z));
+    const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz);
+    if (d < R) {
+      if (d > 1e-6) { x = cx + dx / d * R; z = cz + dz / d * R; }
+      else { const l = x - b.x0, r = b.x1 - x, f = z - b.z0, bk = b.z1 - z, m = Math.min(l, r, f, bk);
+        if (m === l) x = b.x0 - R; else if (m === r) x = b.x1 + R; else if (m === f) z = b.z0 - R; else z = b.z1 + R; }
+    }
+  }
+  return [x, z];
+}
+
+// ------------------------------------------------------------------ dialog ---
+let LANG = 'ar';
+const pick = v => (v[LANG] || v.ar);
+const promptEl = document.getElementById('prompt'), dialogEl = document.getElementById('dialog');
+const lineEl = document.getElementById('line'), youEl = document.getElementById('you'), optsEl = document.getElementById('options');
+const stepEls = [...document.querySelectorAll('#steps i')], bars = [...document.querySelectorAll('#speaking i')];
+let talking = null, nearest = null, audio = null, analyser = null, audioCtx = null, typing = null;
+
+function say(c, entry) {
+  return new Promise(resolve => {
+    clearInterval(typing);
+    const text = pick(entry);
+    let i = 0;
+    lineEl.textContent = '';
+    typing = setInterval(() => { lineEl.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 28);
+    if (entry.screen) portal.show(entry.screen);
+    if (audio) audio.pause();
+    audio = new Audio(`${c.audio}/${entry.id}.${c.ext || 'mp3'}`);
+    try {
+      audioCtx = audioCtx || new AudioContext();
+      const src = audioCtx.createMediaElementSource(audio);
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 64;
+      src.connect(analyser); analyser.connect(audioCtx.destination);
+    } catch (e) { analyser = null; }
+    const done = () => { analyser = null; lineEl.textContent = text; resolve(); };
+    audio.onended = done;
+    audio.play().catch(() => setTimeout(done, text.length * 60));
+  });
+}
+function options(list, onPick) {
+  optsEl.innerHTML = '';
+  for (const o of list) {
+    const b = document.createElement('button');
+    b.textContent = o.label;
+    if (o.muted) b.className = 'muted';
+    b.onclick = () => { optsEl.innerHTML = ''; onPick(o); };
+    optsEl.appendChild(b);
+  }
+}
+let session = 0;
+async function startDialog(c) {
+  const id = ++session;
+  talking = c;
+  document.body.classList.add('talking');
+  promptEl.style.display = 'none';
+  dialogEl.style.display = 'block';
+  document.getElementById('avatar').src = c.avatar;
+  document.getElementById('docname').textContent = pick(c.name);
+  document.getElementById('docrole').textContent = pick(c.role);
+  youEl.style.display = 'none'; optsEl.innerHTML = '';
+  stepEls.forEach(s => s.classList.remove('on'));
+  const D = c.data;
+  await say(c, D.greeting);
+  for (let r = 0; r < D.rounds.length; r++) {
+    if (id !== session) return;
+    const chosen = await new Promise(res => options(D.rounds[r].options.map(o => ({ label: pick(o.q), o })), x => res(x.o)));
+    stepEls[r].classList.add('on');
+    youEl.style.display = 'block';
+    youEl.textContent = (LANG === 'ar' ? 'أنت: ' : 'You: ') + pick(chosen.q);
+    await say(c, { id: chosen.id, screen: chosen.screen, ...chosen.a });
+  }
+  if (id !== session) return;
+  stepEls[D.rounds.length].classList.add('on');
+  youEl.style.display = 'none';
+  await say(c, D.closing);
+  if (id !== session) return;
+  options([{ label: LANG === 'ar' ? 'شكراً يا فيصل' : 'Thank you, Faisal' }, { label: LANG === 'ar' ? 'ابدأ من جديد' : 'Start again', muted: true, again: true }],
+    o => { if (o.again) startDialog(c); else endDialog(); });
+}
+function endDialog() {
+  session++;
+  if (audio) audio.pause();
+  talking = null;
+  document.body.classList.remove('talking');
+  dialogEl.style.display = 'none';
+  vr.hideDialog();
+}
+document.getElementById('closeTalk').onclick = () => endDialog();
+document.getElementById('talk').onclick = () => { if (nearest) startDialog(nearest); };
+addEventListener('keydown', e => { if (e.code === 'Escape' && talking) endDialog(); });
+
+const langBtn = document.getElementById('lang');
+function setLang(l) { LANG = l; langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; }
+langBtn.onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
+
+// --------------------------------------------------------------- start / XR ---
+// Immersive VR session (Quest browser). The DOM UI is invisible inside the headset, so VR gets 3D panels below.
+let xrSession = null;
+async function enterVR() {
+  if (!window.isSecureContext) {   // WebXR only exists on https; GitHub Pages serves http until the domain's certificate is issued
+    alert(LANG === 'ar' ? 'الـ VR يشتغل بس على https. افتح الرابط وهو يبدأ بـ https://' : 'VR only works over https. Open the link starting with https://');
+    return;
+  }
+  if (!navigator.xr || !(await navigator.xr.isSessionSupported('immersive-vr').catch(() => false))) {
+    alert(LANG === 'ar' ? 'افتح الصفحة من متصفح الميتا كويست عشان تدخل VR' : 'Open this page in the Meta Quest browser to enter VR');
+    return;
+  }
+  if (audioCtx) audioCtx.resume();
+  xrSession = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
+  xrSession.addEventListener('end', () => { xrSession = null; vr.hideDialog(); });
+  await renderer.xr.setSession(xrSession);
+}
+document.getElementById('vrTop').onclick = enterVR;
+const statusEl = document.getElementById('status'), goBtn = document.getElementById('go'), goVRBtn = document.getElementById('goVR');
+statusEl.textContent = 'Loading lounge…';
+await Promise.all([
+  ...CHARACTERS.map(loadCharacter),
+  prop('sofa', -2.9, 1.2, 90, { len: 2.4 }, 0.5, 1.2),
+  prop('coffee_table', 0.4, 0.6, 0, { len: 1.0 }, 0.5, 0.5),
+  prop('plant', 4.4, -2.5, 0, { height: 1.7 }, 0.35, 0.35),
+  prop('plant', -3.8, -2.5, 0, { height: 1.5 }, 0.35, 0.35),
+  prop('plant', 4.4, 5.4, 0, { height: 1.4 }, 0.35, 0.35),
+]).catch(e => console.warn('Some models failed', e));
+statusEl.textContent = '';
+goBtn.disabled = goVRBtn.disabled = false;
+function begin() {
+  document.getElementById('start').style.display = 'none';
+  audioCtx = audioCtx || new AudioContext();
+  audioCtx.resume();
+}
+goBtn.onclick = begin;
+goVRBtn.onclick = () => { begin(); enterVR(); };
+
+// Portal + top-bar link to the other scene (keeps the language; in VR it asks the next page to re-enter VR)
+const portals = [
+  addPortal({ THREE, scene, ...{ x: 3.2, z: 5.3, face: [0, 0], href: '../showroom/', color: '#F2A33A', label: { ar: 'روح لمعرض السيارات', en: 'Go to the car showroom' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
+  addPortal({ THREE, scene, ...{ x: -1.8, z: 5.3, face: [0, 0], href: '../home2/', color: '#2FA36B', label: { ar: 'روح لبيت أبو محمد', en: 'Go to Abu Mohammed\'s home' } }, getLang: () => LANG, inXR: () => renderer.xr.isPresenting }),
+];
+for (const a of document.querySelectorAll('[data-portal]')) a.onclick = e => { e.preventDefault(); portals[+a.dataset.portal].go(); };
+if (arrival({ setLang, enterVR })) goVRBtn.focus();
+
+// ------------------------------------------------- browser: go-to + walk pad ---
+const hold = {};
+for (const el of document.querySelectorAll('[data-hold]')) {
+  const k = el.dataset.hold;
+  el.addEventListener('pointerdown', e => { hold[k] = true; el.setPointerCapture(e.pointerId); e.preventDefault(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { hold[k] = false; });
+}
+function goTo(c) {
+  const by = c.baseYaw || 0, d = 1.6;
+  const [x, z] = collide(...(c.stand || [c.pos[0] + Math.sin(by) * d, c.pos[1] + Math.cos(by) * d]));
+  player.position.x = x; player.position.z = z;
+  const [lx, lz] = c.look || c.pos;
+  yaw = Math.atan2(-(lx - x), -(lz - z)); pitch = -0.08;
+}
+for (const el of document.querySelectorAll('[data-goto]'))
+  el.onclick = () => goTo(CHARACTERS.find(c => c.key === el.dataset.goto));
+
+// ------------------------------------------------------------- VR panels ---
+// Inside the headset the DOM is invisible, so the dialogue is drawn on a canvas panel in front of you.
+// Answer buttons are big (~8 cm tall at arm's length) and you pick them with the controller laser + trigger.
+// The panel mirrors the DOM dialogue, so the dialogue logic itself is shared with the browser mode.
+const vr = (() => {
+  const W = 1200, H = 1300, PW = 0.82, PH = PW * H / W;
+  const cnv = document.createElement('canvas'); cnv.width = W; cnv.height = H;
+  const g = cnv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cnv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, fog: false, depthTest: false }));
+  panel.visible = false; panel.renderOrder = 10; scene.add(panel);
+
+  const pc = document.createElement('canvas'); pc.width = 1140; pc.height = 240;
+  const pg = pc.getContext('2d');
+  const ptex = new THREE.CanvasTexture(pc); ptex.colorSpace = THREE.SRGBColorSpace;
+  const prompt = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.2), new THREE.MeshBasicMaterial({ map: ptex, transparent: true, toneMapped: false, fog: false }));
+  prompt.visible = false; prompt.renderOrder = 10; scene.add(prompt);
+
+  const avatars = {};
+  for (const c of CHARACTERS) { const i = new Image(); i.src = c.avatar; avatars[c.avatar] = i; }
+  let rects = [], sig = '', hover = -1, promptSig = '', lastDraw = 0;
+  const $ = id => document.getElementById(id);
+
+  function wrap(text, maxW) {
+    const words = text.split(/\s+/).filter(Boolean), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  function draw() {
+    const rtl = LANG === 'ar', P = 48, X = rtl ? W - P : P;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = 'rgba(22,18,34,0.96)'; rr(0, 0, W, H, 56); g.fill();
+    g.strokeStyle = 'rgba(107,71,245,0.8)'; g.lineWidth = 4; rr(2, 2, W - 4, H - 4, 54); g.stroke();
+    g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = rtl ? 'right' : 'left'; g.textBaseline = 'alphabetic';
+    rects = [];
+    const av = avatars[$('avatar').getAttribute('src')], AS = 120, ax = rtl ? W - P - AS : P;
+    g.save(); g.beginPath(); g.arc(ax + AS / 2, P + AS / 2, AS / 2, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.clip();
+    if (av && av.complete) g.drawImage(av, ax, P, AS, AS);
+    g.restore();
+    g.strokeStyle = '#6B47F5'; g.lineWidth = 6; g.beginPath(); g.arc(ax + AS / 2, P + AS / 2, AS / 2, 0, Math.PI * 2); g.stroke();
+    const tx = rtl ? W - P - AS - 28 : P + AS + 28;
+    g.fillStyle = '#fff'; g.font = '800 54px Tajawal'; g.fillText($('docname').textContent, tx, P + 62);
+    g.fillStyle = 'rgba(255,255,255,0.72)'; g.font = '500 34px Tajawal'; g.fillText($('docrole').textContent, tx, P + 110);
+    const cw = 170, ch = 88, cx = rtl ? P : W - P - cw, cy = P + 16;
+    g.fillStyle = hover === 99 ? 'rgba(220,60,70,0.9)' : 'rgba(255,255,255,0.1)'; rr(cx, cy, cw, ch, 26); g.fill();
+    g.save(); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 38px Tajawal'; g.fillText(rtl ? '✕ إنهاء' : '✕ End', cx + cw / 2, cy + 58); g.restore();
+    rects.push({ id: 99, x: cx, y: cy, w: cw, h: ch });
+    let y = P + AS + 40;
+    const you = $('you');
+    if (you.style.display !== 'none' && you.textContent) {
+      g.fillStyle = '#C8BEFF'; g.font = '600 36px Tajawal';
+      for (const l of wrap(you.textContent, W - 2 * P)) { y += 46; g.fillText(l, X, y); }
+      y += 14;
+    }
+    g.fillStyle = '#fff'; g.font = '500 46px Tajawal';
+    const top = y;
+    for (const l of wrap($('line').textContent, W - 2 * P)) { y += 68; g.fillText(l, X, y); }
+    y = Math.max(y, top + 68 * 3) + 34;
+    [...document.querySelectorAll('#options button')].forEach((btn, i) => {
+      g.font = '700 42px Tajawal';
+      const ls = wrap(btn.textContent, W - 2 * P - 60), bh = Math.max(116, 44 + ls.length * 56);
+      const muted = btn.classList.contains('muted'), hov = hover === i;
+      g.fillStyle = hov ? 'rgba(107,71,245,0.95)' : muted ? 'rgba(255,255,255,0.08)' : 'rgba(107,71,245,0.28)';
+      rr(P, y, W - 2 * P, bh, 30); g.fill();
+      g.strokeStyle = hov ? '#fff' : muted ? 'rgba(255,255,255,0.3)' : 'rgba(107,71,245,0.95)'; g.lineWidth = hov ? 6 : 4; g.stroke();
+      g.fillStyle = '#fff';
+      ls.forEach((l, k) => g.fillText(l, rtl ? W - P - 30 : P + 30, y + bh / 2 + 15 - (ls.length - 1) * 28 + k * 56));
+      rects.push({ id: i, x: P, y, w: W - 2 * P, h: bh, el: btn });
+      y += bh + 22;
+    });
+    const steps = [...document.querySelectorAll('#steps i')], sw = (W - 2 * P - 16 * (steps.length - 1)) / steps.length;
+    steps.forEach((st, i) => { g.fillStyle = st.classList.contains('on') ? '#6B47F5' : 'rgba(255,255,255,0.15)'; rr(P + i * (sw + 16), H - P - 12, sw, 12, 6); g.fill(); });
+    tex.needsUpdate = true;
+  }
+  function drawPrompt(text) {
+    const w = pc.width, h = pc.height;
+    pg.clearRect(0, 0, w, h);
+    pg.fillStyle = hover === 50 ? '#8a6bff' : '#6B47F5'; pg.beginPath(); pg.roundRect(6, 6, w - 12, h - 12, 60); pg.fill();
+    pg.strokeStyle = 'rgba(255,255,255,0.6)'; pg.lineWidth = 6; pg.stroke();
+    pg.direction = LANG === 'ar' ? 'rtl' : 'ltr'; pg.textAlign = 'center'; pg.fillStyle = '#fff';
+    pg.font = '800 66px Tajawal'; pg.fillText(text, w / 2, 112);
+    pg.font = '500 40px Tajawal'; pg.fillStyle = 'rgba(255,255,255,0.85)';
+    pg.fillText(LANG === 'ar' ? 'وجّه الليزر واضغط Trigger · أو زر A' : 'Point & pull the trigger · or press A', w / 2, 186);
+    ptex.needsUpdate = true;
+  }
+  const eye = new THREE.Vector3();
+  function place(c) {
+    camera.getWorldPosition(eye);
+    const to = new THREE.Vector3(c.group.position.x - eye.x, 0, c.group.position.z - eye.z).normalize();
+    const right = new THREE.Vector3(-to.z, 0, to.x);
+    panel.position.copy(eye).addScaledVector(to, 0.85).addScaledVector(right, 0.12);
+    panel.position.y = eye.y - 0.5;
+    panel.lookAt(eye.x, panel.position.y + 0.25, eye.z);
+    panel.visible = true; sig = ''; hover = -1;
+  }
+  return {
+    panel, prompt,
+    hideDialog() { panel.visible = false; },
+    update(inXR, t) {
+      if (!inXR) { panel.visible = prompt.visible = false; return; }
+      if (talking) {
+        if (!panel.visible) place(talking);
+        const s2 = [LANG, $('docname').textContent, $('you').textContent, $('you').style.display, $('line').textContent,
+          ...[...document.querySelectorAll('#options button')].map(b => b.textContent),
+          ...[...document.querySelectorAll('#steps i')].map(i => i.className), hover].join('|');
+        if (s2 !== sig && t - lastDraw > 0.07) { sig = s2; lastDraw = t; draw(); }
+      } else panel.visible = false;
+      prompt.visible = !talking && !!nearest;
+      if (prompt.visible) {
+        const label = pick(nearest.prompt), ps = label + LANG + (hover === 50);
+        if (ps !== promptSig) { promptSig = ps; drawPrompt(label); }
+        camera.getWorldPosition(eye);
+        prompt.position.set(nearest.group.position.x, nearest.height + 0.38, nearest.group.position.z);
+        prompt.lookAt(eye.x, prompt.position.y, eye.z);
+      }
+    },
+    hit(h) {
+      if (h.object === prompt) return 50;
+      const px = h.uv.x * W, py = (1 - h.uv.y) * H;
+      const r = rects.find(r => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h);
+      return r ? r.id : null;
+    },
+    setHover(id) { hover = id ?? -1; },
+    press(id) {
+      if (id === 50) { if (nearest && !talking) startDialog(nearest); return; }
+      if (id === 99) { endDialog(); return; }
+      const r = rects.find(r => r.id === id);
+      if (r && r.el) { r.el.click(); sig = ''; }
+    },
+  };
+})();
+
+// Controllers: a laser from each hand, trigger = click
+const ray = new THREE.Raycaster(), rayMat = new THREE.Matrix4();
+const lasers = [0, 1].map(i => {
+  const ctl = renderer.xr.getController(i);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]),
+    new THREE.LineBasicMaterial({ color: '#b9a8ff' }));
+  line.scale.z = 3; ctl.add(line);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+  dot.visible = false; scene.add(dot);
+  ctl.userData = { line, dot, target: null };
+  ctl.addEventListener('selectstart', () => { const tg = ctl.userData.target; if (tg?.go) tg.go(); else if (tg != null) vr.press(tg); });
+  player.add(ctl);
+  return ctl;
+});
+window.__business = { portal, player, CHARACTERS, startDialog, goTo, setYaw: v => { yaw = v; }, setPitch: v => { pitch = v; } };   // test hook
+function updateLasers() {
+  let hov = null;
+  const targets = [vr.panel, vr.prompt, ...portals.flatMap(p => p.targets)].filter(m => m.visible);
+  for (const ctl of lasers) {
+    const u = ctl.userData;
+    rayMat.identity().extractRotation(ctl.matrixWorld);
+    ray.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
+    ray.ray.direction.set(0, 0, -1).applyMatrix4(rayMat);
+    const hit = targets.length ? ray.intersectObjects(targets, false)[0] : null;
+    u.target = hit ? (hit.object.userData.portal || vr.hit(hit)) : null;
+    u.line.scale.z = hit ? hit.distance : 3;
+    u.line.visible = targets.length > 0;
+    u.dot.visible = !!hit; if (hit) u.dot.position.copy(hit.point);
+    if (u.target != null) hov = u.target;
+  }
+  for (const p of portals) p.setHover(hov === p);
+  vr.setHover(hov?.go ? null : hov);
+}
+
+// ------------------------------------------------------------------- loop ---
+const clock3 = new THREE.Clock();
+const dir = new THREE.Vector3(), tmp = new THREE.Vector3();
+const freq = new Uint8Array(32);
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock3.getDelta(), 0.05), t = clock3.elapsedTime;
+  const inXR = renderer.xr.isPresenting;
+
+  let mx = 0, mz = 0;
+  if (!talking) {
+    if (keys.has('KeyW') || keys.has('ArrowUp')) mz += 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) mz -= 1;
+    if (keys.has('KeyD')) mx += 1;
+    if (keys.has('KeyA')) mx -= 1;
+    if (keys.has('ArrowLeft')) yaw += 1.6 * dt;
+    if (keys.has('ArrowRight')) yaw -= 1.6 * dt;
+    if (hold.fwd) mz += 1;
+    if (hold.back) mz -= 1;
+    if (hold.turnL) yaw += 1.4 * dt;
+    if (hold.turnR) yaw -= 1.4 * dt;
+    const s = renderer.xr.getSession();
+    if (s) for (const src of s.inputSources) {
+      const gp = src.gamepad; if (!gp) continue;
+      const ax = gp.axes.length >= 4 ? [gp.axes[2], gp.axes[3]] : [gp.axes[0], gp.axes[1]];
+      if (src.handedness === 'left') { mx += ax[0]; mz -= ax[1]; }
+      if (src.handedness === 'right' && gp.buttons[4]?.pressed && nearest && !aHeld) startDialog(nearest);
+      if (src.handedness === 'right') aHeld = !!gp.buttons[4]?.pressed;
+    }
+  }
+  { const xs = renderer.xr.getSession();   // B ends the conversation in VR
+    if (xs && talking) for (const src of xs.inputSources) if (src.handedness === 'right' && src.gamepad?.buttons[5]?.pressed) endDialog(); }
+  player.rotation.y = yaw;
+  if (!inXR) camera.rotation.set(pitch, 0, 0, 'YXZ');
+  camera.getWorldDirection(dir); dir.y = 0; dir.normalize();
+  const len = Math.hypot(mx, mz);
+  if (len > 0.1) {
+    const speed = (keys.has('ShiftLeft') ? 3 : 1.6) * dt / Math.max(1, len);
+    let x = player.position.x + (dir.x * mz - dir.z * mx) * speed;
+    let z = player.position.z + (dir.z * mz + dir.x * mx) * speed;
+    [x, z] = collide(x, z);
+    player.position.x = x; player.position.z = z;
+  }
+
+  // The surveyor faces the visitor when close, breathes, nods while speaking
+  camera.getWorldPosition(tmp);
+  const level = analyser ? freq.slice(2, 12).reduce((a, v) => a + v, 0) / (10 * 255) : 0;
+  let best = null, bestD = Infinity;   // each character can widen its own talk range (Faisal talks from the screen viewing spot)
+  for (const c of CHARACTERS) {
+    if (!c.group) continue;
+    const dx = tmp.x - c.group.position.x, dz = tmp.z - c.group.position.z, d = Math.hypot(dx, dz);
+    const base = c.baseYaw || 0;
+    let target = base;
+    if (d < 6) { let a = Math.atan2(dx, dz) - base; a = Math.atan2(Math.sin(a), Math.cos(a)); target = base + Math.max(-c.maxTurn, Math.min(c.maxTurn, a)); }
+    c.group.rotation.y += (target - c.group.rotation.y) * Math.min(1, dt * 3);
+    const body = c.group.children[0];
+    body.scale.y = body.scale.x * (1 + Math.sin(t * 1.6 + c.pos[0]) * 0.004);
+    body.rotation.z = Math.sin(t * 0.45 + c.pos[0]) * 0.012;
+    body.rotation.x = (talking === c ? -level * 0.06 : 0) + Math.sin(t * 0.7) * 0.004;
+    if (d < (c.talkRange || 2.6) && d < bestD) { best = c; bestD = d; }
+  }
+  nearest = best;
+  if (!talking) {
+    promptEl.style.display = nearest ? 'block' : 'none';
+    if (nearest) document.getElementById('talkLabel').textContent = pick(nearest.prompt);
+  } else if (!inXR) {
+    const g = talking.look ? { x: talking.look[0], z: talking.look[1] } : talking.group.position;   // between Faisal and the screen
+    const want = Math.atan2(-(g.x - player.position.x), -(g.z - player.position.z));
+    let diff = want - yaw; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    yaw += diff * Math.min(1, dt * 2.5);
+    const dist = Math.hypot(g.x - player.position.x, g.z - player.position.z);
+    pitch += (Math.atan2((talking.lookY ?? talking.height - 0.15) - 1.65, dist) - pitch) * Math.min(1, dt * 2.5);
+  }
+  if (analyser) { analyser.getByteFrequencyData(freq); bars.forEach((b, i) => { b.style.height = `${4 + freq[i * 3] / 255 * 14}px`; }); }
+  else bars.forEach(b => { b.style.height = '4px'; });
+
+  vr.update(inXR, t);
+  camera.getWorldPosition(tmp); for (const p of portals) p.update(t, tmp.x, tmp.z);
+  if (inXR) updateLasers();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
