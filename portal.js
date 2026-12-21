@@ -6,40 +6,50 @@ export function addPortal({ THREE, scene, x, z, face, href, color, label, getLan
   group.rotation.y = Math.atan2(face[0] - x, face[1] - z);   // look at the given point (usually where you start)
   scene.add(group);
 
-  // A plain doorway: matte frame in the scene's accent colour and a faint tinted pane you walk through
+  // A plain doorway: a calm matte frame (accent colour toned down) and a faint tinted pane you walk through
   const DW = 1.1, DH = 2.2, T = 0.07;
-  const frameMat = new THREE.MeshStandardMaterial({ color, roughness: 0.6 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color('#6E6A7A'), 0.45), roughness: 0.85 });
   for (const [w, h, px, py] of [[T, DH, -DW / 2, DH / 2], [T, DH, DW / 2, DH / 2], [DW + T, T, 0, DH]]) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, T), frameMat);
     m.position.set(px, py, 0); m.castShadow = true; group.add(m);
   }
-  const paneMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const paneMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, fog: false });
   const disc = new THREE.Mesh(new THREE.PlaneGeometry(DW - T, DH - T / 2), paneMat);
   disc.position.y = (DH - T / 2) / 2; group.add(disc);
 
   // Sign above the door
-  const cnv = document.createElement('canvas'); cnv.width = 1024; cnv.height = 300;
+  const cnv = document.createElement('canvas'); cnv.width = 1024; cnv.height = 400;
+  const lum = new THREE.Color(color), L = 0.2126 * lum.r + 0.7152 * lum.g + 0.0722 * lum.b;
+  const dark = (L + 0.05) / 0.061 > 0.95 / (L + 0.05);   // on the hover colour, use whichever ink reads better
   const g = cnv.getContext('2d');
   const tex = new THREE.CanvasTexture(cnv); tex.colorSpace = THREE.SRGBColorSpace;
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3 * 300 / 1024),
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2 * 400 / 1024),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, fog: false, side: THREE.DoubleSide }));
-  sign.position.y = DH + 0.3; group.add(sign);
+  sign.position.y = DH + 0.33; group.add(sign);
   let drawn = '', hover = false;
   function drawSign() {
     const ar = getLang() === 'ar', key = getLang() + hover;
     if (key === drawn) return; drawn = key;
     const w = cnv.width, h = cnv.height;
     g.clearRect(0, 0, w, h);
-    g.fillStyle = hover ? color : 'rgba(22,18,34,0.92)'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 60); g.fill();
-    g.strokeStyle = color; g.lineWidth = 8; g.stroke();
-    g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'center'; g.fillStyle = '#fff';
-    const fit = (text, weight, size, y) => {   // shrink the font until the line fits the sign
-      do g.font = `${weight} ${size--}px Tajawal, sans-serif`; while (g.measureText(text).width > w - 90 && size > 20);
-      g.fillText(text, w / 2, y);
-    };
-    fit(label[ar ? 'ar' : 'en'], 800, 92, 135);
-    g.fillStyle = 'rgba(255,255,255,0.85)';
-    fit(ar ? 'ادخل من الباب أو وجّه الليزر واضغط Trigger' : 'Walk through, or point the laser and pull the trigger', 500, 46, 225);
+    g.fillStyle = hover ? color : 'rgba(34,28,52,0.96)'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 60); g.fill();
+    const ink = hover && dark ? '#1D1A28' : '#F4F2FA';
+    g.strokeStyle = hover ? '#F4F2FA' : color; g.lineWidth = 8; g.stroke();
+    g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'center'; g.fillStyle = ink;
+    // main line about 1.3 degrees tall from 4 m; a long name takes two lines rather than smaller letters
+    const font = (weight, size) => { g.font = `${weight} ${size}px Tajawal, sans-serif`; };
+    const words = label[ar ? 'ar' : 'en'].split(' ');
+    let lines = [words.join(' ')];
+    font(800, 100);
+    if (g.measureText(lines[0]).width > w - 80) {   // split where the longer half is shortest
+      const halves = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
+      const wide = p => Math.max(...p.map(t => g.measureText(t).width));
+      lines = halves.sort((a, b) => wide(a) - wide(b))[0] || lines;
+    }
+    const two = lines.length > 1;
+    lines.forEach((t, i) => g.fillText(t, w / 2, two ? 125 + i * 112 : 180, w - 80));
+    font(700, 56);
+    g.fillText(ar ? 'ادخل من الباب أو وجّه الليزر واضغط' : 'Walk through, or point and press', w / 2, two ? 345 : 305, w - 80);
     tex.needsUpdate = true;
   }
   drawSign();
@@ -54,7 +64,7 @@ export function addPortal({ THREE, scene, x, z, face, href, color, label, getLan
   const api = {
     targets: [disc, sign],
     go,
-    setHover(v) { hover = !!v; paneMat.opacity = hover ? 0.35 : 0.15; },
+    setHover(v) { hover = !!v; paneMat.opacity = hover ? 0.28 : 0.1; },
     // px/pz = where the visitor stands. You have to step away once before walking in counts, so arriving next to it is safe.
     update(t, px, pz) {
       drawSign();

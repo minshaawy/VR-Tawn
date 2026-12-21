@@ -9,15 +9,20 @@
 
   const css = document.createElement('style');
   css.textContent = `
-    #twGate { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:20px;
+    #twGate { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:20px; overflow:auto;
               background:#0E0C14 radial-gradient(900px 500px at 85% -10%, rgba(107,71,245,.35), transparent 60%); font-family:Tajawal, system-ui, sans-serif; }
-    #twGate form { width:min(460px, 100%); background:#fff; color:#34295E; border-radius:28px; padding:36px 30px; text-align:center; box-sizing:border-box; direction:rtl; }
+    #twGate form { width:min(460px, 100%); margin:auto; background:#F1EFF6; color:#34295E; border-radius:28px; padding:36px 30px; text-align:center; box-sizing:border-box; direction:rtl; }
     #twGate h2 { margin:0 0 8px; font-size:30px; font-weight:800; }
-    #twGate p { margin:0 0 22px; color:#666; font-size:19px; }
-    #twGate input { width:100%; box-sizing:border-box; font:inherit; font-size:26px; text-align:center; padding:16px; border:3px solid #d9d3ef; border-radius:18px; outline:none; }
-    #twGate input:focus { border-color:#6B47F5; }
-    #twGate button { margin-top:16px; width:100%; font:inherit; font-weight:800; font-size:26px; color:#fff; background:#6B47F5; border:0; border-radius:18px; padding:16px; cursor:pointer; }
-    #twGate .err { color:#D9443B; font-size:18px; min-height:26px; margin-top:12px; }
+    #twGate p { margin:0 0 22px; color:#5E5876; font-size:19px; }
+    #twGate input { width:100%; min-height:64px; box-sizing:border-box; font:inherit; font-size:26px; text-align:center; padding:12px 16px; border:3px solid #8C84AC; border-radius:18px; outline:none; background:#FAF9FD; color:#34295E; }
+    #twGate input::placeholder { color:#5E5876; }
+    #twGate input:hover { border-color:#34295E; }
+    #twGate input:focus { border-color:#6B47F5; box-shadow:0 0 0 3px rgba(107,71,245,.3); }
+    #twGate button { margin-top:16px; width:100%; min-height:64px; font:inherit; font-weight:800; font-size:26px; color:#F4F2FA; background:#6B47F5; border:3px solid transparent; border-radius:18px; padding:10px; cursor:pointer; touch-action:manipulation; }
+    #twGate button:hover { border-color:#34295E; }
+    #twGate button:active { background:#5433D1; }
+    #twGate button:focus-visible { outline:3px solid #34295E; outline-offset:3px; }
+    #twGate .err { color:#AE2A22; font-size:18px; min-height:26px; margin-top:12px; }
     html.tw-locked body > *:not(#twGate) { visibility:hidden !important; }`;
   document.head.appendChild(css);
   document.documentElement.classList.add('tw-locked');

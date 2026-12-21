@@ -6,23 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Care Hub Journey VR</title>
 <link href="../vendor/fonts/tajawal.css" rel="stylesheet">
+<link href="../ui.css" rel="stylesheet">
 <style>
-  :root { --brand:#0E5C43; --brand-dark:#0B3D2E; --mint:#2FB48A; --ok:#2FB48A; --soft:#E3F6EC; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#0b1a14; color:#fff; font-family:Tajawal, system-ui, sans-serif; }
-  canvas#view { display:block; width:100%; height:100%; transition:filter .8s; }
+  :root { --brand:#0E5C43; --brand-press:#0A4633; --brand-dark:#0B3D2E; --teal:#2FB48A; --mint:#2FB48A; --ok:#2FB48A; --soft:#E3F6EC; --panel:rgba(20,43,34,.96); --bar:rgba(18,56,43,.94); --dim:#B4CDC2; --card:#EDF4F0; }
   canvas#view.blur { filter:blur(3px) brightness(.7); }
-  #top { position:fixed; top:16px; left:16px; right:16px; display:flex; justify-content:space-between; pointer-events:none; z-index:3; }
-  #top .chip { background:rgba(11,61,46,.88); border-radius:14px; padding:12px 18px; font-weight:800; font-size:20px; }
-  #top .tb, #top button { pointer-events:auto; text-decoration:none; font:800 19px Tajawal, system-ui, sans-serif; color:#fff; background:rgba(11,61,46,.9); border:2px solid rgba(255,255,255,.22); border-radius:14px; padding:12px 18px; cursor:pointer; }
-  #top .vr { background:var(--brand); border-color:transparent; }
-  /* Subtitles */
-  #sub { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); width:min(720px, calc(100% - 32px)); display:none; z-index:3;
-         background:rgba(8,30,22,.9); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:14px 16px; box-sizing:border-box; backdrop-filter:blur(8px); }
   body.phone-on #sub { z-index:5; bottom:auto; top:84px; }
-  #sub .who { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
-  #sub img { width:44px; height:44px; border-radius:50%; border:2px solid var(--mint); background:#fff; }
-  #sub b { font-size:16px; } #sub small { display:block; opacity:.7; font-size:12px; }
-  #subline { font-size:19px; line-height:1.65; min-height:58px; }
   /* Scene transition */
   #fade { position:fixed; inset:0; background:#06120d; display:flex; align-items:center; justify-content:center; z-index:7; opacity:0; pointer-events:none; transition:opacity .6s; }
   #fade.on { opacity:1; pointer-events:auto; }
@@ -69,7 +57,6 @@
   @keyframes scan { from { top:10px; } to { top:186px; } }
   .big { font-size:30px; text-align:center; margin:4px 0 8px; }
   .auto-hl { outline:3px solid var(--mint) !important; box-shadow:0 0 0 8px rgba(47,180,138,.35) !important; }
-  #top .auto { background:#2FB48A; color:#06120d; border-color:transparent; }
   /* Call screen */
   #s-call { align-items:center; text-align:center; background:linear-gradient(160deg, var(--brand-dark), #06120d); color:#fff; padding-top:70px; }
   #s-call .callAv { width:110px; height:110px; border-radius:50%; border:3px solid rgba(255,255,255,.7); background:#fff; object-fit:cover; margin-bottom:12px; }
@@ -82,39 +69,28 @@
   #controls span { width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; cursor:pointer; }
   #controls .acc { background:#2FB48A; animation:pulse 1.2s infinite; } #controls .end { background:#E5484D; }
   #controls .acc.off { display:none; }
-  /* Start / end cards */
-  .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(6,18,13,.88); z-index:6; }
-  .card { background:#fff; color:var(--brand-dark); border-radius:20px; padding:26px 30px; max-width:460px; width:calc(100% - 32px); box-sizing:border-box; text-align:center; }
-  .card img { width:220px; max-width:80%; }
-  .card h1 { font-size:21px; margin:12px 0 6px; line-height:1.5; } .card p { margin:4px 0; color:#4b6b5e; font-size:15px; }
-  .card button { margin-top:14px; font:800 17px Tajawal, system-ui, sans-serif; background:var(--brand); color:#fff; border:0; border-radius:12px; padding:12px 30px; cursor:pointer; }
-  #status { font-size:14px; color:#4b6b5e; margin-top:10px; }
-  .card button:disabled { opacity:.45; cursor:default; }
-  #bar { height:6px; border-radius:3px; background:#e4efe9; margin-top:8px; overflow:hidden; }
-  #bar i { display:block; height:100%; width:0; background:var(--mint); transition:width .3s; }
-  .card .row2 { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
   .row span { line-height:1.4; }
-  /* Phones: compact top bar, subtitles that stay off the phone, smaller cards */
   @media (max-width: 820px) {
-    #top { top:8px; left:8px; right:8px; gap:6px; }
-    #top .chip { font-size:13px; padding:7px 10px; }
-    #top .tb, #top button { font-size:13px; padding:7px 10px; border-radius:10px; }
-    #top > div { gap:5px; }
-    #sub { bottom:10px; padding:10px 12px; border-radius:14px; }
-    #sub img { width:34px; height:34px; } #sub b { font-size:14px; } #sub small { font-size:11px; }
-    #subline { font-size:15px; min-height:44px; line-height:1.5; }
-    #top .chip { white-space:nowrap; }
     body.phone-on #top { display:none; }
     body.phone-on #sub { top:8px; bottom:auto; z-index:5; }
     #phone { height:min(700px, 78vh); }
     .screen { padding:52px 14px 14px; }
     h2 { font-size:18px; } .muted { font-size:13px; } .row b { font-size:14px; } .row span { font-size:12px; }
     .tile { font-size:13px; padding:12px 10px; } .btn { font-size:15px; padding:12px; }
-    .card { padding:20px 18px; } .card img { width:180px; } .card h1 { font-size:17px; } .card p { font-size:13px; }
-    .card button, .card .row2 button, .card .row2 a { font-size:14px; padding:10px 14px; }
-    #fade div { font-size:20px; }
   }
-  .card .row2 button, .card .row2 a { margin-top:10px; font:800 16px Tajawal, system-ui, sans-serif; color:#fff; background:var(--brand-dark); border:0; border-radius:12px; padding:11px 18px; cursor:pointer; text-decoration:none; }
+  #start .card > img { width:220px; }
+  #start .card #goAuto { background:#2FB48A; color:#06120d; }
+  #autoTop.auto { background:#2FB48A; color:#06120d; border-color:transparent; }
+  #start .card p, .overlay p { color:#3F5C50; }
+  @media (max-width:700px) { #autoTop span { display:none; } .tbtn { padding:0 10px; } }
+  canvas#view { transition:filter .8s; }
+  canvas#view.blur { filter:blur(3px) brightness(.7); }
+  /* The VR panel reads this layout: one phone size, and nothing animates (in the headset the page is not rendered,
+     so CSS animations never advance and screens would stay at opacity 0, a white phone). */
+  body.xr canvas#view { filter:none; }
+  body.xr #sheet button { min-height:48px; }   /* 45px is 3 degrees in the headset */
+  body.xr #phone { width:370px; height:760px; transform:none !important; transition:none; animation:none !important; }
+  body.xr #app *, body.xr #app *::before, body.xr #app *::after { animation:none !important; transition:none !important; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -122,19 +98,28 @@
   "three/addons/": "../vendor/three/addons/"
 } }
 </script>
+<link rel="modulepreload" href="../vendor/three/three.module.js">
+<link rel="modulepreload" href="../vendor/three/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="../vendor/three/addons/loaders/DRACOLoader.js">
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="top">
   <div class="chip" id="where">من منظورك · أنتِ نورة</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-    <a class="tb" href="../">🏠 الرئيسية</a>
-    <a class="tb" href="../carehub/" data-scene="../carehub/">🦷 عيادة كيرهب</a>
-    <a class="tb" href="../reception/" data-scene="../reception/">🏥 الاستقبال</a>
-    <a class="tb" href="../home2/" data-scene="../home2/">👴 البيت</a>
-    <button id="lang">English</button>
-    <button id="autoTop" title="يشغّل القصة لحالها بدون لمس">▶ تلقائي: إيقاف</button>
-    <button id="vrTop" class="vr">ادخل VR 🥽</button>
+  <div class="btns">
+    <details class="menu"><summary class="tbtn" data-icon="menu"><span data-en="Scenes">المشاهد</span></summary>
+      <div>
+        <a href="../" data-en="Home">الرئيسية</a>
+        <a href="../carehub/" data-scene="../carehub/" data-en="Care Hub clinic">عيادة كيرهب</a>
+        <a href="../reception/" data-scene="../reception/" data-en="Hospital reception">استقبال المستشفى</a>
+        <a href="../home2/" data-scene="../home2/" data-en="Abu Mohammed's home">بيت أبو محمد</a>
+        <a href="../accident/" data-en="Accident site">موقع الحادث</a>
+        <a href="../showroom/" data-en="Car showroom">معرض السيارات</a>
+        <a href="../business-welcome/" data-en="Tawuniya Business lounge">صالة تعاونية أعمال</a>
+      </div></details>
+    <button class="tbtn" id="autoTop" data-icon="play" title="يشغّل القصة لحالها بدون لمس"><span id="autoLbl">تلقائي: إيقاف</span></button>
+    <button class="tbtn" id="lang">English</button>
+    <button class="tbtn vr" id="vrTop" data-icon="vr"><span data-en="Enter VR">ادخل VR</span></button>
   </div>
 </div>
 
@@ -195,7 +180,7 @@
     <span class="callSt" id="callSt">مكالمة واردة…</span>
     <div id="cap"></div>
     <div id="sheet"><div class="lbl"></div></div>
-    <div id="controls"><span class="acc" id="accept">📞</span><span class="end" id="hang">📞</span></div>
+    <div id="controls"><span class="acc" id="accept" data-tap>📞</span><span class="end" id="hang">📞</span></div>
   </div>
 
   <div class="screen" id="s-sms">
@@ -253,30 +238,35 @@
 
 <div class="overlay" id="start"><div class="card">
   <img src="assets/branding/carehub_logo.png" alt="Care Hub">
-  <h1>رحلة كيرهب · من البيت إلى العيادة</h1>
-  <p>إنتي نورة. تصفّحي عروض كيرهب من البيت، خذي القسيمة، ردّي على اتصال العيادة، وفعّلي الخصم عند الاستقبال.</p>
-  <p style="font-size:13px">القصة تمشي لحالها · اضغطي على الجوال لما يطلب · اسحبي بالماوس عشان تشوفين حواليك · في VR وجّهي الليزر واضغطي Trigger</p>
-  <div class="row2"><button id="goVR" disabled style="background:var(--brand)">ادخل VR 🥽</button><button id="go" disabled>ابدأ في المتصفح</button><button id="goAuto" disabled style="background:#2FB48A;color:#06120d">▶ تشغيل تلقائي</button></div>
-  <p style="font-size:13px;margin-top:10px">«تشغيل تلقائي» يمشّي القصة لحالها ويختار الخيارات بدالك (مناسب للعرض).</p>
+  <h1 data-en="Care Hub journey · from home to the clinic">رحلة كيرهب · من البيت إلى العيادة</h1>
+  <p data-en="You are Noura. Browse Care Hub offers at home, get the voucher, answer the clinic's call and redeem the discount at reception.">إنتي نورة. تصفّحي عروض كيرهب من البيت، خذي القسيمة، ردّي على اتصال العيادة، وفعّلي الخصم عند الاستقبال.</p>
+  <p class="hint" data-en="The story plays by itself · tap the phone when asked · drag to look around · in VR: point and press, right stick turns">القصة تمشي لحالها · اضغطي على الجوال لما يطلب · اسحبي بالماوس عشان تشوفين حواليك · في VR: وجّهي الليزر واضغطي، والعصا اليمين للّف</p>
+  <div class="row2">
+    <button id="goVR" disabled data-icon="vr"><span data-en="Enter VR">ادخل VR</span></button>
+    <button id="go" disabled data-en="Start in the browser">ابدأ في المتصفح</button>
+    <button id="goAuto" disabled data-icon="play"><span data-en="Auto play">تشغيل تلقائي</span></button>
+  </div>
+  <p class="hint" data-en="Auto play runs the whole story and makes the choices for you (good for demos).">«تشغيل تلقائي» يمشّي القصة لحالها ويختار الخيارات بدالك (مناسب للعرض).</p>
   <div id="status">جاري التحميل…</div><div id="bar"><i></i></div>
 </div></div>
 <div class="overlay" id="endCard" style="display:none"><div class="card">
   <img src="assets/branding/carehub_logo.png" alt="Care Hub">
-  <h1>كيرهب – اكتشف العيادات، احصل على القسيمة، وتمتع بالمزايا والعروض</h1>
+  <h1 data-en="Care Hub – discover clinics, get your voucher, and enjoy the perks and offers">كيرهب – اكتشف العيادات، احصل على القسيمة، وتمتع بالمزايا والعروض</h1>
   <p>Care Hub · carehub-app.com</p>
-  <button id="replay">إعادة التجربة</button>
   <div class="row2">
-    <a href="../carehub/" data-scene="../carehub/">🦷 عيادة كيرهب</a>
-    <a href="../reception/" data-scene="../reception/">🏥 الاستقبال</a>
-    <a href="../home2/" data-scene="../home2/">👴 البيت</a>
+    <button id="replay" data-en="Replay">إعادة التجربة</button>
+    <a href="../carehub/" data-scene="../carehub/" data-en="Care Hub clinic">عيادة كيرهب</a>
+    <a href="../reception/" data-scene="../reception/" data-en="Hospital reception">استقبال المستشفى</a>
+    <a href="../home2/" data-scene="../home2/" data-en="Abu Mohammed's home">بيت أبو محمد</a>
   </div>
 </div></div>
 
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { arrival } from '../portal.js';
+import { storyUI, phonePanel, xrControls, pageLang, THEMES } from '../ui.js';
 
 const S = await (await fetch('assets/data/journey_script.json', { cache: 'no-store' })).json();
 await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal')]).catch(() => {});
@@ -285,6 +275,9 @@ let LANG = 'ar';
 let AUTO = new URLSearchParams(location.search).get('auto') === '1';
 const pick = v => v[LANG] ?? v.ar;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// The chip at the top says where you are, in the chosen language
+let whereText = ['من منظورك · أنتِ نورة', 'Your view · You are Noura'];
+function here(ar, en) { if (ar) whereText = [ar, en]; document.getElementById('where').textContent = whereText[LANG === 'ar' ? 0 : 1]; }
 
 // ------------------------------------------------------------------- scene ---
 // Two sets in one world: Noura's living room around the origin, and the reception of Al Waha Medical Clinic 40 m away (CX).
@@ -294,17 +287,24 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMappingExposure = 0.9;
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
+renderer.xr.setFramebufferScaleFactor(1.2);   // sharper in the headset, paid for by dropping shadow maps and point lights
+// Light: a neutral fill from an environment map, one warm sun from the window side (about 3:1), and painted-in
+// light and contact shadows (no shadow maps).
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#e9e2d6');
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
-scene.environmentIntensity = 0.65;
-scene.add(new THREE.HemisphereLight('#fff6e8', '#9a8a72', 0.5));
+scene.background = new THREE.Color('#2b2521');
+{
+  const env = new THREE.Scene(), glow = (v, c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(v) });
+  const add = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); env.add(o); };
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 4, 9), [1.05, 0.6, 0.95, 0.4, 0.85, 0.8].map(v => Object.assign(glow(v, '#dedad4'), { side: THREE.BackSide }))));
+  add(0.1, 1.8, 2.6, glow(6.0, '#ffe2bc'), 4.8, 0.4, -0.6);     // the window
+  add(3, 0.05, 2, glow(1.8, '#f4efe8'), 0, 1.9, 0.5);           // soft fill from the ceiling
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(env, 0.03).texture; pmrem.dispose();
+}
+const sun = new THREE.DirectionalLight('#ffd7a6', 2.3); sun.position.set(6, 3.4, 2.4); scene.add(sun);
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 100);
 const rig = new THREE.Group(); rig.add(camera); scene.add(rig);
 // Portrait phones see a narrow slice of the room, so open the lens up there
@@ -341,52 +341,144 @@ function fitText(c, text, x, y, maxW, weight, size, minSize = 18) {
   c.fillText(text, x, y);
 }
 
-// ---- Noura's living room (same set as Abu Mohammed's home, with Care Hub colours on the cushions)
-const wallMat = new THREE.MeshStandardMaterial({ color: '#efe9df', roughness: 0.92 });
-const accentMat = new THREE.MeshStandardMaterial({ color: '#cdbfa8', roughness: 0.9 });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshStandardMaterial({ map: tex('parquet', [3.2, 2.8]), roughness: 0.4 }));
-floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -0.5); floor.receiveShadow = true; scene.add(floor);
-box(8, 3, 0.1, accentMat, 0, 1.5, -3.2);
-box(0.1, 3, 7, wallMat, -4, 1.5, -0.5);
-box(0.1, 3, 7, wallMat, 4, 1.5, -0.5);
-box(8, 0.1, 7, new THREE.MeshStandardMaterial({ color: '#faf7f2' }), 0, 3.05, -0.5);
-box(0.04, 1.5, 1.9, new THREE.MeshBasicMaterial({ color: '#dff0ff' }), 3.94, 1.6, -1.2);
-box(0.08, 1.6, 0.06, new THREE.MeshStandardMaterial({ color: '#fff' }), 3.92, 1.6, -0.22); box(0.08, 1.6, 0.06, new THREE.MeshStandardMaterial({ color: '#fff' }), 3.92, 1.6, -2.18);
-const art = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.8), new THREE.MeshStandardMaterial({ color: '#2f3b45', roughness: 0.6 }));
-art.position.set(0.3, 2.05, -3.14); scene.add(art);
-const artInner = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshStandardMaterial({ color: '#c9a86a', roughness: 0.5, metalness: 0.4 }));
-artInner.position.set(0.3, 2.05, -3.13); scene.add(artInner);
-const sun = new THREE.DirectionalLight('#fff1dc', 1.8);
-sun.position.set(6, 5, -1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 20 }); sun.shadow.bias = -0.0004; sun.shadow.radius = 5;
-scene.add(sun);
-const lamp = new THREE.PointLight('#ffd9a8', 4, 6, 2); lamp.position.set(-2.4, 2.2, -2.2); scene.add(lamp);
-const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2), new THREE.MeshStandardMaterial({ color: '#8a6f5a', roughness: 1 }));
-rug.rotation.x = -Math.PI / 2; rug.position.set(0.3, 0.005, -1.2); rug.receiveShadow = true; scene.add(rug);
+// ---- Noura's living room (same set as Abu Mohammed's home)
+function paint(w, h, draw) {   // picture drawn in code, used as a texture
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function flat(w, h, map, x, y, z, ry = 0, extra = {}) {   // a picture with its light painted in
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, toneMapped: false, ...extra }));
+  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m;
+}
+const shade = (c, x0, y0, x1, y1, from, to) => { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, from); g.addColorStop(1, to); c.fillStyle = g; c.fillRect(0, 0, c.canvas.width, c.canvas.height); };
+function spot(c, x, y, rx, ry, rgb, a) {   // soft oval of shade or light
+  c.save(); c.translate(x, y); c.scale(rx, ry);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(0.55, `rgba(${rgb},${a * 0.6})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
+}
+function soft(c, x, y, w, h, r, blur, a) {   // blurred rounded box: a contact shadow
+  c.save(); c.shadowColor = `rgba(28,16,8,${a})`; c.shadowBlur = blur; c.shadowOffsetX = 4000; c.fillStyle = '#000';
+  c.beginPath(); c.roundRect(x - 4000, y, w, h, r); c.fill(); c.restore();
+}
+// A wall in mid tones: shade where it meets floor, ceiling and corners, plus whatever extra(c, X, Y) paints (metres)
+function wall(width, base, extra) {
+  return paint(Math.round(width * 128), 384, (c, w, h) => {
+    c.fillStyle = base; c.fillRect(0, 0, w, h);
+    shade(c, 0, 0, 0, h * 0.22, 'rgba(40,24,12,.3)', 'rgba(40,24,12,0)');
+    shade(c, 0, h, 0, h * 0.72, 'rgba(40,24,12,.4)', 'rgba(40,24,12,0)');
+    shade(c, 0, 0, w * 0.14, 0, 'rgba(40,24,12,.28)', 'rgba(40,24,12,0)');
+    shade(c, w, 0, w * 0.86, 0, 'rgba(40,24,12,.28)', 'rgba(40,24,12,0)');
+    extra?.(c, x => x * 128, y => (3 - y) * 128);
+    c.fillStyle = 'rgba(52,36,24,.55)'; c.fillRect(0, h - 11, w, 11);   // skirting
+  });
+}
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshStandardMaterial({ map: tex('parquet', [3.2, 2.8]), color: '#a89478', roughness: 0.5, envMapIntensity: 0.4 }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -0.5); scene.add(floor);
+flat(8, 3, wall(8, '#bcab95', (c, X, Y) => {   // back wall, behind the sofa
+  spot(c, X(7.4), Y(1.9), X(3.6), X(1.9), '255,214,160', 0.3);         // afternoon light spilling from the window side
+  spot(c, X(4.2), Y(0.5), X(1.9), X(0.75), '40,24,12', 0.36);          // shade behind the sofa
+  spot(c, X(0.55), Y(0.6), X(0.5), X(0.9), '40,24,12', 0.3); spot(c, X(7.45), Y(0.6), X(0.5), X(0.9), '40,24,12', 0.3);   // behind the plants
+  soft(c, X(4.3 - 0.72), Y(2.45), X(1.44), X(0.84), 6, 22, 0.45);      // under the picture frame
+}), 0, 1.5, -3.15);
+flat(7, 3, wall(7, '#c9bba7', (c, X) => spot(c, X(3.4), 300, X(1.4), 130, '40,24,12', 0.32)), -3.95, 1.5, -0.5, Math.PI / 2);   // left
+flat(7, 3, wall(7, '#c0b19d', (c, X, Y) => spot(c, X(2.8), Y(1.6), X(1.9), X(1.5), '255,226,184', 0.4)), 3.95, 1.5, -0.5, -Math.PI / 2);   // window wall
+flat(8, 3, wall(8, '#c9bba7'), 0, 1.5, 3, Math.PI);
+const ceil = flat(8, 7, paint(256, 224, (c, w, h) => {
+  c.fillStyle = '#c3b9ab'; c.fillRect(0, 0, w, h);
+  spot(c, w * 0.85, h * 0.45, w * 0.6, h * 0.7, '255,224,184', 0.35); shade(c, 0, 0, w * 0.3, 0, 'rgba(50,32,18,.3)', 'rgba(50,32,18,0)');
+}), 0, 3, -0.5); ceil.rotation.x = Math.PI / 2;
+// Window on the right wall: an afternoon sky, frame and two sheer curtains
+flat(1.9, 1.5, paint(380, 300, (c, w, h) => {
+  shade(c, 0, 0, 0, h, '#9fbbd4', '#e2cba8');
+  c.fillStyle = '#b09274'; for (const [x, y, bw] of [[10, 232, 80], [88, 208, 56], [150, 246, 90], [250, 216, 62], [318, 238, 60]]) c.fillRect(x, y, bw, h - y);
+  c.fillStyle = '#d8cfc0'; for (const x of [0, w / 3, 2 * w / 3, w - 12]) c.fillRect(x, 0, 12, h);
+  c.fillRect(0, 0, w, 12); c.fillRect(0, h - 16, w, 16);
+}), 3.93, 1.6, -1.2, -Math.PI / 2);
+const curtain = paint(128, 512, (c, w, h) => {
+  for (let x = 0; x < w; x++) { const s = Math.sin(x / w * Math.PI * 9); c.fillStyle = `rgb(${Math.round(192 + 24 * s)},${Math.round(175 + 24 * s)},${Math.round(153 + 22 * s)})`; c.fillRect(x, 0, 1, h); }
+  for (let y = 0; y < h; y += 4) { c.fillStyle = 'rgba(80,60,40,.1)'; c.fillRect(0, y, w, 1); }   // weave
+  shade(c, 0, h, 0, h * 0.7, 'rgba(50,32,18,.35)', 'rgba(50,32,18,0)');
+});
+for (const z of [-2.3, -0.1]) flat(0.45, 2.35, curtain, 3.88, 1.3, z, -Math.PI / 2);
+const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 2.9), new THREE.MeshStandardMaterial({ color: '#4a3a2c', roughness: 0.4, metalness: 0.6 }));
+rail.position.set(3.88, 2.5, -1.2); scene.add(rail);
+// Framed desert landscape
+flat(1.4, 0.8, paint(560, 320, (c, w, h) => {
+  shade(c, 0, 0, 0, h * 0.62, '#8fa9bd', '#e3bd8c');
+  c.fillStyle = '#ead6a8'; c.beginPath(); c.arc(w * 0.68, h * 0.36, 30, 0, Math.PI * 2); c.fill();
+  for (const [col, y, a, b] of [['#bd8a5c', 0.6, -60, 30], ['#a06a45', 0.7, 34, -46], ['#7c4d36', 0.85, -30, 22]]) {
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, h * y); c.bezierCurveTo(w * 0.3, h * y + a, w * 0.65, h * y + b, w, h * y - 8); c.lineTo(w, h); c.lineTo(0, h); c.fill();
+  }
+  c.strokeStyle = '#4a3626'; c.lineWidth = 26; c.strokeRect(0, 0, w, h); c.strokeStyle = '#ded5c2'; c.lineWidth = 12; c.strokeRect(19, 19, w - 38, h - 38);
+}), 0.3, 2.05, -3.13);
+const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2), new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.5, map: paint(320, 220, (c, w, h) => {
+  c.fillStyle = '#7a5846'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c2a785'; c.lineWidth = 3; c.strokeRect(12, 12, w - 24, h - 24); c.strokeRect(22, 22, w - 44, h - 44);
+}) }));
+rug.rotation.x = -Math.PI / 2; rug.position.set(0.3, 0.005, -1.2); scene.add(rug);
+// Everything painted on the floor: shade along the walls, the patch of sun from the window, a shadow under each thing
+function floorShade(things) {
+  const map = paint(1024, 896, (c, w, h) => {
+    const X = x => (x + 4) * 128, Z = z => (z + 4) * 128;
+    shade(c, 0, Z(-3.15), 0, Z(-2.3), 'rgba(28,16,8,.55)', 'rgba(28,16,8,0)');
+    shade(c, 0, 0, X(-3.1), 0, 'rgba(28,16,8,.45)', 'rgba(28,16,8,0)');
+    shade(c, w, 0, X(3.1), 0, 'rgba(28,16,8,.4)', 'rgba(28,16,8,0)');
+    c.save(); c.filter = 'blur(7px)'; c.fillStyle = 'rgba(255,196,120,.3)';   // two panes of sun
+    for (const z of [-2.15, -1.15]) { c.beginPath(); c.moveTo(X(3.35), Z(z)); c.lineTo(X(3.35), Z(z + 0.85)); c.lineTo(X(1.7), Z(z + 1.35)); c.lineTo(X(1.7), Z(z + 0.5)); c.fill(); }
+    c.restore();
+    for (const { x0, x1, z0, z1, round, a } of things) {
+      const x = X(x0), y = Z(z0), bw = X(x1) - x, bh = Z(z1) - y, r = round ? Math.min(bw, bh) / 2 : 18;
+      soft(c, x, y, bw, bh, r, 44, a * 0.75); soft(c, x + bw * 0.04, y + bh * 0.04, bw * 0.92, bh * 0.92, r, 16, a);
+    }
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(0, 0.012, -0.5); scene.add(m);
+}
+// The floor under a model, from its own bounds (so a new model keeps a fitting shadow)
+function footprint(o, { shrink = 0, r, round, a = 0.55 } = {}) {
+  if (r) { const { x, z } = o.position; return { x0: x - r, x1: x + r, z0: z - r, z1: z + r, round: true, a }; }
+  const b = new THREE.Box3().setFromObject(o);
+  return { x0: b.min.x + shrink, x1: b.max.x - shrink, z0: b.min.z + shrink, z1: b.max.z - shrink, round, a };
+}
 
 // ---- Al Waha Medical Clinic reception (a compact version of the Care Hub clinic scene), x[CX-6,CX+6] z[-6.5,4]
 const CX = 40, H = 3.6, T = 0.15;
 const M = {
-  wall: new THREE.MeshStandardMaterial({ color: '#f6f6f4', roughness: 0.9 }),
-  ceiling: new THREE.MeshStandardMaterial({ color: '#fafafa', roughness: 0.95 }),
-  panel: new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 1.6 }),
+  wall: new THREE.MeshBasicMaterial({ color: '#a8aca4', toneMapped: false }),
+  ceiling: new THREE.MeshBasicMaterial({ color: '#a9a9a1', toneMapped: false }),
+  panel: new THREE.MeshBasicMaterial({ color: '#e8e5d8', toneMapped: false }),
   mint: new THREE.MeshStandardMaterial({ color: '#2FB48A', roughness: 0.4, emissive: '#2FB48A', emissiveIntensity: 0.25 }),
   frame: new THREE.MeshStandardMaterial({ color: '#c9c9cf', roughness: 0.25, metalness: 1 }),
-  glass: new THREE.MeshPhysicalMaterial({ color: '#cfe6ee', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false }),
+  glass: new THREE.MeshStandardMaterial({ color: '#8fb0bc', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false }),
   brand: new THREE.MeshStandardMaterial({ color: '#0F4A38', normalMap: tex('fabric_normal', [3, 1.4], false), roughness: 0.95 }),
-  oak: new THREE.MeshStandardMaterial({ map: tex('oak', [2, 0.6]), normalMap: tex('oak_normal', [2, 0.6], false), roughness: 0.45 }),
-  counterTop: new THREE.MeshStandardMaterial({ map: tex('marble', [2, 0.4]), roughness: 0.15 }),
+  oak: new THREE.MeshStandardMaterial({ map: tex('oak', [1, 0.4]), normalMap: tex('oak_normal', [1, 0.4], false), color: '#aa9c86', roughness: 0.5, envMapIntensity: 0.6 }),
+  counterTop: new THREE.MeshStandardMaterial({ map: tex('marble', [2, 0.4]), color: '#b9b6b0', roughness: 0.15, envMapIntensity: 0.6 }),
   screenBlack: new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.3, metalness: 0.4 }),
 };
-const clinicFloorMat = new THREE.MeshStandardMaterial({ map: tex('marble', [4, 3.5]), roughness: 0.18, color: '#e6e4ea' });
+const clinicFloorMat = new THREE.MeshStandardMaterial({ map: tex('marble', [4, 3.5]), roughness: 0.22, color: '#8e8c90', envMapIntensity: 0.6 });
 const cfloor = new THREE.Mesh(new THREE.PlaneGeometry(12, 10.5), clinicFloorMat);
-cfloor.rotation.x = -Math.PI / 2; cfloor.position.set(CX, 0, -1.25); cfloor.receiveShadow = true; scene.add(cfloor);
+cfloor.rotation.x = -Math.PI / 2; cfloor.position.set(CX, 0, -1.25); scene.add(cfloor);
 const cceil = new THREE.Mesh(new THREE.PlaneGeometry(12, 10.5), M.ceiling);
 cceil.rotation.x = Math.PI / 2; cceil.position.set(CX, H, -1.25); scene.add(cceil);
 for (const x of [-3.5, 0, 3.5]) for (const z of [-4.5, -1.25, 2]) box(1.4, 0.02, 0.7, M.panel, CX + x, H - 0.011, z);
 box(12, H, T, M.brand, CX, H / 2, -6.5);
 box(T, H, 10.5, M.wall, CX - 6, H / 2, -1.25);
 box(T, H, 10.5, M.wall, CX + 6, H / 2, -1.25);
+// Side walls: a wash of light from the ceiling panels, shade at the floor and corners
+const clinicWall = paint(1024, 384, (c, w, h) => {
+  c.fillStyle = '#b4b6ae'; c.fillRect(0, 0, w, h);
+  for (const x of [0.17, 0.5, 0.83]) spot(c, x * w, 0, w * 0.14, h * 0.8, '255,240,214', 0.5);
+  shade(c, 0, h, 0, h * 0.62, 'rgba(30,36,32,.45)', 'rgba(30,36,32,0)');
+  shade(c, 0, 0, w * 0.1, 0, 'rgba(30,36,32,.3)', 'rgba(30,36,32,0)'); shade(c, w, 0, w * 0.9, 0, 'rgba(30,36,32,.3)', 'rgba(30,36,32,0)');
+  c.fillStyle = 'rgba(30,36,32,.6)'; c.fillRect(0, h - 12, w, 12);
+});
+flat(10.5, H, clinicWall, CX - 5.92, H / 2, -1.25, Math.PI / 2);
+flat(10.5, H, clinicWall, CX + 5.92, H / 2, -1.25, -Math.PI / 2);
+// Shade on the floor along the walls and in front of the desk
+flat(12, 10.5, paint(768, 672, (c, w, h) => {
+  shade(c, 0, 0, w * 0.14, 0, 'rgba(20,24,22,.4)', 'rgba(20,24,22,0)'); shade(c, w, 0, w * 0.86, 0, 'rgba(20,24,22,.4)', 'rgba(20,24,22,0)');
+  shade(c, 0, 0, 0, h * 0.2, 'rgba(20,24,22,.45)', 'rgba(20,24,22,0)');
+  soft(c, (6 - 2.55) * 64, (-4.55 + 6.5) * 64, 5.1 * 64, 0.66 * 64, 8, 36, 0.6);
+}), CX, 0.01, -1.25, 0, { transparent: true, depthWrite: false }).rotation.x = -Math.PI / 2;
 box(12, H - 2.6, T, M.wall, CX, 2.6 + (H - 2.6) / 2, 4);
 box(12, 2.55, 0.03, M.glass, CX, 0.25 + 2.55 / 2, 4);
 for (const [x0, x1] of [[-6, -1.2], [1.2, 6]]) box(x1 - x0, 0.25, T, M.frame, CX + (x0 + x1) / 2, 0.125, 4);
@@ -394,6 +486,7 @@ for (let x = -6; x <= 6; x += 2) box(0.06, 2.8, 0.08, M.frame, CX + x, 1.4, 4);
 for (const [w, x, z] of [[10.5, CX - 5.92, -1.25], [10.5, CX + 5.92, -1.25]]) { const b = box(w, 0.08, 0.01, M.mint, x, 1.05, z); b.rotation.y = Math.PI / 2; }
 // desk
 box(5.0, 1.08, 0.12, M.oak, CX, 0.54, -4.0);
+box(5.0, 0.11, 0.02, new THREE.MeshBasicMaterial({ color: '#2a2119', toneMapped: false }), CX, 0.055, -3.93);   // shadowed kickplate
 box(0.12, 1.08, 1.0, M.oak, CX - 2.44, 0.54, -4.5); box(0.12, 1.08, 1.0, M.oak, CX + 2.44, 0.54, -4.5);
 box(5.2, 0.05, 0.42, M.counterTop, CX, 1.105, -4.03);
 box(4.9, 0.04, 0.75, M.counterTop, CX, 0.76, -4.5);
@@ -406,7 +499,7 @@ const deskSign = canvasPlane(1.6, 0.34, (c, w, h) => {
 deskSign.position.set(CX, 0.62, -3.935); scene.add(deskSign);
 const brandPanel = canvasPlane(3.2, 0.9, (c, w, h) => {
   c.clearRect(0, 0, w, h);
-  c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(0, 0, w, h, 60); c.fill();
+  c.fillStyle = '#DDE2DB'; c.beginPath(); c.roundRect(0, 0, w, h, 60); c.fill();
   c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = '#0B3D2E';
   const lh = h * 0.5, lw = lh * logoImg.width / logoImg.height, textW = w - 70 - (70 + lw + 90);
   fitText(c, 'عيادة الواحة الطبية', w - 70, h * 0.5, textW, 800, 118);
@@ -423,21 +516,22 @@ const board = canvasPlane(2.2, 1.35, (c, w, h) => {
   c.fillStyle = '#DDF3E8';
   ['• اكتشف العيادات وقارن الخدمات والأسعار', '• احصل على القسيمة من التطبيق', '• ورّي رمز الـQR عند الاستقبال', '• خصم 15٪ على خدمات الأسنان']
     .forEach((t, i) => fitText(c, t, w - 50, 215 + i * 76, w - 100, 400, 44));
-  c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(50, h - 140, 330, 100, 30); c.fill();
+  c.fillStyle = '#DDE2DB'; c.beginPath(); c.roundRect(50, h - 140, 330, 100, 30); c.fill();
   const lh = 68, lw = lh * logoImg.width / logoImg.height; c.drawImage(logoImg, 50 + (330 - lw) / 2, h - 140 + 16, lw, lh);
   c.direction = 'ltr'; c.textAlign = 'left'; c.fillStyle = '#9fe6c7'; fitText(c, 'carehub-app.com', 410, h - 78, w - 460, 500, 36);
 });
 board.position.set(CX - 5.91, 1.8, -2.6); board.rotation.y = Math.PI / 2; scene.add(board);
 const tableSign = canvasPlane(0.42, 0.3, (c, w, h) => {
-  c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(0, 0, w, h, 40); c.fill();
+  c.fillStyle = '#DDE2DB'; c.beginPath(); c.roundRect(0, 0, w, h, 40); c.fill();
   const lh = h * 0.42, lw = lh * logoImg.width / logoImg.height; c.drawImage(logoImg, (w - lw) / 2, h * 0.1, lw, lh);
   c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#0B3D2E'; fitText(c, 'ورّي رمز الـQR هنا', w / 2, h * 0.84, w - 60, 700, 60);
 });
-tableSign.position.set(CX - 1.5, 1.3, -3.98); tableSign.rotation.x = -0.25; scene.add(tableSign);
+tableSign.position.set(CX + 1.3, 1.29, -3.98); tableSign.rotation.x = -0.25; scene.add(tableSign);
+box(0.05, 0.06, 0.05, M.frame, CX + 1.3, 1.145, -3.995);
 // Lama's monitor shows the Care Hub notification during the cutaway (drawn on a small panel above the desk screen)
 const notice = canvasPlane(0.8, 0.36, (c, w, h) => {
   c.clearRect(0, 0, w, h);
-  c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(0, 0, w, h, 50); c.fill();
+  c.fillStyle = '#DDE2DB'; c.beginPath(); c.roundRect(0, 0, w, h, 50); c.fill();
   c.strokeStyle = '#2FB48A'; c.lineWidth = 10; c.stroke();
   const lh = 90, lw = lh * logoImg.width / logoImg.height; c.drawImage(logoImg, w - lw - 50, 40, lw, lh);
   c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = '#0B3D2E';
@@ -447,15 +541,13 @@ const notice = canvasPlane(0.8, 0.36, (c, w, h) => {
   c.fillStyle = '#2FB48A'; c.beginPath(); c.roundRect(50, 350, 360, 90, 30); c.fill();
   c.fillStyle = '#fff'; c.textAlign = 'center'; fitText(c, '📞 اتصال', 230, 412, 320, 800, 48);
 });
-notice.position.set(CX - 1.05, 1.55, -4.55); notice.rotation.y = 0.35; notice.visible = false; scene.add(notice);
-const sun2 = new THREE.DirectionalLight('#fff6ea', 1.1);
-sun2.position.set(CX - 3, 8, 5); sun2.target.position.set(CX, 0, -1.5); sun2.castShadow = true; sun2.shadow.mapSize.set(2048, 2048);
-Object.assign(sun2.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 0.5, far: 25 }); sun2.shadow.bias = -0.0004; sun2.shadow.radius = 4;
-scene.add(sun2); scene.add(sun2.target);
-for (const [x, z] of [[0, -4], [-3, 1], [3, 1]]) { const p = new THREE.PointLight('#fff4e6', 7, 10, 2); p.position.set(CX + x, H - 0.4, z); scene.add(p); }
-
+notice.position.set(CX - 1.35, 1.55, -4.55); notice.rotation.y = 0.35; notice.visible = false; scene.add(notice);
+const foot = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.6, 0.02), M.frame); foot.position.set(0, -0.47, -0.02); notice.add(foot);
 // ---- models
 const gltf = new GLTFLoader();
+const draco = new DRACOLoader().setDecoderPath('../vendor/three/libs/draco/gltf/');
+gltf.setDRACOLoader(draco);
+draco.preload();
 function fit(root, { len, height }) {
   const g = new THREE.Group(); g.add(root); g.updateMatrixWorld(true);
   let b = new THREE.Box3().setFromObject(g); const s = b.getSize(new THREE.Vector3());
@@ -467,13 +559,15 @@ function fit(root, { len, height }) {
 // Download progress for the start card: bytes per file, summed
 const prog = {}; const progEl = document.getElementById('bar').firstElementChild; let loadedShown = false;
 function onProg(path) { return e => { prog[path] = [e.loaded, e.total || e.loaded]; let l = 0, t = 0; for (const [a, b] of Object.values(prog)) { l += a; t += b; } const pct = t ? Math.round(l / t * 100) : 0; if (loadedShown) return; progEl.style.width = pct + '%'; statusEl.textContent = (LANG === 'ar' ? 'جاري تحميل المشهد… ' : 'Loading the scene… ') + pct + '%'; }; }
+const files = {};
 async function place(path, x, z, face, size, kind = 'furniture') {
-  const res = await gltf.loadAsync(path, onProg(path));
-  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  const res = await (files[path] ??= gltf.loadAsync(path, onProg(path)));
+  const model = res.scene.clone();
+  model.traverse(o => { if (o.isMesh) { o.frustumCulled = kind === 'furniture'; o.material.envMapIntensity = kind === 'person' ? 1 : 0.9; if (kind === 'person') o.material.color.set('#dcd8d0'); else if (/sofa/.test(path)) o.material.color.set('#e2d9ca'); } });
   const holder = new THREE.Group();
   holder.position.set(x, 0, z);
   holder.rotation.y = (face + (kind === 'furniture' ? 180 : 0)) * Math.PI / 180;
-  holder.add(fit(res.scene, size));
+  holder.add(fit(model, size));
   scene.add(holder);
   return holder;
 }
@@ -482,19 +576,28 @@ const people = {};
 const statusEl = document.getElementById('status');
 // The living room is all you see for the first minute, so only it blocks the start card (and never for more than 90 s).
 // The clinic models download in the background; the story waits for them right before the first cut to the clinic.
+const floorThings = [];
+const shadow = o => g => { floorThings.push(footprint(g, o)); return g; };
 const homeReady = Promise.all([
-  place(W('sofa'), 0.2, -2.55, 180, { len: 2.6 }),
-  place(W('coffee_table'), 0.3, -1.05, 0, { len: 1.0 }),
-  place(W('tv_unit'), -3.6, -0.6, -90, { len: 2.0 }),
-  place(W('plant'), -3.5, -2.75, 0, { height: 1.6 }),
-  place(W('plant'), 3.45, -2.8, 0, { height: 1.4 }),
-]).catch(e => console.warn('home model failed', e));
+  place(W('sofa'), 0.2, -2.55, 180, { len: 2.6 }).then(shadow({ shrink: 0.04, a: 0.6 })),
+  place(W('coffee_table'), 0.3, -1.05, 0, { len: 1.0 }).then(shadow({ shrink: 0.06, round: true, a: 0.5 })),
+  place(W('tv_unit'), -3.6, -0.6, -90, { len: 2.0 }).then(shadow({ shrink: 0.02 })),
+  place(W('plant'), -3.5, -2.75, 0, { height: 1.6 }).then(shadow({ r: 0.3, a: 0.65 })),
+  place(W('plant'), 3.45, -2.8, 0, { height: 1.4 }).then(shadow({ r: 0.27, a: 0.65 })),
+]).catch(e => console.warn('home model failed', e)).then(() => floorShade(floorThings));
+const blob = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: paint(128, 128, c => spot(c, 64, 64, 64, 64, '20,24,22', 0.75)) });
 const clinicReady = Promise.all([
-  place(W('receptionist'), CX + 0.35, -5.25, 0, { height: 1.65 }, 'person').then(g => { people.lama = g; }),
+  place(W('receptionist'), CX + 0.35, -5.25, 0, { height: 1.65 }, 'person').then(g => (people.lama = g)),
   place(W('waiting_seats'), CX - 4.3, 0.6, 0, { len: 1.9 }), place(W('waiting_seats'), CX - 4.3, 2.4, 180, { len: 1.9 }),
   place(W('waiting_seats'), CX + 4.3, 0.6, 0, { len: 1.9 }),
   place(W('plant'), CX - 5.4, -5.9, 0, { height: 1.7 }), place(W('plant'), CX + 5.4, -5.9, 0, { height: 1.7 }), place(W('plant'), CX + 5.4, 3.3, 0, { height: 1.5 }),
-]).catch(e => console.warn('clinic model failed', e));
+]).then(list => {   // contact shadows on the clinic floor
+  for (const g of list) {
+    const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(s.x * 1.5, s.z * 1.6), blob);
+    m.rotation.x = -Math.PI / 2; m.position.set(c.x, 0.014, c.z); scene.add(m);
+  }
+}).catch(e => console.warn('clinic model failed', e));
 await Promise.race([homeReady, wait(90000)]);
 
 // ------------------------------------------------------------------ camera ---
@@ -518,13 +621,13 @@ addEventListener('pointermove', e => {
 camera.position.copy(EYE);
 const camLook = LOOK.room.clone();
 camera.lookAt(camLook);
+const hereNow = () => view === 'home' ? here('من منظورك · أنتِ نورة', 'Your view · You are Noura') : here('يوم الموعد · عيادة الواحة الطبية', 'Appointment day · Al Waha Medical Clinic');
 function setView(name) {
   view = name; EYE = VIEWS[name].eye; LOOK = VIEWS[name].look;
   focus = 'room'; yawOff = pitchOff = 0; camLook.copy(LOOK.room);
-  notice.visible = name === 'clinicCut';
-  document.getElementById('where').textContent = name === 'home' ? (LANG === 'ar' ? 'من منظورك · أنتِ نورة' : 'Your view · You are Noura')
-    : name === 'clinicCut' ? (LANG === 'ar' ? 'في نفس اللحظة · استقبال العيادة' : 'Meanwhile · clinic reception') : (LANG === 'ar' ? 'يوم الموعد · عيادة الواحة الطبية' : 'Appointment day · Al Waha Medical Clinic');
-  if (renderer.xr.isPresenting) placeRig();
+  notice.visible = name === 'clinicCut'; renderer.toneMappingExposure = name === 'home' ? 0.9 : 1.1;   // the clinic has no sunlight
+  if (name === 'clinicCut') here('في نفس اللحظة · استقبال العيادة', 'Meanwhile · clinic reception'); else hereNow();
+  if (renderer.xr.isPresenting || vr.preview) placeRig();
 }
 function placeRig() {
   rig.position.set(EYE.x, 0, EYE.z);
@@ -564,7 +667,7 @@ async function speakScene(line) {
   focus = line.focus || (line.who === 'lama' ? 'lama' : (view === 'home' ? 'room' : 'lama'));
   speaking = line.who;
   const text = pick(line); let i = 0;
-  sublineEl.textContent = '';
+  sublineEl.textContent = ''; sublineEl.dataset.full = text;   // the VR panel shows the whole line at once
   const typer = setInterval(() => { sublineEl.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typer); }, 30);
   await playLine(line.id, 1200 + text.length * 55);
   clearInterval(typer); sublineEl.textContent = text; speaking = null;
@@ -573,24 +676,24 @@ async function speakScene(line) {
 
 // ---------------------------------------------------------------- phone app ---
 const phoneWrap = document.getElementById('phoneWrap');
-function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); phoneP.last = 0; }
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
 function tapTo(selector) {
   return new Promise(r => {
     const els = [...document.querySelectorAll(selector)];
     els.forEach(el => el.addEventListener('click', () => r(el), { once: true }));
     if (AUTO && els.length) {
       const el = els.find(e => e.classList.contains('hot')) || els[0];
-      el.classList.add('auto-hl'); phoneP.last = 0;
+      el.classList.add('auto-hl');
       setTimeout(() => { el.classList.remove('auto-hl'); if (AUTO) el.click(); }, 1800);
     }
   });
 }
 const autoTop = document.getElementById('autoTop');
-function setAuto(v) { AUTO = v; autoTop.textContent = (LANG === 'ar' ? '▶ تلقائي: ' : '▶ Auto: ') + (v ? (LANG === 'ar' ? 'تشغيل' : 'on') : (LANG === 'ar' ? 'إيقاف' : 'off')); autoTop.classList.toggle('auto', v); }
+function setAuto(v) { AUTO = v; document.getElementById('autoLbl').textContent = (LANG === 'ar' ? 'تلقائي: ' : 'Auto: ') + (v ? (LANG === 'ar' ? 'تشغيل' : 'on') : (LANG === 'ar' ? 'إيقاف' : 'off')); autoTop.classList.toggle('auto', v); }
 autoTop.onclick = () => setAuto(!AUTO);
 setAuto(AUTO);
 async function phoneUp(first) {
-  document.getElementById('where').textContent = LANG === 'ar' ? 'جوالك · تطبيق كيرهب' : 'Your phone · Care Hub app';
+  here('جوالك · تطبيق كيرهب', 'Your phone · Care Hub app');
   canvas.classList.add('blur'); document.body.classList.add('phone-on');
   phoneWrap.style.display = 'flex';
   showScreen(first);
@@ -602,7 +705,7 @@ async function phoneDown() {
   await wait(500);
   phoneWrap.style.display = 'none';
   canvas.classList.remove('blur'); document.body.classList.remove('phone-on');
-  document.getElementById('where').textContent = view === 'home' ? (LANG === 'ar' ? 'من منظورك · أنتِ نورة' : 'Your view · You are Noura') : (LANG === 'ar' ? 'يوم الموعد · عيادة الواحة الطبية' : 'Appointment day · Al Waha Medical Clinic');
+  hereNow();
 }
 // A deterministic QR-looking pattern (the real code lives in the Care Hub account; this one is just for the scene)
 const QR_N = 29, qrCells = (() => { let s = 261029; const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
@@ -645,9 +748,9 @@ async function runCall() {
   await tapTo('#accept');
   phoneWrap.classList.remove('ring'); acc.classList.add('off');
   const t0 = Date.now();
-  const timer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); st.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; phoneP.last = 0; }, 500);
+  const timer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); st.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500);
   const lamaSays = async line => {
-    capEl.style.display = 'block'; capEl.textContent = pick(line); speaking = 'lama'; phoneP.last = 0;
+    capEl.style.display = 'block'; capEl.textContent = pick(line); speaking = 'lama';
     await playLine(line.id, 1200 + pick(line).length * 55);
     speaking = null; await wait(350);
   };
@@ -655,16 +758,16 @@ async function runCall() {
   sheet.querySelectorAll('button').forEach(b => b.remove());
   sheet.querySelector('.lbl').textContent = pick(S.call.prompt);
   for (const o of S.call.options) { const b = document.createElement('button'); b.textContent = pick(o.q); b.dataset.id = o.id; sheet.appendChild(b); }
-  capEl.style.display = 'none'; sheet.style.display = 'flex'; phoneP.last = 0;
+  capEl.style.display = 'none'; sheet.style.display = 'flex';
   const btn = await tapTo('#sheet button');
   sheet.style.display = 'none';
   const chosen = S.call.options.find(o => o.id === btn.dataset.id); chosenWhen = chosen;
-  capEl.style.display = 'block'; capEl.textContent = (LANG === 'ar' ? 'أنتِ: ' : 'You: ') + pick(chosen.q); phoneP.last = 0;
+  capEl.style.display = 'block'; capEl.textContent = (LANG === 'ar' ? 'أنتِ: ' : 'You: ') + pick(chosen.q);
   await wait(1400);
   await lamaSays(chosen.a);
   clearInterval(timer);
   st.textContent = LANG === 'ar' ? 'انتهت المكالمة' : 'Call ended';
-  capEl.style.display = 'none'; phoneP.last = 0;
+  capEl.style.display = 'none';
   await wait(900);
   // The confirmation text message
   document.getElementById('smsLine').textContent = pick(chosen.a);
@@ -680,7 +783,7 @@ async function runPhoneClinic() {
   await tapTo('#showQr');
   const wrapQ = document.getElementById('qrBig');
   document.getElementById('qrHint').textContent = LANG === 'ar' ? 'لمى تمسح الرمز الحين…' : 'Lama is scanning the code…';
-  document.getElementById('showQr').disabled = true; wrapQ.classList.add('scanning'); phoneP.last = 0;
+  document.getElementById('showQr').disabled = true; wrapQ.classList.add('scanning');
   await wait(2600);
   wrapQ.classList.remove('scanning'); document.getElementById('showQr').disabled = false;
   document.getElementById('qrHint').textContent = 'ورّي هذا الرمز للمنشأة وقت الاستخدام.';
@@ -733,236 +836,45 @@ async function story() {
 }
 document.getElementById('replay').onclick = () => story();
 const langBtn = document.getElementById('lang');
-function setLang(l) { LANG = l; langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; setAuto(AUTO); }
+function setLang(l) { LANG = l; pageLang(l); here(); langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; setAuto(AUTO); }
 langBtn.onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
 statusEl.textContent = LANG === 'ar' ? 'جاهز' : 'Ready'; progEl.style.width = '100%'; loadedShown = true;
 
 // --------------------------------------------------------------- VR panels ---
-// Inside the headset the HTML is invisible, so the subtitles, the phone app, the transition caption and the end card
-// are drawn on canvas panels. The phone panel mirrors the HTML screen that is showing; laser + trigger clicks the real element.
-const imgCache = {};
-const img = src => { if (src && !imgCache[src]) { const i = new Image(); i.src = src; imgCache[src] = i; } return imgCache[src]; };
-const drawImg = (g, src, x, y, w, h) => { const i = img(src); if (i && i.complete && i.naturalWidth) g.drawImage(i, x, y, w, h); };
-function makePanel(W, H, PW) {
-  const cnv = document.createElement('canvas'); cnv.width = W; cnv.height = H;
-  const tex = new THREE.CanvasTexture(cnv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(PW, PW * H / W),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false }));
-  mesh.visible = false; mesh.renderOrder = 10; scene.add(mesh);
-  return { W, H, g: cnv.getContext('2d'), tex, mesh, rects: [], hover: null, last: 0 };
-}
-const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-function wrap(g, text, maxW) {
-  const words = String(text).split(/\s+/).filter(Boolean), lines = []; let cur = '';
-  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
-  if (cur) lines.push(cur);
-  return lines;
-}
-const shown = el => el && getComputedStyle(el).display !== 'none';
-const subP = makePanel(1200, 400, 1.0), phoneP = makePanel(740, 1480, 0.34), endP = makePanel(1100, 800, 0.95), fadeP = makePanel(1200, 300, 1.2);
-const LOGO_W = 180, LOGO_H = Math.round(LOGO_W * logoImg.height / logoImg.width);
-
-function drawSub(p) {
-  const { g, W, H } = p, P = 36;
-  g.clearRect(0, 0, W, H);
-  g.fillStyle = 'rgba(8,30,22,0.94)'; rr(g, 0, 0, W, H, 40); g.fill();
-  g.strokeStyle = 'rgba(47,180,138,0.8)'; g.lineWidth = 4; rr(g, 2, 2, W - 4, H - 4, 38); g.stroke();
-  const rtl = LANG === 'ar';
-  g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = rtl ? 'right' : 'left';
-  const AS = 96, ax = rtl ? W - P - AS : P, tx = rtl ? W - P - AS - 24 : P + AS + 24, X = rtl ? W - P : P;
-  g.save(); g.beginPath(); g.arc(ax + AS / 2, P + AS / 2, AS / 2, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.clip();
-  drawImg(g, document.getElementById('subAvatar').getAttribute('src'), ax, P, AS, AS); g.restore();
-  g.fillStyle = '#fff'; g.font = '800 44px Tajawal'; g.fillText(document.getElementById('subName').textContent, tx, P + 46);
-  g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = '500 30px Tajawal'; g.fillText(document.getElementById('subRole').textContent, tx, P + 88);
-  g.fillStyle = '#fff'; g.font = '500 42px Tajawal';
-  wrap(g, sublineEl.textContent, W - 2 * P).slice(0, 4).forEach((l, i) => g.fillText(l, X, P + AS + 60 + i * 58));
-  p.tex.needsUpdate = true;
-}
-function drawFade(p) {
-  const { g, W, H } = p;
-  g.clearRect(0, 0, W, H);
-  g.fillStyle = 'rgba(6,18,13,0.96)'; rr(g, 0, 0, W, H, 40); g.fill();
-  g.direction = LANG === 'ar' ? 'rtl' : 'ltr'; g.textAlign = 'center'; g.fillStyle = '#d6f1e4'; g.font = '800 54px Tajawal';
-  wrap(g, document.getElementById('fadeCap').textContent, W - 120).forEach((l, i) => g.fillText(l, W / 2, 130 + i * 70));
-  p.tex.needsUpdate = true;
-}
-// One phone screen, read from the HTML: headings, cards, rows, buttons, QR. Clickable things remember their element.
-function drawPhone(p, t) {
-  const { g, W, H } = p, P = 34, X = W - P, CW = W - 2 * P;
-  const scr = document.querySelector('.screen.on');
-  p.rects = [];
-  g.clearRect(0, 0, W, H);
-  g.fillStyle = '#111'; rr(g, 0, 0, W, H, 90); g.fill();
-  g.save(); rr(g, 18, 18, W - 36, H - 36, 74); g.clip();
-  g.fillStyle = '#F4F8F6'; g.fillRect(0, 0, W, H);
-  g.direction = 'rtl'; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
-  const click = (el, x, y, w, h) => p.rects.push({ el, x, y, w, h });
-  const hov = el => (p.hover && p.hover === el) || el.classList.contains('auto-hl');
-  const text = (s, x, y, font, color, align = 'right') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); g.textAlign = 'right'; };
-  function row(el, y, canClick) {
-    const h = 120, sel = el.classList.contains('sel') || el.classList.contains('hot') || hov(el);
-    g.fillStyle = '#fff'; rr(g, P, y, CW, h, 28); g.fill();
-    if (sel) { g.strokeStyle = '#0E5C43'; g.lineWidth = el.classList.contains('hot') ? 5 + Math.sin(t * 5) * 2 : 5; rr(g, P, y, CW, h, 28); g.stroke(); }
-    if (el.style.opacity) g.globalAlpha = +el.style.opacity;
-    const im = el.querySelector('img'), ic = el.querySelector('.ic'), S2 = 84, ix = X - 20 - S2;
-    if (im) { g.save(); g.beginPath(); g.arc(ix + S2 / 2, y + h / 2, S2 / 2, 0, Math.PI * 2); g.clip(); drawImg(g, im.getAttribute('src'), ix, y + h / 2 - S2 / 2, S2, S2); g.restore(); }
-    else if (ic) { g.fillStyle = '#E3F6EC'; rr(g, ix, y + h / 2 - S2 / 2, S2, S2, 22); g.fill(); text(ic.textContent, ix + S2 / 2, y + h / 2 + 16, '44px sans-serif', '#000', 'center'); }
-    const b = el.querySelector('b'), sp = el.querySelector('span');
-    if (b) text(b.textContent, ix - 22, y + 50, '800 30px Tajawal', '#1a2a24');
-    if (sp) { g.font = '500 23px Tajawal'; const ls = wrap(g, sp.textContent, CW - S2 - 70).slice(0, 2); ls.forEach((l, k) => text(l, ix - 22, y + 86 + k * 28, '500 23px Tajawal', '#5f7a70')); }
-    g.globalAlpha = 1;
-    if (canClick) click(el, P, y, CW, h);
-    return y + h + 18;
-  }
-  if (scr && scr.id === 's-call') {
-    const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0B3D2E'); gr.addColorStop(1, '#06120d'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    const AS = 220;
-    g.save(); g.beginPath(); g.arc(W / 2, 300, AS / 2, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.clip();
-    drawImg(g, 'media/journey/lama_avatar.png', W / 2 - AS / 2, 300 - AS / 2, AS, AS); g.restore();
-    g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 6; g.beginPath(); g.arc(W / 2, 300, AS / 2, 0, Math.PI * 2); g.stroke();
-    text(scr.querySelector('.callName').textContent, W / 2, 480, '800 40px Tajawal', '#fff', 'center');
-    text(document.getElementById('callSt').textContent, W / 2, 530, '500 28px Tajawal', 'rgba(255,255,255,0.8)', 'center');
-    const cap = document.getElementById('cap'), sheet = document.getElementById('sheet');
-    if (shown(sheet)) {
-      const btns = [...sheet.querySelectorAll('button')]; let y = H - 230 - btns.length * 112;
-      text(sheet.querySelector('.lbl').textContent, W / 2, y - 20, '600 28px Tajawal', '#fff', 'center');
-      for (const b of btns) {
-        g.fillStyle = hov(b) ? '#3fcf9f' : 'rgba(47,180,138,0.9)'; rr(g, P, y, CW, 96, 24); g.fill();
-        if (hov(b)) { g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); }
-        g.font = '700 28px Tajawal'; const ls = wrap(g, b.textContent, CW - 48).slice(0, 2);
-        ls.forEach((l, k) => text(l, X - 24, y + (ls.length === 1 ? 60 : 44 + k * 34), '700 28px Tajawal', '#fff'));
-        click(b, P, y, CW, 96); y += 112;
-      }
-    } else if (shown(cap) && cap.textContent) {
-      g.font = '500 30px Tajawal'; const ls = wrap(g, cap.textContent, CW - 40), h = 40 + ls.length * 44, y = H - 230 - h;
-      g.fillStyle = 'rgba(0,0,0,0.45)'; rr(g, P, y, CW, h, 26); g.fill();
-      ls.forEach((l, i) => text(l, X - 20, y + 50 + i * 44, '500 30px Tajawal', '#fff'));
-    }
-    const acc = document.getElementById('accept'), hang = document.getElementById('hang'), ringing = !acc.classList.contains('off');
-    const btns = ringing ? [[acc, W / 2 + 110, '#2FB48A'], [hang, W / 2 - 110, '#E5484D']] : [[hang, W / 2, '#E5484D']];
-    for (const [el, x, col] of btns) {
-      g.fillStyle = hov(el) ? '#fff' : col; g.beginPath(); g.arc(x, H - 120, 58, 0, Math.PI * 2); g.fill();
-      text('📞', x, H - 102, '48px sans-serif', '#fff', 'center');
-      if (el === acc) click(el, x - 58, H - 178, 116, 116);
-    }
-    if (ringing) text(LANG === 'ar' ? 'اضغطي الأخضر للرد' : 'Tap green to answer', W / 2, H - 30, '600 26px Tajawal', 'rgba(255,255,255,0.8)', 'center');
-  } else if (scr) {
-    let y = 110;
-    for (const el of scr.children) {
-      if (!shown(el)) continue;
-      const c = el.classList;
-      if (c.contains('bar')) { drawImg(g, 'assets/branding/carehub_logo.png', X - LOGO_W, y, LOGO_W, LOGO_H); y += 100; }
-      else if (el.tagName === 'H2') { const big = c.contains('big'), center = el.style.textAlign === 'center' || big; g.font = big ? '800 72px Tajawal' : '800 42px Tajawal'; for (const l of wrap(g, el.textContent, CW)) { y += big ? 80 : 50; text(l, center ? W / 2 : X, y, big ? '800 72px Tajawal' : '800 42px Tajawal', '#0B3D2E', center ? 'center' : 'right'); } y += 20; }
-      else if (el.tagName === 'P' && el.querySelector('.tag')) { const tw = Math.min(CW, g.measureText(el.textContent.trim()).width + 60); const cx = el.style.textAlign === 'center' ? W / 2 + tw / 2 : X; g.fillStyle = '#E3F6EC'; rr(g, cx - tw, y, tw, 52, 16); g.fill(); text(el.textContent.trim(), cx - 18, y + 36, '700 26px Tajawal', '#0E5C43'); y += 76; }
-      else if (el.tagName === 'P') { g.font = '500 28px Tajawal'; const center = el.style.textAlign === 'center'; for (const l of wrap(g, el.textContent, CW)) { y += 38; text(l, center ? W / 2 : X, y, '500 28px Tajawal', '#5f7a70', center ? 'center' : 'right'); } y += 26; }
-      else if (c.contains('hero')) {
-        const gr = g.createLinearGradient(0, y, W, y + 130); gr.addColorStop(0, '#0B3D2E'); gr.addColorStop(1, '#0E5C43');
-        g.fillStyle = gr; rr(g, P, y, CW, 130, 34); g.fill();
-        text(el.querySelector('b').textContent, X - 28, y + 56, '800 34px Tajawal', '#fff');
-        g.font = '500 24px Tajawal'; text(wrap(g, el.querySelector('span').textContent, CW - 56)[0] || '', X - 28, y + 98, '500 24px Tajawal', 'rgba(255,255,255,0.85)');
-        y += 156;
-      } else if (c.contains('grid')) {
-        const tw = (CW - 18) / 2, th = 150;
-        [...el.children].forEach((tile, i) => {
-          const x = X - tw - (i % 2) * (tw + 18), ty = y + Math.floor(i / 2) * (th + 18), hot = tile.classList.contains('hot');
-          g.fillStyle = hov(tile) ? '#E3F6EC' : '#fff'; rr(g, x, ty, tw, th, 28); g.fill();
-          if (hot) { g.strokeStyle = '#0E5C43'; g.lineWidth = 5 + Math.sin(t * 5) * 2; rr(g, x, ty, tw, th, 28); g.stroke(); }
-          text(tile.querySelector('i').textContent, x + tw - 26, ty + 62, '42px sans-serif', '#000');
-          text(tile.textContent.replace(tile.querySelector('i').textContent, '').trim(), x + tw - 26, ty + 118, '700 26px Tajawal', '#1a2a24');
-          if (tile.dataset.go) click(tile, x, ty, tw, th);
-        });
-        y += Math.ceil(el.children.length / 2) * (th + 18);
-      } else if (c.contains('row')) y = row(el, y, !!(el.dataset.go || el.dataset.choice));
-      else if (c.contains('qrwrap')) {
-        const sz = 400; g.fillStyle = '#fff'; rr(g, W / 2 - sz / 2 - 20, y, sz + 40, sz + 40, 30); g.fill();
-        drawQR(g, W / 2 - sz / 2, y + 20, sz);
-        if (c.contains('scanning')) { const sy = y + 20 + ((t * 1.1) % 1) * sz; g.fillStyle = '#2FB48A'; g.shadowColor = '#2FB48A'; g.shadowBlur = 20; g.fillRect(W / 2 - sz / 2, sy, sz, 6); g.shadowBlur = 0; }
-        y += sz + 70;
-      } else if (c.contains('btn')) {
-        const yb = Math.max(y + 10, H - 170), dis = el.disabled;
-        g.globalAlpha = dis ? 0.4 : 1; g.fillStyle = hov(el) ? '#2a8f6a' : '#0E5C43'; rr(g, P, yb, CW, 100, 28); g.fill(); g.globalAlpha = 1;
-        text(el.textContent, W / 2, yb + 64, '800 34px Tajawal', '#fff', 'center');
-        if (!dis) click(el, P, yb, CW, 100);
-        y = yb + 120;
-      } else if (c.contains('check')) { g.fillStyle = '#2FB48A'; g.beginPath(); g.arc(W / 2, y + 80, 80, 0, Math.PI * 2); g.fill(); text('✓', W / 2, y + 112, '800 90px sans-serif', '#fff', 'center'); y += 190; }
-    }
-  }
-  g.restore();
-  g.fillStyle = '#000'; rr(g, W / 2 - 110, 40, 220, 56, 28); g.fill();
-  p.tex.needsUpdate = true;
-}
-function drawEnd(p) {
-  const { g, W, H } = p, card = document.querySelector('#endCard .card');
-  p.rects = [];
-  g.clearRect(0, 0, W, H);
-  g.fillStyle = '#fff'; rr(g, 0, 0, W, H, 48); g.fill();
-  g.strokeStyle = '#2FB48A'; g.lineWidth = 8; rr(g, 4, 4, W - 8, H - 8, 44); g.stroke();
-  g.direction = LANG === 'ar' ? 'rtl' : 'ltr'; g.textAlign = 'center';
-  const lw = 380, lh = Math.round(lw * logoImg.height / logoImg.width);
-  drawImg(g, 'assets/branding/carehub_logo.png', W / 2 - lw / 2, 40, lw, lh);
-  g.fillStyle = '#0B3D2E'; g.font = '800 42px Tajawal';
-  wrap(g, card.querySelector('h1').textContent, W - 120).forEach((l, i) => g.fillText(l, W / 2, 250 + i * 56));
-  g.fillStyle = '#4b6b5e'; g.font = '500 30px Tajawal'; g.fillText(card.querySelector('p').textContent, W / 2, 400);
-  const btn = (el, label, x, y, w, color) => {
-    g.fillStyle = p.hover === el ? '#2a8f6a' : color; rr(g, x, y, w, 100, 26); g.fill();
-    g.fillStyle = '#fff'; g.font = '800 32px Tajawal'; g.fillText(label, x + w / 2, y + 64); p.rects.push({ el, x, y, w, h: 100 });
-  };
-  btn(document.getElementById('replay'), LANG === 'ar' ? 'إعادة التجربة' : 'Replay', W / 2 - 220, 450, 440, '#0E5C43');
-  const links = [...card.querySelectorAll('[data-scene]')], bw = (W - 80 - 2 * 24) / 3;
-  links.forEach((a, i) => btn(a, a.textContent.replace(/^\S+\s/, ''), W - 40 - bw - i * (bw + 24), 590, bw, '#0B3D2E'));
-  g.fillStyle = '#888'; g.font = '500 26px Tajawal'; g.fillText(LANG === 'ar' ? 'وجّه الليزر واضغط Trigger' : 'Point the laser and pull the trigger', W / 2, 760);
-  p.tex.needsUpdate = true;
-}
-const eyeV = new THREE.Vector3(), fwd = new THREE.Vector3();
-function placeAhead(mesh, dist, drop, side = 0) {
-  camera.getWorldPosition(eyeV); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
-  const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
-  mesh.position.copy(eyeV).addScaledVector(fwd, dist).addScaledVector(right, side); mesh.position.y = eyeV.y - drop;
-  mesh.lookAt(eyeV.x, mesh.position.y + drop * 0.5, eyeV.z);
-}
-function vrUpdate(t) {
-  const inXR = renderer.xr.isPresenting;
-  const want = { sub: inXR && shown(subEl), phone: inXR && shown(phoneWrap), end: inXR && shown(document.getElementById('endCard')), fade: inXR && fadeEl.classList.contains('on') };
-  if (want.sub && !subP.mesh.visible) placeAhead(subP.mesh, 1.5, want.phone ? -0.25 : 0.55);
-  if (want.phone && !phoneP.mesh.visible) placeAhead(phoneP.mesh, 0.5, 0.22);
-  if (want.end && !endP.mesh.visible) placeAhead(endP.mesh, 1.3, 0.25);
-  if (want.fade && !fadeP.mesh.visible) placeAhead(fadeP.mesh, 1.2, 0.1);
-  subP.mesh.visible = want.sub; phoneP.mesh.visible = want.phone; endP.mesh.visible = want.end; fadeP.mesh.visible = want.fade;
-  if (want.sub && t - subP.last > 0.08) { subP.last = t; drawSub(subP); }
-  if (want.phone && t - phoneP.last > 0.1) { phoneP.last = t; drawPhone(phoneP, t); }
-  if (want.end && t - endP.last > 0.15) { endP.last = t; drawEnd(endP); }
-  if (want.fade && t - fadeP.last > 0.2) { fadeP.last = t; drawFade(fadeP); }
-}
-const ray = new THREE.Raycaster(), rayMat = new THREE.Matrix4();
-const lasers = [0, 1].map(i => {
-  const ctl = renderer.xr.getController(i);
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]), new THREE.LineBasicMaterial({ color: '#9fe6c7' }));
-  line.scale.z = 3; ctl.add(line);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.008, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-  dot.visible = false; scene.add(dot);
-  ctl.userData = { line, dot, target: null };
-  ctl.addEventListener('selectstart', () => { const tg = ctl.userData.target; if (tg) { tg.click(); phoneP.last = endP.last = 0; } });
-  rig.add(ctl);
-  return ctl;
+// Inside the headset the HTML is invisible, so the subtitles, the phone app, the transition caption and the end card are drawn
+// on canvas panels (see ../ui.js). Laser + trigger on the phone clicks the real HTML element, so the story code runs unchanged.
+const PHONE_VER = 'v4';
+const phone = phonePanel({ THREE, scene, camera, app: document.getElementById('app'), ver: PHONE_VER });
+const vr = storyUI({
+  THREE, scene, camera, theme: THEMES.carehub, lang: () => LANG,
+  face: () => view === 'home' ? V(0.3, 1.15, -2.55) : V(CX + 0.35, 1.5, -5.25),
+  beside: () => (phone.mesh.visible ? phone.mesh : null),
+  endCard: () => {
+    const card = document.querySelector('#endCard .card');
+    return { logo: 'assets/branding/carehub_logo.png', title: () => card.querySelector('h1').textContent, sub: () => card.querySelector('p').textContent,
+      buttons: [document.getElementById('replay'), ...card.querySelectorAll('[data-scene]')] };
+  },
 });
-function updateLasers() {
-  const panels = [phoneP, endP].filter(p => p.mesh.visible);
-  for (const p of [phoneP, endP]) p.hover = null;
-  for (const ctl of lasers) {
-    const u = ctl.userData;
-    rayMat.identity().extractRotation(ctl.matrixWorld);
-    ray.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
-    ray.ray.direction.set(0, 0, -1).applyMatrix4(rayMat);
-    const hit = panels.length ? ray.intersectObjects(panels.map(p => p.mesh), false)[0] : null;
-    u.target = null;
-    if (hit) {
-      const p = panels.find(q => q.mesh === hit.object), px = hit.uv.x * p.W, py = (1 - hit.uv.y) * p.H;
-      const r = p.rects.find(r => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h);
-      if (r) { u.target = r.el; p.hover = r.el; }
-    }
-    u.line.scale.z = hit ? hit.distance : 3; u.line.visible = panels.length > 0;
-    u.dot.visible = !!hit; if (hit) u.dot.position.copy(hit.point);
-  }
+// Controllers and hands: laser + trigger or pinch, right stick turns in steps. You stay seated: no walking or teleport.
+const xr = xrControls({
+  THREE, renderer, scene, rig, camera, color: THEMES.carehub.laser, turn: a => { rig.rotation.y += a; },
+  targets: () => [...vr.targets, ...phone.targets],
+  resolve: h => h.object === phone.mesh ? phone.hit(h) : vr.hit(h),
+  onHover: (tg, down) => { const el = tg instanceof Element; phone.setHover(el ? tg : null); vr.setHover(el ? null : tg, down); },
+  press: tg => tg instanceof Element ? tg.click() : vr.press(tg),
+});
+const shown = el => getComputedStyle(el).display !== 'none';
+function vrUpdate(dt, t) {
+  const inXR = renderer.xr.isPresenting, on = inXR || vr.preview;
+  document.body.classList.toggle('xr', on);
+  phone.update(on && shown(phoneWrap), t);
+  vr.update(inXR, t);
+  if (on) xr.update(dt, false);
+}
+// Test hook: show what the headset shows, from a level head where you sit
+function preview() {
+  vr.preview = true; placeRig();
+  camera.position.set(0, EYE.y, 0); camera.rotation.set(-0.12, 0, 0, 'YXZ'); camera.fov = 80; camera.updateProjectionMatrix();
 }
 
 // ---------------------------------------------------------------- enter VR ---
@@ -976,10 +888,10 @@ async function enterVR() {
   xrSession = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
   placeRig();
   camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
-  xrSession.addEventListener('end', () => { xrSession = null; rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); });
+  xrSession.addEventListener('end', () => { xrSession = null; xr.stop(); rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); });
   await renderer.xr.setSession(xrSession);
 }
-window.__journey = { people, story, showScreen, setView, setAuto, audioState: () => audio && { src: audio.src.split('/').slice(-2).join('/'), paused: audio.paused, duration: audio.duration, t: audio.currentTime }, setFocus: f => { focus = f; }, panels: { subP, phoneP, endP, drawSub, drawPhone, drawEnd }, renderer, scene, camera };   // test hook
+window.__journey = { people, story, showScreen, setView, setAuto, audioState: () => audio && { src: audio.src.split('/').slice(-2).join('/'), paused: audio.paused, duration: audio.duration, t: audio.currentTime }, setFocus: f => { focus = f; }, vr, xr, phone, preview, rig, renderer, scene, camera };   // test hook
 
 // ------------------------------------------------------------------ start ---
 const goBtn = document.getElementById('go'), goVRBtn = document.getElementById('goVR'), goAutoBtn = document.getElementById('goAuto');
@@ -989,6 +901,7 @@ function begin() {
   audioCtx = audioCtx || new AudioContext(); audioCtx.resume();
   if (!started) { started = true; story(); }
 }
+await renderer.compileAsync(scene, camera).catch(() => {});   // shaders ready before the first look: no hitch
 goBtn.disabled = goVRBtn.disabled = goAutoBtn.disabled = false;
 goBtn.onclick = begin;
 goAutoBtn.onclick = () => { setAuto(true); begin(); };
@@ -1007,7 +920,7 @@ let voiceLevel = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   const inXR = renderer.xr.isPresenting;
-  if (!inXR) {
+  if (!inXR && !vr.preview) {
     if (!dragging && performance.now() - lastDrag > 2500) { yawOff *= 1 - Math.min(1, dt * 0.8); pitchOff *= 1 - Math.min(1, dt * 0.8); }
     camLook.lerp(LOOK[focus] || LOOK.room, Math.min(1, dt * 2.2));
     camera.position.copy(EYE);   // steady: the old breathing sway read as shaking
@@ -1022,8 +935,7 @@ renderer.setAnimationLoop(() => {
     body.rotation.x = (speaking === k ? -voiceLevel * 0.035 : 0) + Math.sin(t * 0.6) * 0.003;
     body.rotation.z = Math.sin(t * 0.45) * 0.01;
   }
-  vrUpdate(t);
-  if (inXR) updateLasers();
+  vrUpdate(dt, t);
   renderer.render(scene, camera);
 });
 </script>

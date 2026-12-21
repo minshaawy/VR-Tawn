@@ -6,24 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tawuniya Home Care VR</title>
 <link href="../vendor/fonts/tajawal.css" rel="stylesheet">
+<link href="../ui.css" rel="stylesheet">
 <style>
-  :root { --brand:#6B47F5; --brand-dark:#34295E; --teal:#3FB8C9; --ok:#2FA36B; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#0E0C14; color:#fff; font-family:Tajawal, system-ui, sans-serif; }
-  canvas#view { display:block; width:100%; height:100%; transition:filter .8s; }
+  :root { --ok:#2FA36B; }
   canvas#view.blur { filter:blur(3px) brightness(.7); }
-  #top { position:fixed; top:16px; left:16px; right:16px; display:flex; justify-content:space-between; pointer-events:none; z-index:3; }
-  #top .chip { background:rgba(52,41,94,.85); border-radius:14px; padding:12px 18px; font-weight:800; font-size:20px; }
-  #top .tb, #top button { pointer-events:auto; text-decoration:none; font:800 19px Tajawal, system-ui, sans-serif; color:#fff; background:rgba(52,41,94,.88); border:2px solid rgba(255,255,255,.22); border-radius:14px; padding:12px 18px; cursor:pointer; }
-  /* Subtitles for the living-room scene */
-  #sub { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); width:min(720px, calc(100% - 32px)); display:none; z-index:3;
-         background:rgba(22,18,34,.9); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:14px 16px; box-sizing:border-box; backdrop-filter:blur(8px); }
-  #sub .who { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
-  #sub img { width:44px; height:44px; border-radius:50%; border:2px solid var(--brand); background:#fff; }
-  #sub b { font-size:16px; } #sub small { display:block; opacity:.7; font-size:12px; }
-  #subline { font-size:19px; line-height:1.65; min-height:58px; }
-  #say { display:none; width:100%; margin-top:8px; font:600 17px Tajawal, system-ui, sans-serif; text-align:start; color:#fff; background:var(--brand);
-         border:0; border-radius:12px; padding:12px 14px; cursor:pointer; box-shadow:0 0 0 0 rgba(107,71,245,.6); animation:pulse 1.6s infinite; }
-  #say::before { content:'🗣️  '; }
   #next { display:none !important; margin-inline-start:auto; font:700 14px Tajawal, system-ui, sans-serif; color:#fff; background:rgba(107,71,245,.35); border:1px solid rgba(107,71,245,.7); border-radius:10px; padding:7px 14px; cursor:pointer; }
   /* Phone overlay: the Tawuniya app, following the real "Online consultation - Video consultation" flow (Figma: Services) */
   #phoneWrap { position:fixed; inset:0; display:none; align-items:flex-end; justify-content:center; z-index:4; }
@@ -31,9 +17,6 @@
            box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 0 0 2px #333; position:relative; transform:translateY(85vh) rotate(-8deg);
            transition:transform .9s cubic-bezier(.2,.9,.3,1.05); }
   #phoneWrap.on #phone { transform:translateY(3vh) rotate(-2deg); }
-  body.xr #phone { width:370px; height:760px; transform:none !important; transition:none; }   /* the VR panel reads this layout */
-  /* In the headset the 2D page is not rendered, so CSS animations never advance: screens would stay at opacity 0 (white phone). */
-  body.xr #app *, body.xr #app *::before, body.xr #app *::after { animation:none !important; transition:none !important; }
   #island { position:absolute; top:20px; left:50%; transform:translateX(-50%); width:110px; height:30px; background:#000; border-radius:16px; z-index:5; }
   #app { width:100%; height:100%; border-radius:36px; overflow:hidden; background:#F5F5F8; color:#16131f; position:relative; font-size:13px; }
   #sbar { position:absolute; top:0; left:0; right:0; height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 26px; box-sizing:border-box;
@@ -175,16 +158,15 @@
   .rx b { display:block; font-size:12.5px; } .rx span { font-size:10.5px; color:#6d6880; }
   .dl { display:inline-flex; align-items:center; gap:5px; background:var(--brand); color:#fff; border-radius:14px; padding:4px 12px; font-size:11.5px; font-weight:700; margin-top:10px; }
   .outl { display:inline-block; border:1.5px solid var(--brand); color:var(--brand); border-radius:14px; padding:3px 12px; font-size:11.5px; font-weight:700; margin-top:8px; }
-  /* Start / end cards */
-  .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(14,12,20,.86); z-index:6; }
-  .card { background:#fff; color:var(--brand-dark); border-radius:20px; padding:26px 30px; max-width:440px; width:calc(100% - 32px); box-sizing:border-box; text-align:center; }
-  .card img { width:220px; max-width:80%; }
-  .card h1 { font-size:21px; margin:12px 0 6px; } .card p { margin:4px 0; color:#555; font-size:15px; }
-  .card button { margin-top:14px; font:800 17px Tajawal, system-ui, sans-serif; background:var(--brand); color:#fff; border:0; border-radius:12px; padding:12px 30px; cursor:pointer; }
-  #status { font-size:13px; color:#888; margin-top:8px; direction:ltr; }
-  #top .vr { background:var(--brand); border-color:transparent; }
-  .card .row2 { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
-  .card .row2 button, .card .row2 a { margin-top:10px; font:800 16px Tajawal, system-ui, sans-serif; color:#fff; background:var(--brand-dark); border:0; border-radius:12px; padding:11px 18px; cursor:pointer; text-decoration:none; }
+  canvas#view { transition:filter .8s; }
+  canvas#view.blur { filter:blur(3px) brightness(.7); }
+  /* The VR panel reads this layout: one phone size, and nothing animates (in the headset the page is not rendered,
+     so CSS animations never advance and screens would stay at opacity 0, a white phone). */
+  body.xr canvas#view { filter:none; }
+  body.xr #sheet button { min-height:46px; }   /* 45px is 3 degrees in the headset */
+  body.xr .stars { gap:4px; } body.xr .stars img { width:46px; height:46px; }
+  body.xr #phone { width:370px; height:760px; transform:none !important; transition:none; animation:none !important; }
+  body.xr #app *, body.xr #app *::before, body.xr #app *::after { animation:none !important; transition:none !important; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -192,25 +174,33 @@
   "three/addons/": "../vendor/three/addons/"
 } }
 </script>
+<link rel="modulepreload" href="../vendor/three/three.module.js">
+<link rel="modulepreload" href="../vendor/three/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="../vendor/three/addons/loaders/DRACOLoader.js">
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="top">
   <div class="chip" id="where">من منظورك · أنت محمد</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-    <a class="tb" href="../">🏠 الرئيسية</a>
-    <a class="tb" href="../reception/" data-scene="../reception/">🏥 الاستقبال</a>
-    <a class="tb" href="../accident/" data-scene="../accident/">🚗 موقع الحادث</a>
-    <a class="tb" href="../showroom/" data-scene="../showroom/">🚘 معرض السيارات</a>
-    <button id="lang">English</button>
-    <button id="vrTop" class="vr">ادخل VR 🥽</button>
+  <div class="btns">
+    <details class="menu"><summary class="tbtn" data-icon="menu"><span data-en="Scenes">المشاهد</span></summary>
+      <div>
+        <a href="../" data-en="Home">الرئيسية</a>
+        <a href="../reception/" data-scene="../reception/" data-en="Hospital reception">استقبال المستشفى</a>
+        <a href="../accident/" data-scene="../accident/" data-en="Accident site">موقع الحادث</a>
+        <a href="../showroom/" data-scene="../showroom/" data-en="Car showroom">معرض السيارات</a>
+        <a href="../business-welcome/" data-en="Tawuniya Business lounge">صالة تعاونية أعمال</a>
+        <a href="../carehub/" data-en="Care Hub clinic">عيادة كيرهب</a>
+        <a href="../journey/" data-en="Care Hub journey">رحلة كيرهب</a>
+      </div></details>
+    <button class="tbtn" id="lang">English</button>
+    <button class="tbtn vr" id="vrTop" data-icon="vr"><span data-en="Enter VR">ادخل VR</span></button>
   </div>
 </div>
 
 <div id="sub">
   <div class="who"><img id="subAvatar" alt=""><div><b id="subName"></b><small id="subRole"></small></div><button id="next">التالي</button></div>
   <div id="subline"></div>
-  <button id="say"></button>
 </div>
 
 <!-- Tawuniya app inside the son's phone: the real "Online consultation - Video consultation" flow (Figma: Services) -->
@@ -380,35 +370,42 @@
 
 <div class="overlay" id="start"><div class="card">
   <img src="assets/branding/tawuniya_logo.png" alt="Tawuniya">
-  <h1>أنت محمد · رعاية في البيت</h1>
-  <p>أبوك تعبان وما يقدر يطلع… ساعده من خلال تطبيق التعاونية.</p>
-  <p style="font-size:13px">الحوار بيمشي لوحده · اسحب بالماوس عشان تبص حواليك · في VR وجّه الليزر واضغط Trigger على الجوال</p>
-  <div class="row2"><button id="goVR" disabled style="background:var(--brand)">ادخل VR 🥽</button><button id="go" disabled>ابدأ في المتصفح</button></div>
-  <div id="status">Loading…</div>
+  <h1 data-en="You are Mohammed · care at home">أنت محمد · رعاية في البيت</h1>
+  <p data-en="Your father is unwell and can't go out… help him with the Tawuniya app.">أبوك تعبان وما يقدر يطلع… ساعده من خلال تطبيق التعاونية.</p>
+  <p class="hint" data-en="The story plays by itself · drag to look around · in VR: point and press on the phone, right stick turns">الحوار بيمشي لوحده · اسحب بالماوس عشان تبص حواليك · في VR: وجّه الليزر واضغط على الجوال، والعصا اليمين للّف</p>
+  <div class="row2">
+    <button id="goVR" disabled data-icon="vr"><span data-en="Enter VR">ادخل VR</span></button>
+    <button id="go" disabled data-en="Start in the browser">ابدأ في المتصفح</button>
+  </div>
+  <div id="status">جاري التحميل…</div>
 </div></div>
 <div class="overlay" id="endCard" style="display:none"><div class="card">
   <img src="assets/branding/tawuniya_logo.png" alt="Tawuniya">
-  <h1>التعاونية معك… حتى وإنت في البيت</h1>
-  <p>استشارة طبية عن بُعد · وصفة إلكترونية · توصيل الدواء لين الباب</p>
-  <button id="replay">إعادة المشهد</button>
+  <h1 data-en="Tawuniya is with you… even at home">التعاونية معك… حتى وإنت في البيت</h1>
+  <p data-en="Remote consultation · e-prescription · medicine delivered to your door">استشارة طبية عن بُعد · وصفة إلكترونية · توصيل الدواء لين الباب</p>
   <div class="row2">
-    <a href="../reception/" data-scene="../reception/">🏥 الاستقبال</a>
-    <a href="../accident/" data-scene="../accident/">🚗 موقع الحادث</a>
-    <a href="../showroom/" data-scene="../showroom/">🚘 معرض السيارات</a>
+    <button id="replay" data-en="Replay">إعادة المشهد</button>
+    <a href="../reception/" data-scene="../reception/" data-en="Hospital reception">استقبال المستشفى</a>
+    <a href="../accident/" data-scene="../accident/" data-en="Accident site">موقع الحادث</a>
+    <a href="../showroom/" data-scene="../showroom/" data-en="Car showroom">معرض السيارات</a>
   </div>
 </div></div>
 
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { arrival } from '../portal.js';
+import { storyUI, phonePanel, xrControls, pageLang, THEMES } from '../ui.js';
 
 const S = await (await fetch('assets/data/home_care_script.json')).json();
 await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal')]).catch(() => {});
 let LANG = 'ar';
 const pick = v => v[LANG] ?? v.ar;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// The chip at the top says where you are, in the chosen language
+let whereText = ['من منظورك · أنت محمد', 'Your view · You are Mohammed'];
+function here(ar, en) { if (ar) whereText = [ar, en]; document.getElementById('where').textContent = whereText[LANG === 'ar' ? 0 : 1]; }
 
 // ------------------------------------------------------------------- scene ---
 // Living room in metres: sofa against the back wall (z=-3), father on it, son standing to his right.
@@ -417,17 +414,24 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMappingExposure = 0.9;
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
+renderer.xr.setFramebufferScaleFactor(1.2);   // sharper in the headset, paid for by dropping shadow maps and point lights
+// Light: a neutral fill from an environment map, one warm sun from the window side (about 3:1), and painted-in
+// light and contact shadows (no shadow maps).
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#e9e2d6');
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
-scene.environmentIntensity = 0.65;
-scene.add(new THREE.HemisphereLight('#fff6e8', '#9a8a72', 0.5));
+scene.background = new THREE.Color('#2b2521');
+{
+  const env = new THREE.Scene(), glow = (v, c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(v) });
+  const add = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); env.add(o); };
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(10, 4, 9), [1.05, 0.6, 0.95, 0.4, 0.85, 0.8].map(v => Object.assign(glow(v, '#dedad4'), { side: THREE.BackSide }))));
+  add(0.1, 1.8, 2.6, glow(6.0, '#ffe2bc'), 4.8, 0.4, -0.6);     // the window
+  add(3, 0.05, 2, glow(1.8, '#f4efe8'), 0, 1.9, 0.5);           // soft fill from the ceiling
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(env, 0.03).texture; pmrem.dispose();
+}
+const sun = new THREE.DirectionalLight('#ffd7a6', 2.3); sun.position.set(6, 3.4, 2.4); scene.add(sun);
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 100);
 const rig = new THREE.Group(); rig.add(camera); scene.add(rig);   // in VR the rig stands where the son stands
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
@@ -440,34 +444,116 @@ function tex(name, rep, srgb = true) {
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-const wallMat = new THREE.MeshStandardMaterial({ color: '#efe9df', roughness: 0.92 });
-const accentMat = new THREE.MeshStandardMaterial({ color: '#cdbfa8', roughness: 0.9 });
-function box(w, h, d, mat, x, y, z) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
+function paint(w, h, draw) {   // picture drawn in code, used as a texture
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshStandardMaterial({ map: tex('parquet', [3.2, 2.8]), roughness: 0.4 }));
-floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -0.5); floor.receiveShadow = true; scene.add(floor);
-box(8, 3, 0.1, accentMat, 0, 1.5, -3.2);            // back wall (behind the sofa)
-box(0.1, 3, 7, wallMat, -4, 1.5, -0.5);
-box(0.1, 3, 7, wallMat, 4, 1.5, -0.5);
-box(8, 0.1, 7, new THREE.MeshStandardMaterial({ color: '#faf7f2' }), 0, 3.05, -0.5);
-// Window with daylight on the right wall
-const win = box(0.04, 1.5, 1.9, new THREE.MeshBasicMaterial({ color: '#dff0ff' }), 3.94, 1.6, -1.2);
-box(0.08, 1.6, 0.06, new THREE.MeshStandardMaterial({ color: '#fff' }), 3.92, 1.6, -0.22); box(0.08, 1.6, 0.06, new THREE.MeshStandardMaterial({ color: '#fff' }), 3.92, 1.6, -2.18);
-// Framed calligraphy-style art and a wall lamp glow
-const art = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.8), new THREE.MeshStandardMaterial({ color: '#2f3b45', roughness: 0.6 }));
-art.position.set(0.3, 2.05, -3.14); scene.add(art);
-const artInner = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshStandardMaterial({ color: '#c9a86a', roughness: 0.5, metalness: 0.4 }));
-artInner.position.set(0.3, 2.05, -3.13); scene.add(artInner);
-
-const sun = new THREE.DirectionalLight('#fff1dc', 1.8);
-sun.position.set(6, 5, -1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 20 }); sun.shadow.bias = -0.0004; sun.shadow.radius = 5;
-scene.add(sun);
-const lamp = new THREE.PointLight('#ffd9a8', 4, 6, 2); lamp.position.set(-2.4, 2.2, -2.2); scene.add(lamp);
-
+function flat(w, h, map, x, y, z, ry = 0, extra = {}) {   // a picture with its light painted in
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, toneMapped: false, ...extra }));
+  m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m;
+}
+const shade = (c, x0, y0, x1, y1, from, to) => { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, from); g.addColorStop(1, to); c.fillStyle = g; c.fillRect(0, 0, c.canvas.width, c.canvas.height); };
+function spot(c, x, y, rx, ry, rgb, a) {   // soft oval of shade or light
+  c.save(); c.translate(x, y); c.scale(rx, ry);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(0.55, `rgba(${rgb},${a * 0.6})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
+}
+function soft(c, x, y, w, h, r, blur, a) {   // blurred rounded box: a contact shadow
+  c.save(); c.shadowColor = `rgba(28,16,8,${a})`; c.shadowBlur = blur; c.shadowOffsetX = 4000; c.fillStyle = '#000';
+  c.beginPath(); c.roundRect(x - 4000, y, w, h, r); c.fill(); c.restore();
+}
+// A wall in mid tones: shade where it meets floor, ceiling and corners, plus whatever extra(c, X, Y) paints (metres)
+function wall(width, base, extra) {
+  return paint(Math.round(width * 128), 384, (c, w, h) => {
+    c.fillStyle = base; c.fillRect(0, 0, w, h);
+    shade(c, 0, 0, 0, h * 0.22, 'rgba(40,24,12,.3)', 'rgba(40,24,12,0)');
+    shade(c, 0, h, 0, h * 0.72, 'rgba(40,24,12,.4)', 'rgba(40,24,12,0)');
+    shade(c, 0, 0, w * 0.14, 0, 'rgba(40,24,12,.28)', 'rgba(40,24,12,0)');
+    shade(c, w, 0, w * 0.86, 0, 'rgba(40,24,12,.28)', 'rgba(40,24,12,0)');
+    extra?.(c, x => x * 128, y => (3 - y) * 128);
+    c.fillStyle = 'rgba(52,36,24,.55)'; c.fillRect(0, h - 11, w, 11);   // skirting
+  });
+}
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshStandardMaterial({ map: tex('parquet', [3.2, 2.8]), color: '#a89478', roughness: 0.5, envMapIntensity: 0.4 }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -0.5); scene.add(floor);
+flat(8, 3, wall(8, '#bcab95', (c, X, Y) => {   // back wall, behind the sofa
+  spot(c, X(7.4), Y(1.9), X(3.6), X(1.9), '255,214,160', 0.3);         // afternoon light spilling from the window side
+  spot(c, X(4.2), Y(0.5), X(1.9), X(0.75), '40,24,12', 0.36);          // shade behind the sofa
+  spot(c, X(0.55), Y(0.6), X(0.5), X(0.9), '40,24,12', 0.3); spot(c, X(7.45), Y(0.6), X(0.5), X(0.9), '40,24,12', 0.3);   // behind the plants
+  soft(c, X(4.3 - 0.72), Y(2.45), X(1.44), X(0.84), 6, 22, 0.45);      // under the picture frame
+}), 0, 1.5, -3.15);
+flat(7, 3, wall(7, '#c9bba7', (c, X) => spot(c, X(3.4), 300, X(1.4), 130, '40,24,12', 0.32)), -3.95, 1.5, -0.5, Math.PI / 2);   // left
+flat(7, 3, wall(7, '#c0b19d', (c, X, Y) => spot(c, X(2.8), Y(1.6), X(1.9), X(1.5), '255,226,184', 0.4)), 3.95, 1.5, -0.5, -Math.PI / 2);   // window wall
+flat(8, 3, wall(8, '#c9bba7'), 0, 1.5, 3, Math.PI);
+const ceil = flat(8, 7, paint(256, 224, (c, w, h) => {
+  c.fillStyle = '#c3b9ab'; c.fillRect(0, 0, w, h);
+  spot(c, w * 0.85, h * 0.45, w * 0.6, h * 0.7, '255,224,184', 0.35); shade(c, 0, 0, w * 0.3, 0, 'rgba(50,32,18,.3)', 'rgba(50,32,18,0)');
+}), 0, 3, -0.5); ceil.rotation.x = Math.PI / 2;
+// Window on the right wall: an afternoon sky, frame and two sheer curtains
+flat(1.9, 1.5, paint(380, 300, (c, w, h) => {
+  shade(c, 0, 0, 0, h, '#9fbbd4', '#e2cba8');
+  c.fillStyle = '#b09274'; for (const [x, y, bw] of [[10, 232, 80], [88, 208, 56], [150, 246, 90], [250, 216, 62], [318, 238, 60]]) c.fillRect(x, y, bw, h - y);
+  c.fillStyle = '#d8cfc0'; for (const x of [0, w / 3, 2 * w / 3, w - 12]) c.fillRect(x, 0, 12, h);
+  c.fillRect(0, 0, w, 12); c.fillRect(0, h - 16, w, 16);
+}), 3.93, 1.6, -1.2, -Math.PI / 2);
+const curtain = paint(128, 512, (c, w, h) => {
+  for (let x = 0; x < w; x++) { const s = Math.sin(x / w * Math.PI * 9); c.fillStyle = `rgb(${Math.round(192 + 24 * s)},${Math.round(175 + 24 * s)},${Math.round(153 + 22 * s)})`; c.fillRect(x, 0, 1, h); }
+  for (let y = 0; y < h; y += 4) { c.fillStyle = 'rgba(80,60,40,.1)'; c.fillRect(0, y, w, 1); }   // weave
+  shade(c, 0, h, 0, h * 0.7, 'rgba(50,32,18,.35)', 'rgba(50,32,18,0)');
+});
+for (const z of [-2.3, -0.1]) flat(0.45, 2.35, curtain, 3.88, 1.3, z, -Math.PI / 2);
+const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 2.9), new THREE.MeshStandardMaterial({ color: '#4a3a2c', roughness: 0.4, metalness: 0.6 }));
+rail.position.set(3.88, 2.5, -1.2); scene.add(rail);
+// Framed desert landscape
+flat(1.4, 0.8, paint(560, 320, (c, w, h) => {
+  shade(c, 0, 0, 0, h * 0.62, '#8fa9bd', '#e3bd8c');
+  c.fillStyle = '#ead6a8'; c.beginPath(); c.arc(w * 0.68, h * 0.36, 30, 0, Math.PI * 2); c.fill();
+  for (const [col, y, a, b] of [['#bd8a5c', 0.6, -60, 30], ['#a06a45', 0.7, 34, -46], ['#7c4d36', 0.85, -30, 22]]) {
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, h * y); c.bezierCurveTo(w * 0.3, h * y + a, w * 0.65, h * y + b, w, h * y - 8); c.lineTo(w, h); c.lineTo(0, h); c.fill();
+  }
+  c.strokeStyle = '#4a3626'; c.lineWidth = 26; c.strokeRect(0, 0, w, h); c.strokeStyle = '#ded5c2'; c.lineWidth = 12; c.strokeRect(19, 19, w - 38, h - 38);
+}), 0.3, 2.05, -3.13);
+const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2), new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.5, map: paint(320, 220, (c, w, h) => {
+  c.fillStyle = '#7a5846'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c2a785'; c.lineWidth = 3; c.strokeRect(12, 12, w - 24, h - 24); c.strokeRect(22, 22, w - 44, h - 44);
+}) }));
+rug.rotation.x = -Math.PI / 2; rug.position.set(0.3, 0.005, -1.2); scene.add(rug);
+// Everything painted on the floor: shade along the walls, the patch of sun from the window, a shadow under each thing
+function floorShade(things) {
+  const map = paint(1024, 896, (c, w, h) => {
+    const X = x => (x + 4) * 128, Z = z => (z + 4) * 128;
+    shade(c, 0, Z(-3.15), 0, Z(-2.3), 'rgba(28,16,8,.55)', 'rgba(28,16,8,0)');
+    shade(c, 0, 0, X(-3.1), 0, 'rgba(28,16,8,.45)', 'rgba(28,16,8,0)');
+    shade(c, w, 0, X(3.1), 0, 'rgba(28,16,8,.4)', 'rgba(28,16,8,0)');
+    c.save(); c.filter = 'blur(7px)'; c.fillStyle = 'rgba(255,196,120,.3)';   // two panes of sun
+    for (const z of [-2.15, -1.15]) { c.beginPath(); c.moveTo(X(3.35), Z(z)); c.lineTo(X(3.35), Z(z + 0.85)); c.lineTo(X(1.7), Z(z + 1.35)); c.lineTo(X(1.7), Z(z + 0.5)); c.fill(); }
+    c.restore();
+    for (const { x0, x1, z0, z1, round, a } of things) {
+      const x = X(x0), y = Z(z0), bw = X(x1) - x, bh = Z(z1) - y, r = round ? Math.min(bw, bh) / 2 : 18;
+      soft(c, x, y, bw, bh, r, 44, a * 0.75); soft(c, x + bw * 0.04, y + bh * 0.04, bw * 0.92, bh * 0.92, r, 16, a);
+    }
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(0, 0.012, -0.5); scene.add(m);
+}
+// The floor under a model, from its own bounds (so a new model keeps a fitting shadow)
+function footprint(o, { shrink = 0, r, round, a = 0.55 } = {}) {
+  if (r) { const { x, z } = o.position; return { x0: x - r, x1: x + r, z0: z - r, z1: z + r, round: true, a }; }
+  const b = new THREE.Box3().setFromObject(o);
+  return { x0: b.min.x + shrink, x1: b.max.x - shrink, z0: b.min.z + shrink, z1: b.max.z - shrink, round, a };
+}
+// The father's weight on the cushion: a soft patch at whatever height the seat is
+function seatShadow(sofa, x, z) {
+  if (!sofa) return;
+  sofa.updateMatrixWorld(true);
+  const hit = new THREE.Raycaster(new THREE.Vector3(x, 0.8, z), new THREE.Vector3(0, -1, 0)).intersectObject(sofa, true)[0];
+  if (!hit) return;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.75), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: paint(128, 128, c => spot(c, 64, 64, 64, 64, '28,16,8', 0.7)) }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, hit.point.y + 0.012, z); scene.add(m);
+}
 const gltf = new GLTFLoader();
+const draco = new DRACOLoader().setDecoderPath('../vendor/three/libs/draco/gltf/');
+gltf.setDRACOLoader(draco);
+draco.preload();
 function fit(root, { len, height }) {
   const g = new THREE.Group(); g.add(root); g.updateMatrixWorld(true);
   let b = new THREE.Box3().setFromObject(g); const s = b.getSize(new THREE.Vector3());
@@ -478,29 +564,54 @@ function fit(root, { len, height }) {
 }
 // face: degrees around Y the model's front looks (0 = +z, towards the camera). furniture = generated
 // furniture (faces -z), people = Meshy characters (face +z).
+const files = {};
 async function place(path, x, z, face, size, kind = 'furniture') {
-  const res = await gltf.loadAsync(path);
-  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  const res = await (files[path] ??= gltf.loadAsync(path));
+  const model = res.scene.clone();
+  model.traverse(o => { if (o.isMesh) { o.frustumCulled = kind === 'furniture'; o.material.envMapIntensity = kind === 'person' ? 1 : 0.9; if (kind === 'person') o.material.color.set('#dcd8d0'); else if (/sofa/.test(path)) o.material.color.set('#e2d9ca'); } });
   const holder = new THREE.Group();
   holder.position.set(x, 0, z);
   holder.rotation.y = (face + (kind === 'furniture' ? 180 : 0)) * Math.PI / 180;
-  holder.add(fit(res.scene, size));
+  holder.add(fit(model, size));
   scene.add(holder);
   return holder;
 }
 const W = n => `assets/models/${n}.glb`;
 const people = {};
 const statusEl = document.getElementById('status');
+const floorThings = [];
+const shadow = o => g => { floorThings.push(footprint(g, o)); return g; };
+let sofa = null;
+// The father model was made sitting on a stool: drop the four stool legs (thin tubes in his own space).
+function dropStool(o) {
+  o.updateMatrixWorld(true);
+  const own = o.matrixWorld.clone().invert(), v = new THREE.Vector3();
+  o.traverse(m => {
+    if (!m.isMesh || !m.geometry.index) return;
+    const pos = m.geometry.attributes.position, ix = m.geometry.index.array, to = own.clone().multiply(m.matrixWorld);
+    const leg = i => {
+      v.fromBufferAttribute(pos, i).applyMatrix4(to);
+      if (v.y > 0.405) return false;
+      const back = -0.275 + Math.max(0, v.y) * 0.18, x = v.x < 0 ? v.x + 0.248 : v.x - 0.235;
+      return Math.hypot(x, v.z - 0.008) < 0.036 || Math.hypot(x, v.z - back) < 0.045;
+    };
+    const keep = [];
+    for (let i = 0; i < ix.length; i += 3) if (!(leg(ix[i]) || leg(ix[i + 1]) || leg(ix[i + 2]))) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+    m.geometry.setIndex(keep);
+  });
+}
+
 await Promise.all([
-  place(W('sofa'), 0.2, -2.55, 180, { len: 2.6 }),   // this sofa model faces +z, unlike the other furniture
-  place(W('coffee_table'), 0.3, -1.05, 0, { len: 1.0 }),
-  place(W('tv_unit'), -3.6, -0.6, -90, { len: 2.0 }),   // on the left wall, out of the camera's way
-  place(W('plant'), -3.5, -2.75, 0, { height: 1.6 }),
-  place(W('plant'), 3.45, -2.8, 0, { height: 1.4 }),
-  place('assets/models/father.glb', 0.55, -2.47, -45, { height: 1.32 }, 'person').then(g => { people.father = g; g.position.y = -0.035; }),   // sunk slightly into the cushion
+  place(W('sofa'), 0.2, -2.55, 180, { len: 2.6 }).then(shadow({ shrink: 0.04, a: 0.6 })).then(g => { sofa = g; }),   // this sofa model faces +z, unlike the other furniture
+  place(W('coffee_table'), 0.3, -1.05, 0, { len: 1.0 }).then(shadow({ shrink: 0.06, round: true, a: 0.5 })),
+  place(W('tv_unit'), -3.6, -0.6, -90, { len: 2.0 }).then(shadow({ shrink: 0.02 })),   // on the left wall, out of the camera's way
+  place(W('plant'), -3.5, -2.75, 0, { height: 1.6 }).then(shadow({ r: 0.3, a: 0.65 })),
+  place(W('plant'), 3.45, -2.8, 0, { height: 1.4 }).then(shadow({ r: 0.27, a: 0.65 })),
+  place('assets/models/father.glb', 0.55, -2.45, -45, { height: 1.32 }, 'person').then(g => { people.father = g; dropStool(g); g.position.y = -0.025; }),   // on the middle cushion, legs and feet clear of the sofa
 ]).catch(e => console.warn('model failed', e));
-const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2), new THREE.MeshStandardMaterial({ color: '#8a6f5a', roughness: 1 }));
-rug.rotation.x = -Math.PI / 2; rug.position.set(0.3, 0.005, -1.2); rug.receiveShadow = true; scene.add(rug);
+if (people.father) floorThings.push({ x0: 0.2, x1: 0.8, z0: -2.33, z1: -1.95, round: true, a: 0.55 });
+floorShade(floorThings);
+seatShadow(sofa, 0.57, -2.55);
 
 // ------------------------------------------------------------------ camera ---
 // First person: you stand where the son stood, at eye height, looking at your father.
@@ -542,14 +653,13 @@ let skip = null;
 document.getElementById('next').onclick = () => { if (skip) skip(); };
 async function speakScene(line) {
   const P = S.people[line.who];
-  const sayBtn = document.getElementById('say');
   if (line.who === 'son') {
     // Your turn: the line waits for you to press it
     document.getElementById('subAvatar').src = 'media/home_care/son_avatar_nohead.png';
     document.getElementById('subName').textContent = LANG === 'ar' ? 'أنت' : 'You';
     document.getElementById('subRole').textContent = LANG === 'ar' ? 'دورك تتكلم' : 'Your turn';
     subEl.style.display = 'block';
-    sublineEl.textContent = '';
+    sublineEl.textContent = sublineEl.dataset.full = '';
     focus = 'father';   // auto version: your line plays straight away
     document.getElementById('subName').textContent = LANG === 'ar' ? 'أنت (محمد)' : 'You (Mohammed)';
     document.getElementById('subRole').textContent = pick(P.role);
@@ -563,12 +673,11 @@ async function speakScene(line) {
   focus = 'father';
   speaking = line.who;
   const text = pick(line); let i = 0;
-  sublineEl.textContent = '';
+  sublineEl.textContent = ''; sublineEl.dataset.full = text;   // the VR panel shows the whole line at once
   const typer = setInterval(() => { sublineEl.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typer); }, 30);
   await Promise.race([playLine('home_care', line.id), new Promise(r => { skip = r; })]);
   if (audio) audio.pause();
   clearInterval(typer); sublineEl.textContent = text; speaking = null; skip = null;
-  document.getElementById('say').style.display = 'none';
   await wait(450);
 }
 
@@ -638,7 +747,7 @@ function resetPhone() {
   makeStars($('stars'), 0); makeStars($('stars2'), 0);
 }
 async function runPhone() {
-  $('where').textContent = 'جوالك · تطبيق التعاونية';
+  here('جوالك · تطبيق التعاونية', 'Your phone · Tawuniya app');
   canvas.classList.add('blur');
   resetPhone();
   phoneWrap.style.display = 'flex';
@@ -684,7 +793,7 @@ async function runPhone() {
   await wait(500);
   phoneWrap.style.display = 'none';
   canvas.classList.remove('blur');
-  $('where').textContent = 'من منظورك · أنت محمد';
+  here('من منظورك · أنت محمد', 'Your view · You are Mohammed');
 }
 // Stars on the rating cards can be tapped any time (in the browser or with the VR laser)
 document.addEventListener('click', e => {
@@ -755,234 +864,55 @@ async function story() {
 }
 document.getElementById('replay').onclick = () => story();
 const langBtn = document.getElementById('lang');
-function setLang(l) { LANG = l; langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; }
+function setLang(l) { LANG = l; pageLang(l); here(); langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; }
 langBtn.onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
 
 statusEl.textContent = '';
 
 // --------------------------------------------------------------- VR panels ---
-// Inside the headset the HTML is invisible, so the subtitles, the phone app and the end card are drawn on canvas panels.
-// The phone panel mirrors whatever HTML screen is showing; laser + trigger clicks the real HTML element,
-// so the story code above runs unchanged in both modes.
-const imgCache = {};
-const img = src => { if (src && !imgCache[src]) { const i = new Image(); i.src = src; imgCache[src] = i; } return imgCache[src]; };
-const drawImg = (g, src, x, y, w, h) => { const i = img(src); if (i && i.complete && i.naturalWidth) g.drawImage(i, x, y, w, h); };
-function makePanel(W, H, PW) {
-  const cnv = document.createElement('canvas'); cnv.width = W; cnv.height = H;
-  const tex = new THREE.CanvasTexture(cnv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(PW, PW * H / W),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthTest: false }));
-  mesh.visible = false; mesh.renderOrder = 10; scene.add(mesh);
-  return { W, H, g: cnv.getContext('2d'), tex, mesh, rects: [], hover: null, last: 0 };
-}
-const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-function wrap(g, text, maxW) {
-  const words = String(text).split(/\s+/).filter(Boolean), lines = []; let cur = '';
-  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
-  if (cur) lines.push(cur);
-  return lines;
-}
-const shown = el => el && getComputedStyle(el).display !== 'none';
-
-const subP = makePanel(1200, 400, 1.0), phoneP = makePanel(740, 1520, 0.34), endP = makePanel(1100, 800, 0.95);
-
-function drawSub(p) {
-  const { g, W, H } = p, P = 36;
-  g.clearRect(0, 0, W, H);
-  g.fillStyle = 'rgba(22,18,34,0.94)'; rr(g, 0, 0, W, H, 40); g.fill();
-  g.strokeStyle = 'rgba(107,71,245,0.8)'; g.lineWidth = 4; rr(g, 2, 2, W - 4, H - 4, 38); g.stroke();
-  g.direction = LANG === 'ar' ? 'rtl' : 'ltr'; g.textAlign = LANG === 'ar' ? 'right' : 'left';
-  const rtl = LANG === 'ar', AS = 96, ax = rtl ? W - P - AS : P, tx = rtl ? W - P - AS - 24 : P + AS + 24, X = rtl ? W - P : P;
-  g.save(); g.beginPath(); g.arc(ax + AS / 2, P + AS / 2, AS / 2, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.clip();
-  drawImg(g, document.getElementById('subAvatar').getAttribute('src'), ax, P, AS, AS); g.restore();
-  g.fillStyle = '#fff'; g.font = '800 44px Tajawal'; g.fillText(document.getElementById('subName').textContent, tx, P + 46);
-  g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = '500 30px Tajawal'; g.fillText(document.getElementById('subRole').textContent, tx, P + 88);
-  g.fillStyle = '#fff'; g.font = '500 42px Tajawal';
-  wrap(g, sublineEl.textContent, W - 2 * P).slice(0, 4).forEach((l, i) => g.fillText(l, X, P + AS + 60 + i * 58));
-  p.tex.needsUpdate = true;
-}
-
-// The phone panel paints the live HTML of the app (#app) onto the canvas: boxes, gradients, borders, images and each
-// word of text at the spot the browser laid it out. Tappable elements (buttons, [data-go], [data-tap]) become laser targets,
-// so any screen added to the HTML shows up in the headset without extra drawing code.
-const transparent = c => !c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
-const wordRange = document.createRange();
-function drawCover(g, src, x, y, w, h, contain) {
-  const i = img(src); if (!i || !i.complete || !i.naturalWidth) return;
-  const s = (contain ? Math.min : Math.max)(w / i.naturalWidth, h / i.naturalHeight), iw = i.naturalWidth * s, ih = i.naturalHeight * s;
-  g.drawImage(i, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
-}
-function cssGradient(g, css, x, y, w, h) {
-  const ang = /(-?[\d.]+)deg/.exec(css), a = (ang ? +ang[1] : 180) * Math.PI / 180;
-  const stops = [...css.matchAll(/(rgba?\([^)]*\)|#[0-9a-f]{3,8})\s*([\d.]+%)?/gi)];
-  const dx = Math.sin(a), dy = -Math.cos(a), L = (Math.abs(w * dx) + Math.abs(h * dy)) / 2, cx = x + w / 2, cy = y + h / 2;
-  const gr = g.createLinearGradient(cx - dx * L, cy - dy * L, cx + dx * L, cy + dy * L);
-  stops.forEach((m, i) => gr.addColorStop(m[2] ? parseFloat(m[2]) / 100 : i / Math.max(1, stops.length - 1), m[1]));
-  return gr;
-}
-function drawPhone(p, t) {
-  const { g, W, H } = p, O = 24;
-  const A = app.getBoundingClientRect(), k = (W - 2 * O) / A.width;
-  const X = v => O + (v - A.left) * k, Y = v => O + (v - A.top) * k;
-  p.rects = [];
-  // In the headset the 2D page is not rendered, so CSS animations freeze at their first frame (screens at opacity 0).
-  if (document.body.classList.contains('xr')) for (const an of app.getAnimations({ subtree: true })) an.cancel();
-  let drewScreen = false;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-  g.clearRect(0, 0, W, H);
-  g.fillStyle = '#111'; rr(g, 0, 0, W, H, 96); g.fill();
-  g.save(); rr(g, O, O, W - 2 * O, H - 2 * O, 72); g.clip();
-  g.fillStyle = getComputedStyle(app).backgroundColor; g.fillRect(0, 0, W, H);
-  const textNode = (node, cs, a) => {
-    const s = node.data; if (!s.trim()) return;
-    const fs = parseFloat(cs.fontSize) * k;
-    g.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; g.fillStyle = cs.color; g.globalAlpha = a;
-    g.textBaseline = 'middle'; g.textAlign = 'left';
-    for (const m of s.matchAll(/\S+/g)) {
-      wordRange.setStart(node, m.index); wordRange.setEnd(node, m.index + m[0].length);
-      const b = wordRange.getClientRects()[0]; if (!b) continue;
-      g.direction = /[؀-ۿ]/.test(m[0]) ? 'rtl' : 'ltr';
-      g.fillText(m[0], X(b.left), Y(b.top + b.height / 2));
-    }
-  };
-  const walk = (el, alpha) => {
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') return;
-    const a = alpha * parseFloat(cs.opacity); if (a < 0.02) return;
-    if (el.classList.contains('screen')) drewScreen = true;
-    const r = el.getBoundingClientRect();
-    const x = X(r.left), y = Y(r.top), w = r.width * k, h = r.height * k;
-    const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.width / 2, r.height / 2) * k;
-    g.globalAlpha = a;
-    if (w > 0 && h > 0) {
-      if (!transparent(cs.backgroundColor)) { g.fillStyle = cs.backgroundColor; rr(g, x, y, w, h, rad); g.fill(); }
-      const bi = cs.backgroundImage;
-      if (bi && bi !== 'none') {
-        if (bi.startsWith('url(')) { g.save(); rr(g, x, y, w, h, rad); g.clip(); drawCover(g, bi.slice(4, -1).replace(/^["']|["']$/g, ''), x, y, w, h); g.restore(); }
-        else if (bi.includes('gradient')) { g.fillStyle = cssGradient(g, bi, x, y, w, h); rr(g, x, y, w, h, rad); g.fill(); }
-      }
-      if (el.tagName === 'IMG' && el.getAttribute('src')) { g.save(); rr(g, x, y, w, h, rad); g.clip(); drawCover(g, el.getAttribute('src'), x, y, w, h, cs.objectFit !== 'cover'); g.restore(); }
-      const bt = parseFloat(cs.borderTopWidth), bb = parseFloat(cs.borderBottomWidth);
-      if (bt > 0 && bt === bb && !transparent(cs.borderTopColor)) { g.strokeStyle = cs.borderTopColor; g.lineWidth = bt * k; rr(g, x + bt * k / 2, y + bt * k / 2, w - bt * k, h - bt * k, Math.max(0, rad - bt * k / 2)); g.stroke(); }
-      else {
-        if (bt > 0 && !transparent(cs.borderTopColor)) { g.fillStyle = cs.borderTopColor; g.fillRect(x, y, w, bt * k); }
-        if (bb > 0 && !transparent(cs.borderBottomColor)) { g.fillStyle = cs.borderBottomColor; g.fillRect(x, y + h - bb * k, w, bb * k); }
-        const br = parseFloat(cs.borderRightWidth), bl = parseFloat(cs.borderLeftWidth);
-        if (br > 0 && !transparent(cs.borderRightColor) && bt === 0) { g.fillStyle = cs.borderRightColor; g.fillRect(x + w - br * k, y, br * k, h); }
-        if (bl > 0 && !transparent(cs.borderLeftColor) && bt === 0) { g.fillStyle = cs.borderLeftColor; g.fillRect(x, y, bl * k, h); }
-      }
-      if (el.classList.contains('hot')) {   // the CSS pulse, as a breathing ring
-        const ph = (t * 0.8) % 1;
-        g.strokeStyle = `rgba(107,71,245,${0.9 * (1 - ph)})`; g.lineWidth = 4 + ph * 14; rr(g, x - ph * 8, y - ph * 8, w + ph * 16, h + ph * 16, rad + ph * 8); g.stroke();
-      }
-      const tappable = el.matches('button:not([data-inert]):not(:disabled), [data-go], [data-tap]');
-      if (tappable) {
-        p.rects.push({ el, x, y, w, h });
-        if (p.hover === el) { g.fillStyle = 'rgba(107,71,245,0.16)'; rr(g, x, y, w, h, rad); g.fill(); g.strokeStyle = '#6B47F5'; g.lineWidth = 4; g.stroke(); }
-      }
-    }
-    const clip = cs.overflowY !== 'visible' || cs.overflowX !== 'visible';
-    if (clip) { g.save(); rr(g, x, y, w, h, rad); g.clip(); }
-    for (const n of el.childNodes) {
-      if (n.nodeType === 3) textNode(n, cs, a);
-      else if (n.nodeType === 1) walk(n, a);
-    }
-    if (clip) g.restore();
-    g.globalAlpha = alpha;
-  };
-  for (const el of app.children) walk(el, 1);
-  g.restore();
-  g.globalAlpha = 1; g.direction = 'ltr';
-  g.fillStyle = '#000'; rr(g, W / 2 - 110, 40, 220, 60, 30); g.fill();   // island
-  g.fillStyle = '#555'; g.font = '700 20px system-ui'; g.textAlign = 'center'; g.fillText(PHONE_VER, W / 2, H - 5); g.textAlign = 'left';
-  if (!drewScreen) {   // tell us on the headset why the phone is blank
-    const sc = app.querySelector('.screen.on'), c = sc && getComputedStyle(sc);
-    const lines = ['phone blank', 'screen: ' + (sc ? sc.id : 'none'), c ? `display ${c.display} · opacity ${c.opacity} · vis ${c.visibility}` : '',
-      `app ${Math.round(A.width)}x${Math.round(A.height)} · doc ${document.visibilityState}`, 'locked: ' + document.documentElement.classList.contains('tw-locked')];
-    g.fillStyle = '#D9443B'; g.font = '600 30px system-ui';
-    lines.forEach((l, i) => g.fillText(l, 70, 560 + i * 48));
-  }
-  p.tex.needsUpdate = true;
-}
-const PHONE_VER = 'v3';
-
-function drawEnd(p) {
-  const { g, W, H } = p, card = document.querySelector('#endCard .card');
-  p.rects = [];
-  g.clearRect(0, 0, W, H);
-  g.fillStyle = '#fff'; rr(g, 0, 0, W, H, 48); g.fill();
-  g.direction = 'rtl'; g.textAlign = 'center';
-  drawImg(g, 'assets/branding/tawuniya_logo.png', W / 2 - 170, 50, 340, 101);
-  g.fillStyle = '#34295E'; g.font = '800 46px Tajawal'; g.fillText(card.querySelector('h1').textContent, W / 2, 230);
-  g.fillStyle = '#555'; g.font = '500 30px Tajawal'; g.fillText(card.querySelector('p').textContent, W / 2, 285);
-  const btn = (el, label, x, y, w, color) => {
-    g.fillStyle = p.hover === el ? '#8a6bff' : color; rr(g, x, y, w, 100, 26); g.fill();
-    g.fillStyle = '#fff'; g.font = '800 32px Tajawal'; g.fillText(label, x + w / 2, y + 64); p.rects.push({ el, x, y, w, h: 100 });
-  };
-  btn(document.getElementById('replay'), LANG === 'ar' ? 'إعادة المشهد' : 'Replay', W / 2 - 220, 340, 440, '#6B47F5');
-  const links = [...card.querySelectorAll('[data-scene]')], bw = (W - 80 - 2 * 24) / 3;
-  links.forEach((a, i) => btn(a, a.textContent.replace(/^\S+\s/, ''), W - 40 - bw - i * (bw + 24), 490, bw, '#34295E'));
-  g.fillStyle = '#888'; g.font = '500 26px Tajawal'; g.fillText(LANG === 'ar' ? 'وجّه الليزر واضغط Trigger' : 'Point the laser and pull the trigger', W / 2, 680);
-  p.tex.needsUpdate = true;
-}
-
-const eyeV = new THREE.Vector3(), fwd = new THREE.Vector3();
-function placeAhead(mesh, dist, drop, side = 0) {
-  camera.getWorldPosition(eyeV); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
-  const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
-  mesh.position.copy(eyeV).addScaledVector(fwd, dist).addScaledVector(right, side); mesh.position.y = eyeV.y - drop;
-  mesh.lookAt(eyeV.x, mesh.position.y + drop * 0.5, eyeV.z);
-}
-function vrUpdate(t) {
-  const inXR = renderer.xr.isPresenting;
-  document.body.classList.toggle('xr', inXR);
-  const want = { sub: inXR && shown(subEl), phone: inXR && shown(phoneWrap), end: inXR && shown(document.getElementById('endCard')) };
-  if (want.sub && !subP.mesh.visible) placeAhead(subP.mesh, 1.5, 0.55);
-  if (want.phone && !phoneP.mesh.visible) placeAhead(phoneP.mesh, 0.5, 0.22);
-  if (want.end && !endP.mesh.visible) placeAhead(endP.mesh, 1.3, 0.25);
-  subP.mesh.visible = want.sub; phoneP.mesh.visible = want.phone; endP.mesh.visible = want.end;
-  if (want.sub && t - subP.last > 0.08) { subP.last = t; drawSub(subP); }
-  if (want.phone && t - phoneP.last > 0.1) { phoneP.last = t; drawPhone(phoneP, t); }
-  if (want.end && t - endP.last > 0.15) { endP.last = t; drawEnd(endP); }
-}
-
-// Controllers: a laser from each hand, trigger clicks whatever HTML element the panel spot stands for
-const ray = new THREE.Raycaster(), rayMat = new THREE.Matrix4();
-const lasers = [0, 1].map(i => {
-  const ctl = renderer.xr.getController(i);
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]),
-    new THREE.LineBasicMaterial({ color: '#b9a8ff' }));
-  line.scale.z = 3; ctl.add(line);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.008, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-  dot.visible = false; scene.add(dot);
-  ctl.userData = { line, dot, target: null };
-  ctl.addEventListener('selectstart', () => { const tg = ctl.userData.target; if (tg) { tg.click(); phoneP.last = endP.last = 0; } });
-  rig.add(ctl);
-  return ctl;
+// Inside the headset the HTML is invisible, so the subtitles, the phone app and the end card are drawn
+// on canvas panels (see ../ui.js). Laser + trigger on the phone clicks the real HTML element, so the story code runs unchanged.
+const PHONE_VER = 'v4';
+const FACE = new THREE.Vector3(0.55, 1.15, -2.42);   // the father's face
+const phone = phonePanel({ THREE, scene, camera, app: app, ver: PHONE_VER });
+const vr = storyUI({
+  THREE, scene, camera, theme: THEMES.tawuniya, lang: () => LANG,
+  face: () => FACE,
+  beside: () => (phone.mesh.visible ? phone.mesh : null),
+  endCard: () => {
+    const card = document.querySelector('#endCard .card');
+    return { logo: 'assets/branding/tawuniya_logo.png', title: () => card.querySelector('h1').textContent, sub: () => card.querySelector('p').textContent,
+      buttons: [document.getElementById('replay'), ...card.querySelectorAll('[data-scene]')] };
+  },
 });
-function updateLasers() {
-  const panels = [phoneP, endP].filter(p => p.mesh.visible);
-  for (const p of [phoneP, endP]) p.hover = null;
-  for (const ctl of lasers) {
-    const u = ctl.userData;
-    rayMat.identity().extractRotation(ctl.matrixWorld);
-    ray.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
-    ray.ray.direction.set(0, 0, -1).applyMatrix4(rayMat);
-    const hit = panels.length ? ray.intersectObjects(panels.map(p => p.mesh), false)[0] : null;
-    u.target = null;
-    if (hit) {
-      const p = panels.find(q => q.mesh === hit.object), px = hit.uv.x * p.W, py = (1 - hit.uv.y) * p.H;
-      // topmost first: overlay sheets are painted after the screen under them
-      const r = [...p.rects].reverse().find(r => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h);
-      if (r) { u.target = r.el; p.hover = r.el; }
-    }
-    u.line.scale.z = hit ? hit.distance : 3; u.line.visible = panels.length > 0;
-    u.dot.visible = !!hit; if (hit) u.dot.position.copy(hit.point);
-  }
+// Controllers and hands: laser + trigger or pinch, right stick turns in steps. You stay seated: no walking or teleport.
+const xr = xrControls({
+  THREE, renderer, scene, rig, camera, color: THEMES.tawuniya.laser, turn: a => { rig.rotation.y += a; },
+  targets: () => [...vr.targets, ...phone.targets],
+  resolve: h => h.object === phone.mesh ? phone.hit(h) : vr.hit(h),
+  onHover: (tg, down) => { const el = tg instanceof Element; phone.setHover(el ? tg : null); vr.setHover(el ? null : tg, down); },
+  press: tg => tg instanceof Element ? tg.click() : vr.press(tg),
+});
+const shown = el => getComputedStyle(el).display !== 'none';
+function vrUpdate(dt, t) {
+  const inXR = renderer.xr.isPresenting, on = inXR || vr.preview;
+  document.body.classList.toggle('xr', on);
+  phone.update(on && shown(phoneWrap), t);
+  vr.update(inXR, t);
+  if (on) xr.update(dt, false);
+}
+// Test hook: show what the headset shows, from a level head where you sit
+function preview() {
+  vr.preview = true; placeRig();
+  camera.position.set(0, EYE.y, 0); camera.rotation.set(-0.12, 0, 0, 'YXZ'); camera.fov = 80; camera.updateProjectionMatrix();
 }
 
 // ---------------------------------------------------------------- enter VR ---
 // You stand where the son stands, facing your father; the headset does the looking around.
+function placeRig() {
+  rig.position.set(EYE.x, 0, EYE.z);
+  rig.rotation.y = Math.atan2(-(LOOK.father.x - EYE.x), -(LOOK.father.z - EYE.z));
+}
 let xrSession = null;
 async function enterVR() {
   if (!window.isSecureContext) { alert(LANG === 'ar' ? 'الـ VR يشتغل بس على https. افتح الرابط وهو يبدأ بـ https://' : 'VR only works over https. Open the link starting with https://'); return; }
@@ -991,14 +921,13 @@ async function enterVR() {
   }
   if (audioCtx) audioCtx.resume();
   xrSession = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
-  rig.position.set(EYE.x, 0, EYE.z);
-  rig.rotation.y = Math.atan2(-(LOOK.father.x - EYE.x), -(LOOK.father.z - EYE.z));
+  placeRig();
   camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
-  xrSession.addEventListener('end', () => { xrSession = null; rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); });
+  xrSession.addEventListener('end', () => { xrSession = null; xr.stop(); rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); });
   await renderer.xr.setSession(xrSession);
 }
 
-window.__home = { people, story, showScreen, setFocus: f => { focus = f; }, panels: { subP, phoneP, endP, drawSub, drawPhone, drawEnd } };   // test hook
+window.__home = { people, story, showScreen, setFocus: f => { focus = f; }, vr, xr, phone, preview, rig, camera };   // test hook
 
 // ------------------------------------------------------------------ start ---
 const goBtn = document.getElementById('go'), goVRBtn = document.getElementById('goVR');
@@ -1008,6 +937,7 @@ function begin() {
   audioCtx = audioCtx || new AudioContext(); audioCtx.resume();
   if (!started) { started = true; story(); }
 }
+await renderer.compileAsync(scene, camera).catch(() => {});   // shaders ready before the first look: no hitch
 goBtn.disabled = goVRBtn.disabled = false;
 goBtn.onclick = begin;
 goVRBtn.onclick = () => { begin(); enterVR(); };
@@ -1028,7 +958,7 @@ renderer.setAnimationLoop(() => {
   if (window.__dbg.freeze) { renderer.render(scene, camera); return; }
   const inXR = renderer.xr.isPresenting;
   // First-person view: ease towards the focus point, apply your drag offset, breathe a little
-  if (!inXR) {
+  if (!inXR && !vr.preview) {
     if (!dragging && performance.now() - lastDrag > 2500) { yawOff *= 1 - Math.min(1, dt * 0.8); pitchOff *= 1 - Math.min(1, dt * 0.8); }
     camLook.lerp(LOOK[focus], Math.min(1, dt * 2.2));
     camera.position.set(EYE.x + Math.sin(t * 0.5) * 0.01, EYE.y + Math.sin(t * 1.1) * 0.008, EYE.z);
@@ -1043,8 +973,7 @@ renderer.setAnimationLoop(() => {
     body.rotation.x = (speaking === k ? -level * 0.07 : 0) + Math.sin(t * 0.6 + (k === 'father' ? 1 : 0)) * 0.005;
     body.rotation.z = Math.sin(t * 0.4 + (k === 'father' ? 2 : 0)) * (k === 'father' ? 0.01 : 0.008);
   }
-  vrUpdate(t);
-  if (inXR) updateLasers();
+  vrUpdate(dt, t);
   renderer.render(scene, camera);
 });
 </script>

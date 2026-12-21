@@ -1,0 +1,106 @@
+/* Shared page interface for every scene (Quest browser, computer, phone).
+   Meta Horizon OS guidance: targets at least 48px (main ones 60px), 12px+ between them, text 18px and up, nothing under 14px,
+   no pure black or white surfaces, no thin or italic text. Colours come from the page's theme variables. */
+:root { --brand:#6B47F5; --brand-press:#5433D1; --brand-dark:#34295E; --teal:#3FB8C9; --soft:#CFC6FF; --panel:rgba(34,28,52,.96); --bar:rgba(44,36,74,.94); --edge:rgba(255,255,255,.2); --text:#F4F2FA; --dim:#C2BCD2; --card:#F1EFF6; }
+* { -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; height:100%; overflow:hidden; background:#1A1822; color:var(--text); font-family:Tajawal, system-ui, sans-serif; }
+canvas#view { display:block; width:100%; height:100%; }
+button, summary, a.tbtn { font-family:inherit; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+button:focus-visible, summary:focus-visible, a:focus-visible { outline:3px solid var(--text); outline-offset:3px; }
+[data-icon] { display:inline-flex; align-items:center; justify-content:center; gap:10px; }
+[data-icon] svg { flex:none; }
+/* Arabic text stays right to left (and English left to right) even when the box around it follows the other language */
+#start h1, #start p, .overlay h2, .overlay p, #status, #line, #you, #options button { unicode-bidi:plaintext; }
+
+/* Top bar */
+#top { position:fixed; top:16px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; pointer-events:none; z-index:4; }
+#top .chip { min-height:48px; box-sizing:border-box; display:flex; align-items:center; padding:0 20px; border-radius:16px; background:var(--bar); font-weight:700; font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#top .btns { display:flex; gap:12px; pointer-events:auto; }
+.tbtn { min-height:48px; min-width:48px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:0 20px; border-radius:16px; border:2px solid var(--edge);
+        background:var(--bar); color:var(--text); font-weight:700; font-size:18px; text-decoration:none; white-space:nowrap; transition:background .15s, transform .08s; }
+.tbtn:hover { background:var(--brand); }
+.tbtn:active, .nbtn:active, #talk:active, #options button:active { background:var(--brand-press); transform:scale(.98); }
+.tbtn.vr { background:var(--brand); }   /* keeps the light edge, so it stands out on a wall of the same colour */
+.tbtn.vr:hover { filter:brightness(1.12); }
+details.menu { position:relative; }
+details.menu > summary { list-style:none; }
+details.menu > summary::-webkit-details-marker { display:none; }
+details.menu > div { position:absolute; max-height:calc(100dvh - 104px); overflow-y:auto; top:calc(100% + 8px); inset-inline-end:0; min-width:250px; display:flex; flex-direction:column; gap:4px; padding:12px; border-radius:20px; background:var(--panel); border:2px solid var(--edge); box-shadow:0 16px 40px rgba(0,0,0,.4); }
+details.menu > div a { flex:none; min-height:52px; display:flex; align-items:center; padding:0 16px; border-radius:12px; color:var(--text); font-weight:700; font-size:18px; text-decoration:none; }
+details.menu > div a:hover, details.menu > div a:focus-visible { background:var(--brand); }
+
+/* Talk button */
+#prompt { position:fixed; bottom:112px; left:50%; transform:translateX(-50%); display:none; z-index:3; }
+#talk { min-height:64px; padding:0 36px; border-radius:20px; border:2px solid var(--edge); background:var(--brand); color:var(--text); font-weight:800; font-size:22px; white-space:nowrap; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+#talk:hover { filter:brightness(1.12); }
+
+/* Dialogue */
+#dialog { position:fixed; right:16px; bottom:16px; width:min(560px, calc(100% - 32px)); max-height:calc(100% - 96px); display:none; overflow:auto; box-sizing:border-box; padding:24px; border-radius:28px;
+          background:var(--panel); border:2px solid var(--edge); box-shadow:0 18px 50px rgba(0,0,0,.45); z-index:3; }
+#dialog .who { display:flex; align-items:center; gap:16px; margin-bottom:16px; padding-inline-end:112px; min-height:64px; }
+#dialog .who img { width:64px; height:64px; flex:none; border-radius:50%; border:3px solid var(--brand); background:#E6E3EE; object-fit:cover; box-sizing:border-box; }
+#dialog .who b { font-size:22px; font-weight:800; } #dialog .who small { display:block; color:var(--dim); font-size:18px; line-height:1.4; }
+#speaking { margin-inline-start:auto; display:flex; gap:4px; align-items:flex-end; height:24px; flex:none; }
+#speaking i { width:5px; height:4px; border-radius:3px; background:var(--teal); transition:height .1s; }
+#you { display:none; margin-bottom:8px; color:var(--soft); font-size:18px; }
+#line { font-size:22px; line-height:1.6; min-height:70px; }
+#options { display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+#options button { min-height:60px; padding:12px 20px; border-radius:16px; border:2px solid var(--brand); background:color-mix(in srgb, var(--brand) 32%, transparent); color:var(--text); font-weight:700; font-size:20px; line-height:1.4; text-align:start; transition:background .15s, transform .08s; }
+#options button:hover { background:var(--brand); border-color:var(--text); }
+#options .muted { background:transparent; border-color:var(--edge); }
+#closeTalk { position:absolute; top:32px; inset-inline-end:24px; min-width:88px; min-height:48px; padding:0 18px; border-radius:16px; border:2px solid var(--edge); background:rgba(255,255,255,.08); color:var(--text); font-weight:700; font-size:18px; }
+#closeTalk:hover { background:#C93643; border-color:transparent; }
+#closeTalk:active { background:#A32833; transform:scale(.98); }
+#steps { display:flex; gap:8px; margin-top:20px; }
+#steps i { flex:1; height:6px; border-radius:3px; background:var(--edge); } #steps i.on { background:var(--brand); }
+
+/* Walk pad and go-to buttons */
+#nav { position:fixed; bottom:16px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:flex-end; gap:12px; pointer-events:none; z-index:2; }
+#nav > div { display:flex; gap:12px; flex-wrap:wrap; pointer-events:auto; }
+.nbtn { min-width:60px; min-height:60px; padding:0 22px; border-radius:18px; border:2px solid var(--edge); background:var(--bar); color:var(--text); font-weight:700; font-size:18px; transition:background .15s, transform .08s; }
+.nbtn:hover { background:var(--brand); }
+#pad { direction:ltr; display:grid !important; grid-template-columns:repeat(3, 60px); grid-template-rows:repeat(2, 60px); gap:12px !important; }
+#pad .nbtn { padding:0; touch-action:none; }
+body.talking #nav { display:none; }
+
+/* Start and end cards */
+#start, .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; background:rgba(20,17,30,.82); z-index:6; }
+#start .card, .overlay .card { width:min(640px, 100%); max-height:100%; overflow:auto; box-sizing:border-box; padding:40px; border-radius:28px; background:var(--card); color:var(--brand-dark); text-align:center; }
+#start .card > img, .overlay .card > img { width:260px; max-width:70%; }
+#start h1, .overlay h1 { margin:16px 0 8px; font-size:28px; font-weight:800; line-height:1.4; }
+#start p, .overlay p { margin:8px 0; color:#4A4560; font-size:20px; line-height:1.6; }
+#start p.hint, .overlay p.hint { font-size:18px; color:#5E5876; }
+#start .row, .overlay .row2 { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:24px; }
+#start .card button, .overlay .card button, .overlay .card .row2 a { min-height:64px; min-width:200px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:0 28px; border:0; border-radius:20px; background:var(--brand-dark); color:var(--text); font-weight:800; font-size:22px; text-decoration:none; transition:filter .15s, transform .08s; }
+#start .card button:hover, .overlay .card button:hover, .overlay .card a:hover { filter:brightness(1.25); }
+#start .card button:active, .overlay .card button:active { transform:scale(.98); }
+#start .card #goVR { background:var(--brand); }
+#start button:disabled { opacity:.45; cursor:default; }
+#status { min-height:22px; margin-top:14px; font-size:18px; color:#5E5876; }
+#bar { height:8px; margin-top:10px; border-radius:4px; overflow:hidden; background:rgba(0,0,0,.12); }
+#bar i { display:block; height:100%; width:0; background:var(--brand); transition:width .3s; }
+#wrongway { display:none; position:fixed; inset:0; z-index:9; align-items:center; justify-content:center; text-align:center; padding:24px; background:rgba(26,24,34,.97); }
+
+/* Subtitles (phone scenes) */
+#sub { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); width:min(720px, calc(100% - 32px)); box-sizing:border-box; display:none; padding:20px 24px; border-radius:24px; background:var(--panel); border:2px solid var(--edge); z-index:3; }
+#sub .who { display:flex; align-items:center; gap:14px; margin-bottom:8px; }
+#sub img { width:52px; height:52px; border-radius:50%; border:3px solid var(--brand); background:#E6E3EE; box-sizing:border-box; }
+#sub b { font-size:20px; } #sub small { display:block; color:var(--dim); font-size:18px; }
+#subline { font-size:22px; line-height:1.6; min-height:70px; }
+
+/* Phones */
+@media (max-width:700px) {
+  #top { top:12px; left:12px; right:12px; justify-content:flex-end; } #top .chip { display:none; }
+  #top .btns { width:100%; gap:12px; } .tbtn { padding:0 14px; font-size:16px; } #top .vr { margin-inline-start:auto; }
+  details.menu > div { inset-inline-end:auto; inset-inline-start:0; }
+  #nav { left:12px; right:12px; bottom:12px; align-items:flex-end; } #nav > div:first-child { flex-direction:column; }
+  .nbtn { font-size:16px; padding:0 16px; } #pad { grid-template-columns:repeat(3, 52px); grid-template-rows:repeat(2, 52px); } #pad .nbtn { min-width:52px; min-height:52px; }
+  #prompt { bottom:232px; width:calc(100% - 24px); } #talk { width:100%; padding:0 12px; font-size:19px; white-space:normal; }
+  #dialog { left:12px; right:12px; bottom:12px; width:auto; max-height:calc(100% - 84px); padding:18px; border-radius:24px; }
+  #dialog .who { gap:12px; margin-bottom:12px; padding-inline-end:88px; min-height:52px; } #dialog .who img { width:52px; height:52px; } #dialog .who b { font-size:19px; } #dialog .who small { font-size:14px; } #status { font-size:16px; }
+  #speaking { display:none; } #closeTalk { top:20px; inset-inline-end:18px; min-width:72px; padding:0 14px; font-size:16px; }
+  #line { font-size:18px; min-height:58px; } #you { font-size:16px; } #options button { font-size:17px; min-height:52px; padding:10px 16px; }
+  #start .card, .overlay .card { padding:28px 20px; } #start h1, .overlay h1 { font-size:23px; } #start p, .overlay p { font-size:18px; } #start p.hint, .overlay p.hint { font-size:16px; }
+  #start .card button, .overlay .card button, .overlay .card .row2 a { width:100%; font-size:20px; min-height:60px; } #start .row, .overlay .row2 { gap:12px; }
+  #sub { bottom:12px; padding:14px 16px; } #subline { font-size:18px; min-height:58px; } #sub b { font-size:18px; } #sub small { font-size:14px; }
+}

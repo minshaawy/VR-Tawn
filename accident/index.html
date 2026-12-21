@@ -6,71 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tawuniya Accident VR</title>
 <link href="../vendor/fonts/tajawal.css" rel="stylesheet">
-<style>
-  :root { --brand:#6B47F5; --brand-dark:#34295E; --teal:#3FB8C9; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#0E0C14; color:#fff; font-family:Tajawal, system-ui, sans-serif;
-               -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
-  canvas#view { display:block; width:100%; height:100%; touch-action:none; }
-  button, a.tbtn { font-family:Tajawal, system-ui, sans-serif; cursor:pointer; }
-  /* Top bar */
-  #top { position:fixed; top:20px; left:20px; right:20px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; gap:12px; }
-  #top .chip { pointer-events:auto; background:rgba(52,41,94,.9); border-radius:18px; padding:14px 22px; font-weight:800; font-size:24px; }
-  #top .btns { display:flex; gap:12px; pointer-events:auto; }
-  .tbtn { font-weight:800; font-size:24px; color:#fff; background:rgba(52,41,94,.9); border:2px solid rgba(255,255,255,.25); border-radius:18px; padding:16px 26px; min-height:68px; box-sizing:border-box; text-decoration:none; display:inline-flex; align-items:center; }
-  .tbtn.vr { background:var(--brand); border-color:transparent; }
-  .tbtn:hover { filter:brightness(1.2); }
-  /* Talk prompt */
-  #prompt { position:fixed; bottom:150px; left:50%; transform:translateX(-50%); display:none; }
-  #prompt button { font-weight:800; font-size:30px; color:#fff; background:var(--brand); border:3px solid rgba(255,255,255,.35); border-radius:24px; padding:22px 40px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
-  #prompt button:hover { filter:brightness(1.15); }
-  /* Dialogue card */
-  #dialog { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); width:min(980px, calc(100% - 40px)); display:none; max-height:calc(100% - 140px); overflow:auto;
-            background:rgba(22,18,34,.95); border:2px solid rgba(255,255,255,.14); border-radius:28px; padding:26px; box-sizing:border-box; box-shadow:0 18px 50px rgba(0,0,0,.5); }
-  #dialog .who { display:flex; align-items:center; gap:18px; margin-bottom:14px; padding-inline-end:150px; }
-  #dialog .who img { width:84px; height:84px; border-radius:50%; border:3px solid var(--brand); background:#fff; object-fit:cover; }
-  #dialog .who b { font-size:30px; }
-  #dialog .who small { display:block; opacity:.75; font-size:21px; }
-  #speaking { margin-inline-start:auto; display:flex; gap:5px; align-items:flex-end; height:30px; }
-  #speaking i { width:7px; background:var(--teal); border-radius:3px; height:6px; transition:height .1s; }
-  #line { font-size:30px; line-height:1.65; min-height:100px; }
-  #you { font-size:23px; color:#C8BEFF; margin-bottom:8px; display:none; }
-  #options { display:flex; flex-direction:column; gap:14px; margin-top:18px; }
-  #options button { font-weight:700; font-size:27px; line-height:1.4; text-align:start; color:#fff; background:rgba(107,71,245,.22);
-                    border:3px solid rgba(107,71,245,.75); border-radius:20px; padding:22px 26px; min-height:88px; }
-  #options button:hover, #options button:focus-visible { background:rgba(107,71,245,.6); border-color:#fff; }
-  #options .muted { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.25); }
-  #closeTalk { position:absolute; top:18px; left:18px; font-weight:800; font-size:22px; color:#fff; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.25); border-radius:16px; padding:12px 20px; }
-  #steps { display:flex; gap:8px; margin-top:18px; }
-  #steps i { flex:1; height:7px; border-radius:4px; background:rgba(255,255,255,.15); }
-  #steps i.on { background:var(--brand); }
-  /* Go-to + walk pad (browser mode: the Quest has no keyboard) */
-  #nav { position:fixed; bottom:24px; left:24px; right:24px; display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none; }
-  #nav > div { display:flex; gap:12px; pointer-events:auto; }
-  .nbtn { font-weight:800; font-size:24px; color:#fff; background:rgba(52,41,94,.92); border:2px solid rgba(255,255,255,.25); border-radius:20px; padding:18px 24px; min-width:96px; min-height:84px; }
-  .nbtn:hover { background:rgba(107,71,245,.75); }
-  .nbtn.go { background:rgba(63,184,201,.9); color:#0d1b2a; }
-  #pad { direction:ltr; display:grid !important; grid-template-columns:repeat(3, 96px); grid-template-rows:repeat(2, 84px); gap:10px !important; }
-  #pad .nbtn { padding:0; font-size:36px; }
-  body.talking #nav { display:none; }
-  /* Start card */
-  #start { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(14,12,20,.88); z-index:5; }
-  #start .card { background:#fff; color:var(--brand-dark); border-radius:32px; padding:44px 48px; max-width:720px; width:calc(100% - 40px); box-sizing:border-box; text-align:center; }
-  #start img { width:340px; max-width:80%; }
-  #start h1 { font-size:36px; margin:20px 0 10px; }
-  #start p { margin:8px 0; color:#555; font-size:24px; line-height:1.5; }
-  #start .row { display:flex; gap:16px; justify-content:center; margin-top:26px; flex-wrap:wrap; }
-  #start button { font-weight:800; font-size:30px; border:0; border-radius:22px; padding:24px 40px; min-width:260px; }
-  #go { background:var(--brand-dark); color:#fff; }
-  #goVR { background:var(--brand); color:#fff; }
-  #start button:disabled { opacity:.45; }
-  #status { font-size:20px; color:#888; margin-top:14px; direction:ltr; }
-  @media (max-width:700px) {
-    #top .chip { font-size:18px; padding:10px 14px; } .tbtn { font-size:18px; padding:10px 14px; min-height:52px; }
-    #pad { grid-template-columns:repeat(3, 70px); grid-template-rows:repeat(2, 64px); } .nbtn { min-height:64px; min-width:70px; font-size:18px; padding:10px 14px; }
-    #start .card { padding:28px 20px; } #start h1 { font-size:26px; } #start p { font-size:18px; } #start button { font-size:22px; min-width:200px; padding:18px 24px; }
-    #line { font-size:22px; } #options button { font-size:20px; padding:14px 18px; min-height:64px; }
-  }
-</style>
+<link href="../ui.css" rel="stylesheet">
+
 <script type="importmap">
 { "imports": {
   "three": "../vendor/three/three.module.js",
@@ -81,19 +18,25 @@
 <body>
 <canvas id="view"></canvas>
 <div id="top">
-  <div class="chip" id="where">موقع الحادث · Accident site</div>
+  <div class="chip" id="where" data-en="Accident site">موقع الحادث</div>
   <div class="btns">
-    <a class="tbtn" href="../">🏠 الرئيسية</a>
-    <a class="tbtn" href="../reception/" data-portal="0" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🏥 الاستقبال</a>
-    <a class="tbtn" href="../showroom/" data-portal="1" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🚘 معرض السيارات</a>
-    <a class="tbtn" href="../home2/" data-portal="2" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">👴 البيت</a>
+    <details class="menu"><summary class="tbtn" data-icon="menu"><span data-en="Scenes">المشاهد</span></summary>
+      <div>
+        <a href="../" data-en="Home">الرئيسية</a>
+        <a href="../reception/" data-portal="0" data-en="Hospital reception">استقبال المستشفى</a>
+        <a href="../showroom/" data-portal="1" data-en="Car showroom">معرض السيارات</a>
+        <a href="../home2/" data-portal="2" data-en="Abu Mohammed's home">بيت أبو محمد</a>
+        <a href="../business-welcome/" data-en="Tawuniya Business lounge">صالة تعاونية أعمال</a>
+        <a href="../carehub/" data-en="Care Hub clinic">عيادة كيرهب</a>
+        <a href="../journey/" data-en="Care Hub journey">رحلة كيرهب</a>
+      </div></details>
     <button class="tbtn" id="lang">English</button>
-    <button class="tbtn vr" id="vrTop">ادخل VR 🥽</button>
+    <button class="tbtn vr" id="vrTop" data-icon="vr"><span data-en="Enter VR">ادخل VR</span></button>
   </div>
 </div>
 <div id="prompt"><button id="talk"><span id="talkLabel"></span></button></div>
 <div id="dialog">
-  <button id="closeTalk">✕ إنهاء</button>
+  <button id="closeTalk" data-en="End">إنهاء</button>
   <div class="who">
     <img id="avatar" src="" alt="">
     <div><b id="docname"></b><small id="docrole"></small></div>
@@ -106,30 +49,32 @@
 </div>
 <div id="nav">
   <div>
-    <button class="nbtn go" data-goto="surveyor">🦺 روح لعبدالله</button>
+    <button class="nbtn go" data-goto="surveyor" data-en="Go to Abdullah">روح لعبدالله</button>
   </div>
   <div id="pad">
-    <button class="nbtn" data-hold="turnL">⟲</button><button class="nbtn" data-hold="fwd">▲</button><button class="nbtn" data-hold="turnR">⟳</button>
-    <span></span><button class="nbtn" data-hold="back">▼</button><span></span>
+    <button class="nbtn" data-hold="turnL" data-icon="left" aria-label="لف شمال"></button><button class="nbtn" data-hold="fwd" data-icon="up" aria-label="قدّام"></button><button class="nbtn" data-hold="turnR" data-icon="right" aria-label="لف يمين"></button>
+    <span></span><button class="nbtn" data-hold="back" data-icon="down" aria-label="ورا"></button><span></span>
   </div>
 </div>
 <div id="start"><div class="card">
   <img src="assets/branding/tawuniya_logo.png" alt="Tawuniya">
-  <h1>موقع الحادث · تأمين المركبات</h1>
-  <p>عبدالله معاين المطالبات وصل لموقع الحادث. كلّمه واختار أسئلتك عن نجم والمطالبة والمساعدة على الطريق.</p>
-  <p style="font-size:20px">في VR: امشي بالعصا الشمال · وجّه الليزر واضغط الـ Trigger للاختيار · A للتحدث</p>
+  <h1 data-en="Accident site · motor insurance">موقع الحادث · تأمين المركبات</h1>
+  <p data-en="Abdullah, the claims surveyor, is at the scene. Ask about Najm, your claim and roadside assistance.">عبدالله معاين المطالبات وصل لموقع الحادث. كلّمه واختار أسئلتك عن نجم والمطالبة والمساعدة على الطريق.</p>
+  <p class="hint" data-en="In VR: left stick walks · right stick turns and jumps · point and press to choose · A to talk · with hands: pinch and point at the floor to move">في VR: العصا الشمال للمشي · العصا اليمين للّف والقفز · وجّه الليزر واضغط للاختيار · A للتحدث · بيدك بدون يد تحكم: اقرص ووجّه للأرض عشان تنتقل</p>
   <div class="row">
-    <button id="goVR" disabled>ادخل VR 🥽</button>
-    <button id="go" disabled>ابدأ في المتصفح</button>
+    <button id="goVR" disabled data-icon="vr"><span data-en="Enter VR">ادخل VR</span></button>
+    <button id="go" disabled data-en="Start in the browser">ابدأ في المتصفح</button>
   </div>
-  <div id="status">Loading…</div>
+  <div id="status">جاري التحميل…</div>
 </div></div>
 
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { toCreasedNormals, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { addPortal, arrival } from '../portal.js';
+import { dialogUI, xrControls, pageLang, THEMES, WALK_SPEED, headOffset, shiftView } from '../ui.js';
 
 // Desert road accident site in metres: x right (along the road), y up, z towards the visitor.
 // Same layout as the Unreal map (Scripts/world_scenes.py build_accident): road centred on z=-6, shoulder z[0,2.5].
@@ -143,34 +88,48 @@ for (const c of CHARACTERS) c.data = await (await fetch(c.dialog)).json();
 await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal'), document.fonts.load('800 64px Tajawal')]).catch(() => {});
 
 // ---------------------------------------------------------------- renderer ---
+const HEADSET = /OculusBrowser|Quest|Pico|Wolvic/i.test(navigator.userAgent);
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMappingExposure = 1.05;
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
+renderer.xr.setFramebufferScaleFactor(1.2);   // sharper picture in the headset, paid for by dropping shadow maps
 
 const scene = new THREE.Scene();
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
-scene.environmentIntensity = 0.55;
-scene.fog = new THREE.Fog('#e9dcc6', 60, 260);
+const SUN = new THREE.Vector3(-0.72, 0.4, 0.57).normalize();   // late afternoon: low, from front left
+const HAZE = '#d9b79a';
+scene.fog = new THREE.Fog(HAZE, 45, 270);
 
-// Sky: vertical gradient on a big inverted sphere (no extra textures to download)
+// Sky: blue above, warm at the horizon, glow round the sun (no textures to download)
+const skyMat = ground => new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color('#4a72a8') }, mid: { value: new THREE.Color('#9fb2cc') }, low: { value: new THREE.Color('#efbd8c') },
+    haze: { value: new THREE.Color(HAZE) }, ground: { value: new THREE.Color(ground) }, sun: { value: SUN } },
+  vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `uniform vec3 top, mid, low, haze, ground, sun; varying vec3 vP;
+    void main(){ vec3 d = normalize(vP); float h = d.y, s = max(dot(d, sun), 0.0);
+      vec3 c = mix(low, mid, smoothstep(0.02, 0.2, h)); c = mix(c, top, smoothstep(0.16, 0.65, h));
+      c += vec3(0.5, 0.28, 0.1) * pow(s, 6.0) * (1.0 - smoothstep(0.0, 0.7, h)) + vec3(0.8, 0.6, 0.35) * pow(s, 350.0);
+      c = mix(haze, c, smoothstep(0.0, 0.07, h)); c = mix(c, ground, smoothstep(0.0, -0.08, h));
+      gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }`,
+});
 {
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color('#5d9ad8') }, mid: { value: new THREE.Color('#bcd6ee') }, bottom: { value: new THREE.Color('#efe2cb') } },
-    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top, mid, bottom; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(mid, top, pow(min(h*2.2,1.0),0.8)) : bottom; c = mix(bottom, c, smoothstep(-0.02, 0.06, h)); gl_FragColor = vec4(c,1.0); }',
-  }));
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), skyMat(HAZE));
   sky.renderOrder = -1; scene.add(sky);
+  // Ambient light and reflections from the same sky, with warm sand bounce from below
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), skyMat('#8f6a48')));
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(env, 0.02).texture; pmrem.dispose();
 }
-scene.add(new THREE.HemisphereLight('#cfe2f5', '#cdb48c', 0.9));
+const sun = new THREE.DirectionalLight('#ffcb94', 3.2);
+sun.position.copy(SUN).multiplyScalar(30); scene.add(sun);
 
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 700);
 const player = new THREE.Group();
@@ -189,41 +148,50 @@ function tex(name, repeat, srgb = true) {
   const t = texLoader.load(`assets/textures/${name}.jpg`);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(repeat[0], repeat[1]);
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  t.anisotropy = 8;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 const std = (color, roughness = 0.8, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+const lin = (r, g, b) => new THREE.Color(r, g, b);   // linear tint, may go over 1 to lift a dark or one-colour photo texture
 const M = {
-  sand: std('#e2cfac', 0.95, { map: tex('sand', [60, 60]), normalMap: tex('sand_normal', [60, 60], false) }),
-  dune: std('#dcc49b', 1),
-  asphalt: std('#ffffff', 0.85, { map: tex('asphalt', [100, 3]), normalMap: tex('asphalt_normal', [100, 3], false) }),
-  gravel: std('#cbbda3', 0.95, { map: tex('sand', [80, 1]) }),
-  white: std('#f2f2ee', 0.6), yellow: std('#e8b900', 0.6),
-  orange: std('#ff6a13', 0.55), stripe: std('#ffffff', 0.4, { emissive: '#ffffff', emissiveIntensity: 0.15 }),
-  red: std('#d1121b', 0.4, { emissive: '#7a0008', emissiveIntensity: 0.2 }),
-  steel: std('#9aa1a8', 0.35, { metalness: 0.9 }),
-  lamp: std('#fff6e0', 0.3, { emissive: '#fff1c8', emissiveIntensity: 0.4 }),
-  debris: std('#2a2a2a', 0.5), tailGlass: std('#9b0e12', 0.2),
+  sand: std(lin(0.8, 0.94, 1.6), 0.95, { map: tex('sand', [60, 60]), normalMap: tex('sand_normal', [60, 60], false), vertexColors: true, normalScale: new THREE.Vector2(0.5, 0.5) }),
+  dune: std('#cfae7c', 1),
+  asphalt: std(lin(2.4, 2.35, 2.4), 0.9, { map: tex('asphalt', [100, 3]), normalMap: tex('asphalt_normal', [100, 3], false), envMapIntensity: 0.8 }),
+  gravel: std(lin(0.55, 0.66, 1.2), 0.95, { map: tex('sand', [80, 1]) }),
+  white: std('#cfc8b8', 0.7), yellow: std('#c89a12', 0.7),
+  orange: std('#e8590c', 0.55), stripe: std('#e6e2da', 0.4),
+  red: std('#c01019', 0.4, { emissive: '#7a0008', emissiveIntensity: 0.25 }),
+  steel: std('#7d848c', 0.4, { metalness: 0.85 }),
+  lamp: std('#d8d2c2', 0.3),
+  debris: std('#242424', 0.5), tailGlass: std('#8a0c10', 0.2),
   signGreen: std('#0a6b3a', 0.5),
+  rock: std('#97806a', 1, { flatShading: true }),
+  shrub: std('#77703f', 1, { side: THREE.DoubleSide }),
 };
 
 // ------------------------------------------------------------------ helpers ---
 const colliders = [];   // axis-aligned boxes in XZ
-function box(w, h, d, mat, x, y, z, collide = true, cast = false) {
+function box(w, h, d, mat, x, y, z, collide = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z);
-  m.receiveShadow = true;
-  m.castShadow = cast;
   scene.add(m);
   if (collide && y - h / 2 < 1.7 && y + h / 2 > 0.3) colliders.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
   return m;
 }
 function plane(w, d, mat, x, y, z) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
-  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m);
   return m;
 }
+function many(geo, mat, matrices) {   // one draw call for repeats
+  const m = new THREE.InstancedMesh(geo, mat, matrices.length);
+  matrices.forEach((t, i) => m.setMatrixAt(i, t));
+  m.computeBoundingSphere(); scene.add(m);
+  return m;
+}
+const at = (x, y, z, ry = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z),
+  new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(sx, sy, sz));
 function canvasPlane(w, h, draw, px = 1024) {
   const cnv = document.createElement('canvas');
   cnv.width = px; cnv.height = Math.round(px * h / w);
@@ -236,58 +204,181 @@ function canvasPlane(w, h, draw, px = 1024) {
 }
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
 const logoImg = await loadImg('assets/branding/tawuniya_logo_white.png');
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ----------------------------------------------------------- painted shadows ---
+// No shadow maps: each object's outline is projected along the sun onto the ground, once, into one texture.
+const SH = { x0: -32, x1: 42, z0: -20, z1: 14, k: 27 };
+const shCanvas = document.createElement('canvas'); shCanvas.width = (SH.x1 - SH.x0) * SH.k; shCanvas.height = (SH.z1 - SH.z0) * SH.k;
+const sh = shCanvas.getContext('2d');
+const shTex = new THREE.CanvasTexture(shCanvas); shTex.anisotropy = 8;
+const toPx = (x, z) => [(x - SH.x0) * SH.k, (z - SH.z0) * SH.k];
+function soft(blur, alpha, draw) {   // blurred fill: the shape is drawn far off canvas and only its shadow lands
+  sh.save(); sh.shadowColor = `rgba(0,0,0,${alpha})`; sh.shadowBlur = blur; sh.shadowOffsetX = 5000; sh.translate(-5000, 0);
+  sh.fillStyle = sh.strokeStyle = '#000'; draw(); sh.restore(); shTex.needsUpdate = true;
+}
+const mask = document.createElement('canvas'); mask.width = shCanvas.width; mask.height = shCanvas.height;
+const mk = mask.getContext('2d');
+function castShadow(obj, blur = 8, alpha = 1) {
+  obj.updateMatrixWorld(true);
+  const v = new THREE.Vector3(), m = new THREE.Matrix4();
+  let tris = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const flush = () => { mk.fill(); mk.beginPath(); tris = 0; };   // small batches: one huge path takes seconds
+  mk.clearRect(0, 0, mask.width, mask.height); mk.beginPath();
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position, idx = o.geometry.index, n = idx ? idx.count : pos.count, p = new Float32Array(pos.count * 2);
+    for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) {
+      if (o.isInstancedMesh) { o.getMatrixAt(k, m); m.premultiply(o.matrixWorld); } else m.copy(o.matrixWorld);
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(m);
+        const t = Math.max(0, v.y) / SUN.y, [x, y] = toPx(v.x - SUN.x * t, v.z - SUN.z * t);
+        p[i * 2] = x; p[i * 2 + 1] = y;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      for (let i = 0; i < n; i += 3) {
+        const a = (idx ? idx.getX(i) : i) * 2, b = (idx ? idx.getX(i + 1) : i + 1) * 2, c = (idx ? idx.getX(i + 2) : i + 2) * 2;
+        const flip = (p[b] - p[a]) * (p[c + 1] - p[a + 1]) - (p[b + 1] - p[a + 1]) * (p[c] - p[a]) < 0;   // same winding, so overlaps add up
+        const u = flip ? c : b, w = flip ? b : c;
+        mk.moveTo(p[a], p[a + 1]); mk.lineTo(p[u], p[u + 1]); mk.lineTo(p[w], p[w + 1]); mk.closePath();
+        if (++tris > 400) flush();
+      }
+    }
+  });
+  flush();
+  x0 = Math.max(0, Math.floor(x0) - 2); y0 = Math.max(0, Math.floor(y0) - 2);
+  const w = Math.min(mask.width, Math.ceil(x1) + 2) - x0, h = Math.min(mask.height, Math.ceil(y1) + 2) - y0;
+  if (w > 0 && h > 0) soft(blur, alpha, () => sh.drawImage(mask, x0, y0, w, h, x0, y0, w, h));
+}
+function contact(x, z, w, d, angle = 0, blur = 12, alpha = 0.8) {   // darkness right under something
+  soft(blur, alpha, () => { const [cx, cy] = toPx(x, z); sh.translate(cx, cy); sh.rotate(angle); sh.beginPath(); sh.roundRect(-w * SH.k / 2, -d * SH.k / 2, w * SH.k, d * SH.k, Math.min(w, d) * SH.k * 0.45); sh.fill(); });
+}
+{
+  const m = plane(SH.x1 - SH.x0, SH.z1 - SH.z0, new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: 0.6, toneMapped: false }), (SH.x0 + SH.x1) / 2, 0.018, (SH.z0 + SH.z1) / 2);
+  // the canvas is black on transparent; tint it a cool violet like real sand shadows
+  m.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor = vec4(0.012, 0.007, 0.022, opacity * texture2D(map, vMapUv).a);'); };
+  m.renderOrder = 1;
+}
 
 // ------------------------------------------------------------------- layout ---
-// Desert floor, dunes on the horizon
-plane(500, 500, M.sand, 0, -0.03, 0);
-for (const [hx, hz, s] of [[-120, -160, 70], [60, -200, 90], [180, -150, 60], [-200, -120, 50], [-150, 140, 60], [120, 170, 80]]) {
-  const d = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), M.dune);
-  d.scale.set(s, s * 0.35, s * 0.6); d.position.set(hx, -s * 0.35 * 0.55, hz); scene.add(d);
+// Desert floor with broad patches of deeper and paler sand
+{
+  const geo = new THREE.PlaneGeometry(500, 500, 128, 128), pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
+  const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g);
+    return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+  const deep = new THREE.Color(0.66, 0.56, 0.5), pale = new THREE.Color(1.15, 1.12, 1.08), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), n = noise(x / 23 + 3, y / 11) * 0.6 + noise(x / 9, y / 6 + 7) * 0.4;
+    c.lerpColors(deep, pale, THREE.MathUtils.smoothstep(n, 0.25, 0.75)).toArray(col, i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, M.sand); m.rotation.x = -Math.PI / 2; m.position.y = -0.04; scene.add(m);
+}
+// Dunes on the horizon, each with a crest so the low sun splits it into light and shade
+{
+  const geo = new THREE.SphereGeometry(1, 32, 12), pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    pos.setY(i, y > 0 ? y * (0.55 + 0.45 * Math.max(0, 1 - Math.abs(z + Math.sin(x * 3) * 0.25) * 1.7)) : y);
+  }
+  geo.computeVertexNormals();
+  many(geo, M.dune, [[-120, -160, 70], [60, -200, 90], [180, -150, 60], [-200, -110, 55], [-20, -230, 70], [-150, 140, 60], [120, 170, 80], [220, 20, 70], [-230, 10, 75]]
+    .map(([x, z, s]) => at(x, -s * 0.06, z, x * 0.02, s, s * 0.2, s * 0.55)));
 }
 // Two-lane road across the view, lane markings, gravel shoulder
 plane(500, 12, M.asphalt, 0, 0.0, -6);
-for (const [side, mat] of [[-1, M.yellow], [1, M.white]]) plane(500, 0.18, mat, 0, 0.012, -6 + side * 5.6);
-for (let k = -30; k <= 30; k++) plane(3.0, 0.15, M.white, k * 8.0, 0.012, -6);
-plane(500, 2.5, M.gravel, 0, -0.005, 1.25);
+{
+  const flatGeo = (w, d) => new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2);
+  plane(500, 0.18, M.yellow, 0, 0.008, -11.6); plane(500, 0.18, M.white, 0, 0.008, -0.4);
+  many(flatGeo(3.0, 0.15), M.white, Array.from({ length: 41 }, (_, i) => at((i - 20) * 8, 0.008, -6)));
+}
+plane(500, 2.5, M.gravel, 0, -0.006, 1.25);
+// Wear painted over the road: tyre tracks, patches, cracks, the coupe's skid marks, sand blown over the edges, gravel
+{
+  const X0 = -40, X1 = 40, Z0 = -14, Z1 = 4, k = 25.6, w = (X1 - X0) * k, h = (Z1 - Z0) * k;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const X = x => (x - X0) * k, Z = z => (z - Z0) * k;
+  const band = (z, half, color) => { const gr = g.createLinearGradient(0, Z(z - half), 0, Z(z + half)); gr.addColorStop(0, color + '0)'); gr.addColorStop(0.5, color + '1)'); gr.addColorStop(1, color + '0)'); g.fillStyle = gr; g.fillRect(0, Z(z - half), w, half * 2 * k); };
+  g.globalAlpha = 0.34; for (const lane of [-3, -9]) for (const d of [-0.85, 0.85]) band(lane + d, 0.45, 'rgba(12,10,10,');
+  g.globalAlpha = 0.85; band(0, 0.55, 'rgba(170,135,98,'); band(-12, 0.8, 'rgba(170,135,98,'); g.globalAlpha = 1;
+  const dot = (x, z, rx, rz, color, a) => { g.globalAlpha = a; g.fillStyle = color; g.beginPath(); g.ellipse(X(x), Z(z), rx * k, rz * k, rnd() * 0.4 - 0.2, 0, 7); g.fill(); };
+  for (let i = 0; i < 70; i++) dot(X0 + rnd() * 80, -11.3 + rnd() * 10.6, 0.3 + rnd() * 1.6, 0.15 + rnd() * 0.5, rnd() > 0.5 ? '#0c0a0c' : '#8d847c', 0.06 + rnd() * 0.1);
+  for (let i = 0; i < 1500; i++) { const e = rnd() > 0.35 ? 0 : -12; dot(X0 + rnd() * 80, e + (rnd() - 0.5) * rnd() * 2.2, 0.05 + rnd() * 0.3, 0.03 + rnd() * 0.08, '#b4906a', 0.25 + rnd() * 0.4); }
+  for (let i = 0; i < 2600; i++) { const s = 0.012 + rnd() * 0.028; dot(X0 + rnd() * 80, rnd() * 2.8, s * 1.3, s, rnd() > 0.5 ? '#5a4a3c' : '#d8c2a2', 0.5); }
+  g.strokeStyle = '#0b090a'; g.lineCap = 'round';
+  for (let i = 0; i < 26; i++) { let x = X0 + rnd() * 80, z = -11 + rnd() * 10; g.globalAlpha = 0.4; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(x), Z(z)); for (let j = 0; j < 8; j++) { x += (rnd() - 0.3) * 0.5; z += (rnd() - 0.5) * 0.5; g.lineTo(X(x), Z(z)); } g.stroke(); }
+  for (const d of [-0.8, 0.8]) { g.lineWidth = 0.22 * k; const gr = g.createLinearGradient(X(6), 0, X(19), 0); gr.addColorStop(0, 'rgba(8,6,8,.75)'); gr.addColorStop(1, 'rgba(8,6,8,0)'); g.strokeStyle = gr; g.globalAlpha = 1;
+    g.beginPath(); g.moveTo(X(6), Z(-4 + d)); g.bezierCurveTo(X(10), Z(-3.4 + d), X(14), Z(-3 + d), X(19), Z(-3 + d)); g.stroke(); }
+  for (let i = 0; i < 12; i++) dot(0.4 + rnd() * 2.6, -4.6 + rnd() * 1.8, 0.04 + rnd() * 0.2, 0.03 + rnd() * 0.12, '#09070a', 0.45);   // spill under the crash
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  plane(X1 - X0, Z1 - Z0, std('#ffffff', 0.9, { map: t, transparent: true, depthWrite: false, envMapIntensity: 0.6 }), 0, 0.012, (Z0 + Z1) / 2).renderOrder = 0;
+}
+// Stones and dry shrubs, so the sand has scale
+{
+  const stones = [];
+  for (let i = 0; i < 260; i++) {
+    const x = -28 + rnd() * 58, z = i % 3 ? 2.9 + rnd() * 11 : -13.5 - rnd() * 14, s = 0.02 + rnd() ** 3 * 0.16;
+    if (Math.hypot(x - 0.8, z - 1.2) < 2 || Math.hypot(x, z - 8) < 2) continue;
+    stones.push(at(x, s * 0.2, z, rnd() * 6, s, s * 0.6, s * (0.7 + rnd() * 0.6)));
+  }
+  castShadow(many(new THREE.IcosahedronGeometry(1, 0), M.rock, stones), 3, 0.9);
+  const blades = [];
+  for (let i = 0; i < 46; i++) {
+    const a = rnd() * 6.3, r = rnd() * 0.3, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.2 + rnd() * 0.35;
+    blades.push(x - 0.02, 0, z, x + 0.02, 0, z, x * 2.4, h, z * 2.4);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3)); geo.computeVertexNormals();
+  const n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  const bushes = [];
+  for (let i = 0; i < 90; i++) {
+    const x = -30 + rnd() * 66, z = i % 3 ? -13.8 - rnd() * 22 : 3.5 + rnd() * 10, s = 0.6 + rnd() * 0.8;
+    if (z > 0 && x > -9 && x < 8) continue;
+    bushes.push(at(x, -0.03, z, rnd() * 6, s));
+  }
+  castShadow(many(geo, M.shrub, bushes), 5, 0.8);
+}
 
 // The accident: SUV rear-ended by a coupe, debris, hazard triangle, cones
-box(0.4, 0.02, 0.25, M.debris, 1.6, 0.02, -3.0, false);
-box(0.25, 0.02, 0.18, M.tailGlass, 1.2, 0.02, -3.6, false);
-box(0.18, 0.02, 0.12, M.tailGlass, 2.3, 0.02, -2.6, false);
+box(0.4, 0.02, 0.25, M.debris, 1.6, 0.024, -3.0, false);
+box(0.25, 0.02, 0.18, M.tailGlass, 1.2, 0.024, -3.6, false);
+box(0.18, 0.02, 0.12, M.tailGlass, 2.3, 0.024, -2.6, false);
 { // red warning triangle on a small stand
   const tri = new THREE.Group();
   const shape = new THREE.Shape(); const R = 0.32;
   shape.moveTo(-R, 0); shape.lineTo(R, 0); shape.lineTo(0, R * 1.6); shape.closePath();
   const hole = new THREE.Path(); const r = 0.2; hole.moveTo(-r, 0.06); hole.lineTo(r, 0.06); hole.lineTo(0, 0.06 + r * 1.6); hole.closePath();
   shape.holes.push(hole);
-  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.02, bevelEnabled: false }), M.red); m.castShadow = true;
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.02, bevelEnabled: false }), M.red);
   m.rotation.x = -0.2; tri.add(m);
   const foot = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.2), M.debris); foot.position.y = 0.01; tri.add(foot);
-  tri.position.set(9.5, 0.02, -4.0); tri.rotation.y = 0.15; scene.add(tri);
+  tri.position.set(9.5, 0.02, -4.0); tri.rotation.y = 0.15; scene.add(tri); castShadow(tri, 4);
 }
-const coneGeo = new THREE.ConeGeometry(0.17, 0.7, 20), bandGeo = new THREE.CylinderGeometry(0.105, 0.125, 0.09, 20), baseGeo = new THREE.BoxGeometry(0.36, 0.03, 0.36);
-for (let k = 0; k < 6; k++) {
-  const x = 7.0 + k * 1.4, z = -1.0 - k * 0.55;
-  const c = new THREE.Mesh(coneGeo, M.orange); c.position.set(x, 0.38, z); c.castShadow = true; scene.add(c);
-  const b = new THREE.Mesh(bandGeo, M.stripe); b.position.set(x, 0.42, z); scene.add(b);
-  const ba = new THREE.Mesh(baseGeo, M.orange); ba.position.set(x, 0.015, z); scene.add(ba);
+{
+  const cones = Array.from({ length: 6 }, (_, k) => [7.0 + k * 1.4, -1.0 - k * 0.55]);
+  const part = (geo, mat, y) => many(geo, mat, cones.map(([x, z]) => at(x, y, z)));
+  castShadow(part(new THREE.ConeGeometry(0.17, 0.7, 16), M.orange, 0.38), 4);
+  part(new THREE.CylinderGeometry(0.105, 0.125, 0.09, 16, 1, true), M.stripe, 0.42);
+  part(new THREE.BoxGeometry(0.36, 0.03, 0.36), M.orange, 0.025);
+  for (const [x, z] of cones) contact(x, z, 0.42, 0.42, 0, 8, 0.8);
 }
 // Street lights along the far edge
-for (const x of [-75, -45, -15, 15, 45, 75]) {
-  box(0.18, 9, 0.18, M.steel, x, 4.5, -12.8, true, true);
-  box(1.6, 0.12, 0.14, M.steel, x, 8.95, -12.8 + 0.7, false);
-  const arm = box(0.12, 0.12, 1.6, M.steel, x, 8.95, -12.0, false); arm.castShadow = true;
-  box(0.5, 0.12, 0.28, M.lamp, x, 8.86, -11.3, false);
+{
+  const XS = [-75, -45, -15, 15, 45, 75];
+  const part = (w, h, d, mat, y, z) => many(new THREE.BoxGeometry(w, h, d), mat, XS.map(x => at(x, y, z)));
+  const poles = part(0.18, 9, 0.18, M.steel, 4.5, -12.8);
+  part(0.12, 0.12, 1.7, M.steel, 8.95, -12.0); part(0.5, 0.12, 0.28, M.lamp, 8.86, -11.15);
+  castShadow(poles, 9, 0.9);
+  for (const x of XS) colliders.push({ x0: x - 0.09, x1: x + 0.09, z0: -12.89, z1: -12.71 });
 }
 // Road sign on the shoulder (green, Saudi style)
-box(0.12, 4.0, 0.12, M.steel, -12.8, 2.0, 1.6, true, true);
-box(0.12, 4.0, 0.12, M.steel, -9.2, 2.0, 1.6, true, true);
-box(4.2, 1.6, 0.08, M.signGreen, -11.0, 3.6, 1.6, false, true);
+for (const x of [-12.8, -9.2]) castShadow(box(0.12, 4.0, 0.12, M.steel, x, 2.0, 1.6), 7);
+castShadow(box(4.2, 1.6, 0.08, M.signGreen, -11.0, 3.6, 1.6, false), 9);
 {
   const s = canvasPlane(4.0, 1.45, (c, w, h) => {
     c.fillStyle = '#0a6b3a'; c.fillRect(0, 0, w, h);
-    c.strokeStyle = '#fff'; c.lineWidth = 10; c.strokeRect(14, 14, w - 28, h - 28);
-    c.fillStyle = '#fff'; c.textAlign = 'center';
+    c.strokeStyle = '#e8e6de'; c.lineWidth = 10; c.strokeRect(14, 14, w - 28, h - 28);
+    c.fillStyle = '#e8e6de'; c.textAlign = 'center';
     c.direction = 'rtl'; c.font = '800 120px Tajawal'; c.fillText('الرياض  ٤٢ كم', w / 2, h * 0.45);
     c.direction = 'ltr'; c.font = '700 96px Arial, sans-serif'; c.fillText('Riyadh  42 km', w / 2, h * 0.82);
   });
@@ -295,8 +386,7 @@ box(4.2, 1.6, 0.08, M.signGreen, -11.0, 3.6, 1.6, false, true);
 }
 // Tawuniya claims stand next to the surveyor
 {
-  box(0.08, 1.9, 0.08, M.steel, -5.4, 0.95, 2.2, true, true);
-  box(0.08, 1.9, 0.08, M.steel, -3.6, 0.95, 2.2, true, true);
+  for (const x of [-5.4, -3.6]) { castShadow(box(0.08, 1.9, 0.08, M.steel, x, 0.95, 2.2), 5); contact(x, 2.2, 0.2, 0.2, 0, 7); }
   const board = canvasPlane(2.0, 1.25, (c, w, h) => {
     c.fillStyle = '#34295E'; c.fillRect(0, 0, w, h); c.fillStyle = '#3FB8C9'; c.fillRect(0, 0, w, 22);
     c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = '#fff';
@@ -307,20 +397,14 @@ box(4.2, 1.6, 0.08, M.signGreen, -11.0, 3.6, 1.6, false, true);
     c.drawImage(logoImg, 50, h - 115, 85 * 295 / 88, 85);
   });
   board.position.set(-4.5, 1.35, 2.25); scene.add(board);
-  box(2.06, 1.31, 0.03, std('#2a2340', 0.6), -4.5, 1.35, 2.22, false, true);
+  castShadow(box(2.06, 1.31, 0.03, std('#2a2340', 0.6), -4.5, 1.35, 2.22, false), 6);
 }
-
-// Sun: low afternoon light, shadows only around the play area
-const sun = new THREE.DirectionalLight('#fff0d8', 2.4);
-sun.position.set(-14, 18, 12); sun.castShadow = true;
-sun.target.position.set(1, 0, -2); scene.add(sun.target);
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 60 });
-sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
-scene.add(sun);
 
 // ------------------------------------------------------------------ models ---
 const gltf = new GLTFLoader();
+const draco = new DRACOLoader().setDecoderPath('../vendor/three/libs/draco/gltf/');
+gltf.setDRACOLoader(draco);
+draco.preload();
 function fit(root, { len, height }) {
   const g = new THREE.Group(); g.add(root);
   g.updateMatrixWorld(true);
@@ -332,41 +416,72 @@ function fit(root, { len, height }) {
   return g;
 }
 // Car windows: solid black glass so the cabin can't be seen (window materials differ per model; headlight glass is left alone)
-const WINDOW_MAT = /^(WindowsTint|Window|Cam|glass)$/i;
-const blackGlass = new THREE.MeshPhysicalMaterial({ color: 0x050607, metalness: 0, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.04, side: THREE.DoubleSide });
-const tintWindows = o => { if (o.isMesh && WINDOW_MAT.test(o.material.name)) o.material = blackGlass; };
+const WINDOW_MAT = /^(WindowsTint|ChromeBlack_Windows|Window|Cam|glass)(\.\d+)?$/i;
+const blackGlass = new THREE.MeshPhysicalMaterial({ color: '#07080a', roughness: 0.3, specularIntensity: 0.15, side: THREE.DoubleSide, envMapIntensity: 0.3 });
+const carMats = new Map();
+function carMaterial(m) {
+  if (WINDOW_MAT.test(m.name)) return blackGlass;
+  if (!carMats.has(m)) {
+    let n = m;
+    if (HEADSET && m.isMeshPhysicalMaterial) { n = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(n, m); n.defines = { STANDARD: '' }; if (m.clearcoat) n.roughness *= 0.6; }
+    if (m.name === 'Polar_White') { n.color.set('#d6d8da'); n.envMapIntensity = 0.6; }   // white paint keeps its shape in the sun
+    carMats.set(m, n);
+  }
+  return carMats.get(m);
+}
 // Car: model turned so its long axis runs along the road (x), then yawed by `yaw` degrees.
 async function car(file, x, z, yaw, len, flip = false) {
   const res = await gltf.loadAsync(`assets/models/${file}.glb`);
-  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; tintWindows(o); } });
+  res.scene.traverse(o => {
+    if (!o.isMesh) return;
+    o.material = carMaterial(o.material);
+    o.geometry = mergeVertices(toCreasedNormals(o.geometry, Math.PI / 3));   // the file's normals made the dents read as shading errors
+  });
   const b = new THREE.Box3().setFromObject(res.scene), s = b.getSize(new THREE.Vector3());
   const inner = new THREE.Group(); inner.add(res.scene);
   inner.rotation.y = (s.z > s.x ? Math.PI / 2 : 0) + (flip ? Math.PI : 0);
   const holder = new THREE.Group();
   holder.add(fit(inner, { len }));
+  const wid = new THREE.Box3().setFromObject(holder).getSize(new THREE.Vector3()).z;
   holder.position.set(x, 0, z); holder.rotation.y = -yaw * Math.PI / 180;
+  await renderer.compileAsync(holder, camera, scene).catch(() => {});
   scene.add(holder);
   const bb = new THREE.Box3().setFromObject(holder);
   colliders.push({ x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z });
-  return holder;
+  castShadow(holder, 7);
+  contact(x, z, len * 0.93, wid * 0.92, yaw * Math.PI / 180, 22, 0.85);
+  contact(x, z, len * 0.72, wid * 0.7, yaw * Math.PI / 180, 10, 1);
 }
-async function palm(x, z, h, k) {
+async function palms(spots) {   // one download, one draw per material
   const res = await gltf.loadAsync('assets/models/palm.glb');
-  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; if (o.material.map) o.material.alphaTest = 0.4; } });
-  const holder = new THREE.Group(); holder.add(fit(res.scene, { height: h }));
-  holder.position.set(x, 0, z); holder.rotation.y = (k * 73) * Math.PI / 180;
-  scene.add(holder);
-  colliders.push({ x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3 });
+  const proto = fit(res.scene, { height: 8 }); proto.updateMatrixWorld(true);
+  proto.traverse(o => {
+    if (!o.isMesh) return;
+    o.material.envMapIntensity = 1.5;
+    if (o.material.map) { o.material.alphaTest = 0.4; o.material.transparent = false; o.material.depthWrite = true; }
+    many(o.geometry, o.material, spots.map(([x, z, h], k) => at(x, 0, z, k * 73 * Math.PI / 180, h / 8).multiply(o.matrixWorld)));
+  });
+  for (const [x, z, h] of spots) {   // trunk and a star of fronds, away from the sun
+    colliders.push({ x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3 });
+    contact(x, z, 0.8, 0.8, 0, 14, 0.7);
+    const t = h * 0.9 / SUN.y, [ax, ay] = toPx(x, z), [bx, by] = toPx(x - SUN.x * t, z - SUN.z * t);
+    soft(10, 0.85, () => {
+      sh.lineCap = 'round'; sh.lineWidth = 0.34 * SH.k; sh.beginPath(); sh.moveTo(ax, ay); sh.lineTo(bx, by); sh.stroke();
+      for (let i = 0; i < 9; i++) { const a = i * 0.7 + x; sh.save(); sh.translate(bx, by); sh.rotate(a); sh.beginPath(); sh.ellipse(1.5 * SH.k, 0, 1.6 * SH.k, 0.26 * SH.k, 0, 0, 7); sh.fill(); sh.restore(); }
+    });
+  }
 }
 // People (Meshy characters face +z already)
 async function loadCharacter(c) {
   const res = await gltf.loadAsync(c.model);
-  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  res.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.material.envMapIntensity = 1.1; } });
   c.group = new THREE.Group();
   c.group.add(fit(res.scene, { height: c.height }));
   c.group.position.set(c.pos[0], 0, c.pos[1]);
   c.group.rotation.y = c.baseYaw || 0;
   scene.add(c.group);
+  castShadow(c.group, 6);
+  contact(c.pos[0], c.pos[1], 0.6, 0.42, -(c.baseYaw || 0), 14, 0.9);
   colliders.push({ x0: c.pos[0] - 0.3, x1: c.pos[0] + 0.3, z0: c.pos[1] - 0.25, z1: c.pos[1] + 0.25 });
 }
 
@@ -416,7 +531,7 @@ function say(c, entry) {
     clearInterval(typing);
     const text = pick(entry);
     let i = 0;
-    lineEl.textContent = '';
+    lineEl.textContent = ''; lineEl.dataset.full = text;   // the VR panel shows the whole line at once
     typing = setInterval(() => { lineEl.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 28);
     if (audio) audio.pause();
     audio = new Audio(`${c.audio}/${entry.id}.${c.ext || 'mp3'}`);
@@ -484,7 +599,7 @@ document.getElementById('talk').onclick = () => { if (nearest) startDialog(neare
 addEventListener('keydown', e => { if (e.code === 'Escape' && talking) endDialog(); });
 
 const langBtn = document.getElementById('lang');
-function setLang(l) { LANG = l; langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; }
+function setLang(l) { LANG = l; pageLang(l); langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; }
 langBtn.onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
 
 // --------------------------------------------------------------- start / XR ---
@@ -501,20 +616,21 @@ async function enterVR() {
   }
   if (audioCtx) audioCtx.resume();
   xrSession = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
-  xrSession.addEventListener('end', () => { xrSession = null; vr.hideDialog(); });
+  xrSession.addEventListener('end', () => { xrSession = null; vr.hideDialog(); xr.stop(); });
   await renderer.xr.setSession(xrSession);
 }
 document.getElementById('vrTop').onclick = enterVR;
 const statusEl = document.getElementById('status'), goBtn = document.getElementById('go'), goVRBtn = document.getElementById('goVR');
-statusEl.textContent = 'Loading accident site…';
-await Promise.all([
-  ...CHARACTERS.map(loadCharacter),
-  car('suv', -1.4, -3.4, 4, 5.2, true),
-  car('coupe', 4.4, -4.2, 16, 4.8),
-  ...[[-18, 6], [-24, 9], [16, 7], [26, 5], [34, 10]].map(([x, z], k) => palm(x, z, 7.5 + (k % 3), k)),
-]).catch(e => console.warn('Some models failed', e));
-statusEl.textContent = '';
+// Start as soon as the road and the surveyor are in; the cars and palms follow behind the start card.
+statusEl.textContent = 'جاري تحميل الموقع…';
+await Promise.all(CHARACTERS.map(loadCharacter)).catch(e => console.warn('Surveyor failed', e));
 goBtn.disabled = goVRBtn.disabled = false;
+statusEl.textContent = 'جاري تحميل السيارات…';
+(async () => {
+  await Promise.all([car('suv', -1.4, -3.4, 4, 5.2, true), car('coupe', 4.4, -4.2, 16, 4.8)]).catch(e => console.warn('Cars failed', e));
+  statusEl.textContent = '';
+  await palms([[-18, 6], [-24, 9], [16, 7], [26, 5], [34, 10]].map(([x, z], k) => [x, z, 7.5 + (k % 3)])).catch(e => console.warn('Palms failed', e));
+})();
 function begin() {
   document.getElementById('start').style.display = 'none';
   audioCtx = audioCtx || new AudioContext();
@@ -550,171 +666,18 @@ for (const el of document.querySelectorAll('[data-goto]'))
 
 // ------------------------------------------------------------- VR panels ---
 // Inside the headset the DOM is invisible, so the dialogue is drawn on a canvas panel in front of you.
-// Answer buttons are big (~8 cm tall at arm's length) and you pick them with the controller laser + trigger.
+// Sizes, colours and controller behaviour are shared by all scenes: see ../ui.js.
 // The panel mirrors the DOM dialogue, so the dialogue logic itself is shared with the browser mode.
-const vr = (() => {
-  const W = 1200, H = 1300, PW = 0.82, PH = PW * H / W;
-  const cnv = document.createElement('canvas'); cnv.width = W; cnv.height = H;
-  const g = cnv.getContext('2d');
-  const tex = new THREE.CanvasTexture(cnv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, fog: false, depthTest: false }));
-  panel.visible = false; panel.renderOrder = 10; scene.add(panel);
-
-  const pc = document.createElement('canvas'); pc.width = 1140; pc.height = 240;
-  const pg = pc.getContext('2d');
-  const ptex = new THREE.CanvasTexture(pc); ptex.colorSpace = THREE.SRGBColorSpace;
-  const prompt = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.2), new THREE.MeshBasicMaterial({ map: ptex, transparent: true, toneMapped: false, fog: false }));
-  prompt.visible = false; prompt.renderOrder = 10; scene.add(prompt);
-
-  const avatars = {};
-  for (const c of CHARACTERS) { const i = new Image(); i.src = c.avatar; avatars[c.avatar] = i; }
-  let rects = [], sig = '', hover = -1, promptSig = '', lastDraw = 0;
-  const $ = id => document.getElementById(id);
-
-  function wrap(text, maxW) {
-    const words = text.split(/\s+/).filter(Boolean), lines = []; let cur = '';
-    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
-    if (cur) lines.push(cur);
-    return lines;
-  }
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-  function draw() {
-    const rtl = LANG === 'ar', P = 48, X = rtl ? W - P : P;
-    g.clearRect(0, 0, W, H);
-    g.fillStyle = 'rgba(22,18,34,0.96)'; rr(0, 0, W, H, 56); g.fill();
-    g.strokeStyle = 'rgba(107,71,245,0.8)'; g.lineWidth = 4; rr(2, 2, W - 4, H - 4, 54); g.stroke();
-    g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = rtl ? 'right' : 'left'; g.textBaseline = 'alphabetic';
-    rects = [];
-    const av = avatars[$('avatar').getAttribute('src')], AS = 120, ax = rtl ? W - P - AS : P;
-    g.save(); g.beginPath(); g.arc(ax + AS / 2, P + AS / 2, AS / 2, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.clip();
-    if (av && av.complete) g.drawImage(av, ax, P, AS, AS);
-    g.restore();
-    g.strokeStyle = '#6B47F5'; g.lineWidth = 6; g.beginPath(); g.arc(ax + AS / 2, P + AS / 2, AS / 2, 0, Math.PI * 2); g.stroke();
-    const tx = rtl ? W - P - AS - 28 : P + AS + 28;
-    g.fillStyle = '#fff'; g.font = '800 54px Tajawal'; g.fillText($('docname').textContent, tx, P + 62);
-    g.fillStyle = 'rgba(255,255,255,0.72)'; g.font = '500 34px Tajawal'; g.fillText($('docrole').textContent, tx, P + 110);
-    const cw = 170, ch = 88, cx = rtl ? P : W - P - cw, cy = P + 16;
-    g.fillStyle = hover === 99 ? 'rgba(220,60,70,0.9)' : 'rgba(255,255,255,0.1)'; rr(cx, cy, cw, ch, 26); g.fill();
-    g.save(); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 38px Tajawal'; g.fillText(rtl ? '✕ إنهاء' : '✕ End', cx + cw / 2, cy + 58); g.restore();
-    rects.push({ id: 99, x: cx, y: cy, w: cw, h: ch });
-    let y = P + AS + 40;
-    const you = $('you');
-    if (you.style.display !== 'none' && you.textContent) {
-      g.fillStyle = '#C8BEFF'; g.font = '600 36px Tajawal';
-      for (const l of wrap(you.textContent, W - 2 * P)) { y += 46; g.fillText(l, X, y); }
-      y += 14;
-    }
-    g.fillStyle = '#fff'; g.font = '500 46px Tajawal';
-    const top = y;
-    for (const l of wrap($('line').textContent, W - 2 * P)) { y += 68; g.fillText(l, X, y); }
-    y = Math.max(y, top + 68 * 3) + 34;
-    [...document.querySelectorAll('#options button')].forEach((btn, i) => {
-      g.font = '700 42px Tajawal';
-      const ls = wrap(btn.textContent, W - 2 * P - 60), bh = Math.max(116, 44 + ls.length * 56);
-      const muted = btn.classList.contains('muted'), hov = hover === i;
-      g.fillStyle = hov ? 'rgba(107,71,245,0.95)' : muted ? 'rgba(255,255,255,0.08)' : 'rgba(107,71,245,0.28)';
-      rr(P, y, W - 2 * P, bh, 30); g.fill();
-      g.strokeStyle = hov ? '#fff' : muted ? 'rgba(255,255,255,0.3)' : 'rgba(107,71,245,0.95)'; g.lineWidth = hov ? 6 : 4; g.stroke();
-      g.fillStyle = '#fff';
-      ls.forEach((l, k) => g.fillText(l, rtl ? W - P - 30 : P + 30, y + bh / 2 + 15 - (ls.length - 1) * 28 + k * 56));
-      rects.push({ id: i, x: P, y, w: W - 2 * P, h: bh, el: btn });
-      y += bh + 22;
-    });
-    const steps = [...document.querySelectorAll('#steps i')], sw = (W - 2 * P - 32) / 3;
-    steps.forEach((st, i) => { g.fillStyle = st.classList.contains('on') ? '#6B47F5' : 'rgba(255,255,255,0.15)'; rr(P + i * (sw + 16), H - P - 12, sw, 12, 6); g.fill(); });
-    tex.needsUpdate = true;
-  }
-  function drawPrompt(text) {
-    const w = pc.width, h = pc.height;
-    pg.clearRect(0, 0, w, h);
-    pg.fillStyle = hover === 50 ? '#8a6bff' : '#6B47F5'; pg.beginPath(); pg.roundRect(6, 6, w - 12, h - 12, 60); pg.fill();
-    pg.strokeStyle = 'rgba(255,255,255,0.6)'; pg.lineWidth = 6; pg.stroke();
-    pg.direction = LANG === 'ar' ? 'rtl' : 'ltr'; pg.textAlign = 'center'; pg.fillStyle = '#fff';
-    pg.font = '800 66px Tajawal'; pg.fillText(text, w / 2, 112);
-    pg.font = '500 40px Tajawal'; pg.fillStyle = 'rgba(255,255,255,0.85)';
-    pg.fillText(LANG === 'ar' ? 'وجّه الليزر واضغط Trigger · أو زر A' : 'Point & pull the trigger · or press A', w / 2, 186);
-    ptex.needsUpdate = true;
-  }
-  const eye = new THREE.Vector3();
-  function place(c) {
-    camera.getWorldPosition(eye);
-    const to = new THREE.Vector3(c.group.position.x - eye.x, 0, c.group.position.z - eye.z).normalize();
-    const right = new THREE.Vector3(-to.z, 0, to.x);
-    panel.position.copy(eye).addScaledVector(to, 0.85).addScaledVector(right, 0.12);
-    panel.position.y = eye.y - 0.5;
-    panel.lookAt(eye.x, panel.position.y + 0.25, eye.z);
-    panel.visible = true; sig = ''; hover = -1;
-  }
-  return {
-    panel, prompt,
-    hideDialog() { panel.visible = false; },
-    update(inXR, t) {
-      if (!inXR) { panel.visible = prompt.visible = false; return; }
-      if (talking) {
-        if (!panel.visible) place(talking);
-        const s2 = [LANG, $('docname').textContent, $('you').textContent, $('you').style.display, $('line').textContent,
-          ...[...document.querySelectorAll('#options button')].map(b => b.textContent),
-          ...[...document.querySelectorAll('#steps i')].map(i => i.className), hover].join('|');
-        if (s2 !== sig && t - lastDraw > 0.07) { sig = s2; lastDraw = t; draw(); }
-      } else panel.visible = false;
-      prompt.visible = !talking && !!nearest;
-      if (prompt.visible) {
-        const label = pick(nearest.prompt), ps = label + LANG + (hover === 50);
-        if (ps !== promptSig) { promptSig = ps; drawPrompt(label); }
-        camera.getWorldPosition(eye);
-        prompt.position.set(nearest.group.position.x, nearest.height + 0.38, nearest.group.position.z);
-        prompt.lookAt(eye.x, prompt.position.y, eye.z);
-      }
-    },
-    hit(h) {
-      if (h.object === prompt) return 50;
-      const px = h.uv.x * W, py = (1 - h.uv.y) * H;
-      const r = rects.find(r => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h);
-      return r ? r.id : null;
-    },
-    setHover(id) { hover = id ?? -1; },
-    press(id) {
-      if (id === 50) { if (nearest && !talking) startDialog(nearest); return; }
-      if (id === 99) { endDialog(); return; }
-      const r = rects.find(r => r.id === id);
-      if (r && r.el) { r.el.click(); sig = ''; }
-    },
-  };
-})();
-
-// Controllers: a laser from each hand, trigger = click
-const ray = new THREE.Raycaster(), rayMat = new THREE.Matrix4();
-const lasers = [0, 1].map(i => {
-  const ctl = renderer.xr.getController(i);
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]),
-    new THREE.LineBasicMaterial({ color: '#b9a8ff' }));
-  line.scale.z = 3; ctl.add(line);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-  dot.visible = false; scene.add(dot);
-  ctl.userData = { line, dot, target: null };
-  ctl.addEventListener('selectstart', () => { const tg = ctl.userData.target; if (tg?.go) tg.go(); else if (tg != null) vr.press(tg); });
-  player.add(ctl);
-  return ctl;
+const vr = dialogUI({ THREE, scene, camera, theme: THEMES.tawuniya, characters: CHARACTERS, lang: () => LANG, talking: () => talking, nearest: () => nearest, startDialog, endDialog });
+// Controllers and hands: laser + trigger or pinch, right stick turns in steps and teleports
+const xr = xrControls({
+  THREE, renderer, scene, rig: player, camera, color: THEMES.tawuniya.laser, collide, turn: a => { yaw += a; }, canMove: () => !talking,
+  targets: () => [...vr.targets, ...portals.flatMap(p => p.targets)],
+  resolve: h => h.object.userData.portal || vr.hit(h),
+  onHover: (tg, down) => { for (const p of portals) p.setHover(p === tg); vr.setHover(tg?.go ? null : tg, down); },
+  press: tg => tg.go ? tg.go() : vr.press(tg),
 });
-window.__accident = { player, CHARACTERS, startDialog, goTo, setYaw: v => { yaw = v; }, setPitch: v => { pitch = v; } };   // test hook
-function updateLasers() {
-  let hov = null;
-  const targets = [vr.panel, vr.prompt, ...portals.flatMap(p => p.targets)].filter(m => m.visible);
-  for (const ctl of lasers) {
-    const u = ctl.userData;
-    rayMat.identity().extractRotation(ctl.matrixWorld);
-    ray.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
-    ray.ray.direction.set(0, 0, -1).applyMatrix4(rayMat);
-    const hit = targets.length ? ray.intersectObjects(targets, false)[0] : null;
-    u.target = hit ? (hit.object.userData.portal || vr.hit(hit)) : null;
-    u.line.scale.z = hit ? hit.distance : 3;
-    u.line.visible = targets.length > 0;
-    u.dot.visible = !!hit; if (hit) u.dot.position.copy(hit.point);
-    if (u.target != null) hov = u.target;
-  }
-  for (const p of portals) p.setHover(hov === p);
-  vr.setHover(hov?.go ? null : hov);
-}
+window.__accident = { vr, xr, player, CHARACTERS, startDialog, goTo, setYaw: v => { yaw = v; }, setPitch: v => { pitch = v; } };   // test hook
 
 // ------------------------------------------------------------------- loop ---
 const clock3 = new THREE.Clock();
@@ -748,15 +711,15 @@ renderer.setAnimationLoop(() => {
   { const xs = renderer.xr.getSession();   // B ends the conversation in VR
     if (xs && talking) for (const src of xs.inputSources) if (src.handedness === 'right' && src.gamepad?.buttons[5]?.pressed) endDialog(); }
   player.rotation.y = yaw;
-  if (!inXR) camera.rotation.set(pitch, 0, 0, 'YXZ');
+  if (!inXR) { camera.rotation.set(pitch, 0, 0, 'YXZ'); shiftView(camera, !!talking, dt); } else if (camera.view?.enabled) camera.clearViewOffset();
   camera.getWorldDirection(dir); dir.y = 0; dir.normalize();
   const len = Math.hypot(mx, mz);
   if (len > 0.1) {
-    const speed = (keys.has('ShiftLeft') ? 3 : 1.6) * dt / Math.max(1, len);
+    const speed = (keys.has('ShiftLeft') ? 3 : inXR ? WALK_SPEED : 1.6) * dt / Math.max(1, len);
     let x = player.position.x + (dir.x * mz - dir.z * mx) * speed;
     let z = player.position.z + (dir.z * mz + dir.x * mx) * speed;
-    [x, z] = collide(x, z);
-    player.position.x = x; player.position.z = z;
+    const [hx, hz] = headOffset(camera, player); [x, z] = collide(x + hx, z + hz);
+    player.position.x = x - hx; player.position.z = z - hz;
   }
 
   // The surveyor faces the visitor when close, breathes, nods while speaking
@@ -793,7 +756,7 @@ renderer.setAnimationLoop(() => {
 
   vr.update(inXR, t);
   camera.getWorldPosition(tmp); for (const p of portals) p.update(t, tmp.x, tmp.z);
-  if (inXR) updateLasers();
+  if (inXR || vr.preview) xr.update(dt, len > 0.1);
   renderer.render(scene, camera);
 });
 </script>

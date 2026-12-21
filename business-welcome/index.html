@@ -12,12 +12,17 @@
   .page { position:relative; max-width:1700px; margin:0 auto; container-type:inline-size; }
   .page img { display:block; width:100%; height:auto; }
   .hot { position:absolute; display:block; }
-  /* Tawuniya logo goes back to the scenes home */
-  .home { left:calc(80 / 1700 * 100%); top:calc(28 / 5361 * 100%); width:calc(160 / 1700 * 100%); height:calc(56 / 5361 * 100%); }
+  /* Tawuniya logo goes back to the scenes home; never smaller than 48px */
+  .home { left:calc(80 / 1700 * 100%); width:max(48px, calc(160 / 1700 * 100cqw)); height:max(48px, calc(56 / 1700 * 100cqw));
+          top:max(0px, calc(56 / 1700 * 100cqw - max(24px, 28 / 1700 * 100cqw))); border-radius:8px; }
+  .home:hover { background:rgba(107,71,245,.12); }
+  .home:active { background:rgba(107,71,245,.24); }
+  .home:focus-visible { outline:3px solid #34295E; outline-offset:2px; }
   /* "Meet Tawuniya in VR" banner opens the Tawuniya Business lounge */
   .vr { left:calc(80 / 1700 * 100%); top:calc(781 / 5361 * 100%); width:calc(1540 / 1700 * 100%); height:calc(652 / 5361 * 100%);
         border-radius:calc(20 / 1700 * 100cqw); cursor:pointer; transition:box-shadow .25s, background .25s; }
   .vr:hover, .vr:focus-visible { box-shadow:0 0 0 calc(4 / 1700 * 100cqw) #6B47F5, 0 18px 48px rgba(49,46,82,.35); background:rgba(255,255,255,.04); outline:none; }
+  .vr:active { background:rgba(84,51,209,.18); }
   /* soft pulse around the "Start Your VR Experience" button */
   .vr .btn { position:absolute; left:calc(90 / 1540 * 100%); top:calc(448 / 652 * 100%); width:calc(225 / 1540 * 100%); height:calc(54 / 652 * 100%);
              border-radius:calc(8 / 1700 * 100cqw); animation:pulse 2.2s ease-out infinite; }

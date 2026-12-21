@@ -7,31 +7,40 @@
 <title>إعدادات الـ API</title>
 <style>
   @font-face { font-family: Tajawal; src: local("Tajawal"); }
-  :root { --brand:#6B47F5; --ink:#34295E; --muted:#6b6480; --ok:#1F9D6B; --err:#D9443B; --line:#d9d3ef; }
-  * { box-sizing: border-box; }
+  :root { --brand:#6B47F5; --brand-press:#5433D1; --ink:#34295E; --muted:#5E5876; --card:#F1EFF6; --ok:#12704B; --err:#AE2A22; --line:#8C84AC; --text:#F4F2FA; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
          background:#0E0C14 radial-gradient(900px 500px at 85% -10%, rgba(107,71,245,.35), transparent 60%);
          font-family:Tajawal, system-ui, sans-serif; color:var(--ink); }
-  .card { width:min(620px,100%); background:#fff; border-radius:28px; padding:34px 30px; }
+  .card { width:min(620px,100%); background:var(--card); border-radius:28px; padding:32px 24px; }
   h1 { margin:0 0 6px; font-size:28px; font-weight:800; }
-  .sub { margin:0 0 24px; color:var(--muted); font-size:17px; line-height:1.6; }
-  .status { display:flex; align-items:center; gap:10px; padding:14px 16px; border-radius:16px; background:#f5f2fd; font-size:17px; margin-bottom:22px; }
-  .dot { width:12px; height:12px; border-radius:50%; background:#bbb; flex:none; }
+  .sub { margin:0 0 24px; color:var(--muted); font-size:18px; line-height:1.6; }
+  .status { display:flex; align-items:center; gap:10px; padding:14px 16px; border-radius:16px; background:#E6E1F5; font-size:18px; margin-bottom:22px; }
+  .dot { width:12px; height:12px; border-radius:50%; background:#8C84AC; flex:none; }
   .dot.ok { background:var(--ok); } .dot.err { background:var(--err); }
-  label { display:block; font-weight:700; margin-bottom:8px; font-size:17px; }
-  input { width:100%; font:inherit; font-size:18px; direction:ltr; text-align:left; padding:14px 16px; border:3px solid var(--line); border-radius:16px; outline:none; }
-  input:focus { border-color:var(--brand); }
-  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
-  button { font:inherit; font-weight:800; font-size:18px; border:0; border-radius:16px; padding:13px 20px; cursor:pointer; }
-  .primary { background:var(--brand); color:#fff; flex:1; }
-  .ghost { background:#efeafd; color:var(--ink); }
-  .danger { background:#fdecea; color:var(--err); }
+  label { display:block; font-weight:700; margin-bottom:8px; font-size:18px; }
+  input { width:100%; min-height:60px; font:inherit; font-size:20px; direction:ltr; text-align:left; padding:12px 16px; border:3px solid var(--line); border-radius:16px; outline:none; background:#FAF9FD; color:var(--ink); }
+  input::placeholder { color:var(--muted); }
+  input:hover { border-color:var(--ink); }
+  input:focus { border-color:var(--brand); box-shadow:0 0 0 3px rgba(107,71,245,.3); }
+  .row { display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
+  button { font:inherit; font-weight:800; font-size:20px; min-height:60px; border:2px solid transparent; border-radius:16px; padding:8px 20px; cursor:pointer; touch-action:manipulation; }
+  button:focus-visible, a:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  .primary { background:var(--brand); color:var(--text); flex:1; }
+  .ghost { background:#E2DBFA; color:var(--ink); }
+  .danger { background:#F8DEDB; color:var(--err); }
+  button:enabled:hover { border-color:var(--ink); }
+  .primary:enabled:active { background:var(--brand-press); }
+  .ghost:enabled:active { background:#CDC2F6; }
+  .danger:enabled:active { background:#F1C6C1; }
   button:disabled { opacity:.5; cursor:default; }
-  .msg { min-height:26px; margin-top:16px; font-size:17px; line-height:1.6; white-space:pre-wrap; }
+  .msg { min-height:28px; margin-top:16px; font-size:18px; line-height:1.6; white-space:pre-wrap; }
   .msg.ok { color:var(--ok); } .msg.err { color:var(--err); }
-  .note { margin-top:22px; padding-top:18px; border-top:1px solid #eee; color:var(--muted); font-size:15px; line-height:1.7; }
-  code { direction:ltr; unicode-bidi:embed; background:#f3f1f8; padding:1px 6px; border-radius:6px; font-size:14px; }
-  a { color:var(--brand); }
+  .note { margin-top:22px; padding-top:18px; border-top:1px solid #D5D0E6; color:var(--muted); font-size:18px; line-height:1.7; }
+  code { direction:ltr; unicode-bidi:embed; background:#E6E1F5; padding:1px 6px; border-radius:6px; font-size:16px; overflow-wrap:anywhere; }
+  a { color:#4A2BC4; font-weight:700; overflow-wrap:anywhere; }
+  .note a { display:inline-flex; align-items:center; min-height:48px; }
+  a:hover { color:var(--ink); }
 </style>
 </head>
 <body>
@@ -91,13 +100,13 @@
     e.preventDefault();
     const key = $('key').value.trim();
     if (!key) return msg('الصق المفتاح الأول', 'err');
-    try { await call('POST', '/api/key', { key }); $('key').value = ''; msg('اتحفظ ✓ جرّب الاتصال دلوقتي', 'ok'); }
+    try { await call('POST', '/api/key', { key }); $('key').value = ''; msg('اتحفظ، جرّب الاتصال دلوقتي', 'ok'); }
     catch (err) { msg(err.message, 'err'); }
     refresh();
   });
   $('test').addEventListener('click', async () => {
     msg('بيكلّم Claude…');
-    try { const r = await call('POST', '/api/test'); msg(`شغّال ✓ (${r.model})\n${r.text}`, 'ok'); }
+    try { const r = await call('POST', '/api/test'); msg(`شغّال (${r.model})\n${r.text}`, 'ok'); }
     catch (err) { msg(err.message, 'err'); }
   });
   $('del').addEventListener('click', async () => {

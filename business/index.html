@@ -6,77 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tawuniya Business VR</title>
 <link href="../vendor/fonts/tajawal.css" rel="stylesheet">
+<link href="../ui.css" rel="stylesheet">
 <style>
-  :root { --brand:#6B47F5; --brand-dark:#34295E; --teal:#3FB8C9; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#0E0C14; color:#fff; font-family:Tajawal, system-ui, sans-serif;
-               -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
-  canvas#view { display:block; width:100%; height:100%; touch-action:none; }
-  button, a.tbtn { font-family:Tajawal, system-ui, sans-serif; cursor:pointer; }
-  /* Top bar */
-  #top { position:fixed; top:20px; left:20px; right:20px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; gap:12px; }
-  #top .chip { pointer-events:auto; background:rgba(52,41,94,.9); border-radius:18px; padding:14px 22px; font-weight:800; font-size:24px; }
-  #top .btns { display:flex; gap:12px; pointer-events:auto; }
-  .tbtn { font-weight:800; font-size:24px; color:#fff; background:rgba(52,41,94,.9); border:2px solid rgba(255,255,255,.25); border-radius:18px; padding:16px 26px; min-height:68px; box-sizing:border-box; text-decoration:none; display:inline-flex; align-items:center; }
-  .tbtn.vr { background:var(--brand); border-color:transparent; }
-  .tbtn:hover { filter:brightness(1.2); }
-  /* Talk prompt */
-  #prompt { position:fixed; bottom:150px; left:50%; transform:translateX(-50%); display:none; }
-  #prompt button { font-weight:800; font-size:30px; color:#fff; background:var(--brand); border:3px solid rgba(255,255,255,.35); border-radius:24px; padding:22px 40px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
-  #prompt button:hover { filter:brightness(1.15); }
-  /* Dialogue card */
-  #dialog { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); width:min(980px, calc(100% - 40px)); display:none; max-height:calc(100% - 140px); overflow:auto;
-            background:rgba(22,18,34,.95); border:2px solid rgba(255,255,255,.14); border-radius:28px; padding:26px; box-sizing:border-box; box-shadow:0 18px 50px rgba(0,0,0,.5); }
-  #dialog .who { display:flex; align-items:center; gap:18px; margin-bottom:14px; padding-inline-end:150px; }
-  #dialog .who img { width:84px; height:84px; border-radius:50%; border:3px solid var(--brand); background:#fff; object-fit:cover; }
-  #dialog .who b { font-size:30px; }
-  #dialog .who small { display:block; opacity:.75; font-size:21px; }
-  #speaking { margin-inline-start:auto; display:flex; gap:5px; align-items:flex-end; height:30px; }
-  #speaking i { width:7px; background:var(--teal); border-radius:3px; height:6px; transition:height .1s; }
-  #line { font-size:30px; line-height:1.65; min-height:100px; }
-  #you { font-size:23px; color:#C8BEFF; margin-bottom:8px; display:none; }
-  #options { display:flex; flex-direction:column; gap:14px; margin-top:18px; }
-  #options button { font-weight:700; font-size:27px; line-height:1.4; text-align:start; color:#fff; background:rgba(107,71,245,.22);
-                    border:3px solid rgba(107,71,245,.75); border-radius:20px; padding:22px 26px; min-height:88px; }
-  #options button:hover, #options button:focus-visible { background:rgba(107,71,245,.6); border-color:#fff; }
-  #options .muted { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.25); }
-  #closeTalk { position:absolute; top:18px; left:18px; font-weight:800; font-size:22px; color:#fff; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.25); border-radius:16px; padding:12px 20px; }
-  #steps { display:flex; gap:8px; margin-top:18px; }
-  #steps i { flex:1; height:7px; border-radius:4px; background:rgba(255,255,255,.15); }
-  #steps i.on { background:var(--brand); }
-  /* Go-to + walk pad (browser mode: the Quest has no keyboard) */
-  #nav { position:fixed; bottom:24px; left:24px; right:24px; display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none; }
-  #nav > div { display:flex; gap:12px; pointer-events:auto; }
-  .nbtn { font-weight:800; font-size:24px; color:#fff; background:rgba(52,41,94,.92); border:2px solid rgba(255,255,255,.25); border-radius:20px; padding:18px 24px; min-width:96px; min-height:84px; }
-  .nbtn:hover { background:rgba(107,71,245,.75); }
-  .nbtn.go { background:rgba(63,184,201,.9); color:#0d1b2a; }
-  #pad { direction:ltr; display:grid !important; grid-template-columns:repeat(3, 96px); grid-template-rows:repeat(2, 84px); gap:10px !important; }
-  #pad .nbtn { padding:0; font-size:36px; }
-  body.talking #nav { display:none; }
-  /* Start card */
-  #start { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(14,12,20,.88); z-index:5; }
-  #start .card { background:#fff; color:var(--brand-dark); border-radius:32px; padding:44px 48px; max-width:720px; width:calc(100% - 40px); box-sizing:border-box; text-align:center; }
-  #start img { width:200px; max-width:60%; }
-  #start h1 { font-size:36px; margin:20px 0 10px; }
-  #start p { margin:8px 0; color:#555; font-size:24px; line-height:1.5; }
-  #start .row { display:flex; gap:16px; justify-content:center; margin-top:26px; flex-wrap:wrap; }
-  #start button { font-weight:800; font-size:30px; border:0; border-radius:22px; padding:24px 40px; min-width:260px; }
-  #go { background:var(--brand-dark); color:#fff; }
-  #goVR { background:var(--brand); color:#fff; }
-  #start button:disabled { opacity:.45; }
-  #status { font-size:20px; color:#888; margin-top:14px; direction:ltr; }
-  /* Wide screens: dock the conversation on the right so Faisal and the portal screen stay in view */
-  @media (min-width:1000px) {
-    #dialog { left:auto; right:24px; bottom:24px; transform:none; width:min(600px, 38%); max-height:calc(100% - 130px); padding:22px; }
-    #dialog .who img { width:68px; height:68px; } #dialog .who b { font-size:26px; } #dialog .who small { font-size:18px; }
-    #line { font-size:24px; line-height:1.6; min-height:80px; } #you { font-size:20px; }
-    #options button { font-size:22px; padding:14px 20px; }
-  }
-  @media (max-width:700px) {
-    #top .chip { font-size:18px; padding:10px 14px; } .tbtn { font-size:18px; padding:10px 14px; min-height:52px; }
-    #pad { grid-template-columns:repeat(3, 70px); grid-template-rows:repeat(2, 64px); } .nbtn { min-height:64px; min-width:70px; font-size:18px; padding:10px 14px; }
-    #start .card { padding:28px 20px; } #start h1 { font-size:26px; } #start p { font-size:18px; } #start button { font-size:22px; min-width:200px; padding:18px 24px; }
-    #line { font-size:22px; } #options button { font-size:20px; padding:14px 18px; min-height:64px; }
-  }
+  #start .card > img { width:190px; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -88,18 +20,25 @@
 <body>
 <canvas id="view"></canvas>
 <div id="top">
-  <div class="chip" id="where">تعاونية أعمال · Tawuniya Business</div>
+  <div class="chip" id="where" data-en="Tawuniya Business">تعاونية أعمال</div>
   <div class="btns">
-    <a class="tbtn" href="../">🏠 الرئيسية</a>
-    <a class="tbtn" href="../showroom/" data-portal="0" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">🚘 معرض السيارات</a>
-    <a class="tbtn" href="../home2/" data-portal="1" style="text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box">👴 البيت</a>
+    <details class="menu"><summary class="tbtn" data-icon="menu"><span data-en="Scenes">المشاهد</span></summary>
+      <div>
+        <a href="../" data-en="Home">الرئيسية</a>
+        <a href="../showroom/" data-portal="0" data-en="Car showroom">معرض السيارات</a>
+        <a href="../home2/" data-portal="1" data-en="Abu Mohammed's home">بيت أبو محمد</a>
+        <a href="../reception/" data-en="Hospital reception">استقبال المستشفى</a>
+        <a href="../accident/" data-en="Accident site">موقع الحادث</a>
+        <a href="../carehub/" data-en="Care Hub clinic">عيادة كيرهب</a>
+        <a href="../journey/" data-en="Care Hub journey">رحلة كيرهب</a>
+      </div></details>
     <button class="tbtn" id="lang">English</button>
-    <button class="tbtn vr" id="vrTop">ادخل VR 🥽</button>
+    <button class="tbtn vr" id="vrTop" data-icon="vr"><span data-en="Enter VR">ادخل VR</span></button>
   </div>
 </div>
 <div id="prompt"><button id="talk"><span id="talkLabel"></span></button></div>
 <div id="dialog">
-  <button id="closeTalk">✕ إنهاء</button>
+  <button id="closeTalk" data-en="End">إنهاء</button>
   <div class="who">
     <img id="avatar" src="" alt="">
     <div><b id="docname"></b><small id="docrole"></small></div>
@@ -112,31 +51,31 @@
 </div>
 <div id="nav">
   <div>
-    <button class="nbtn go" data-goto="advisor">💼 روح لفيصل</button>
+    <button class="nbtn go" data-goto="advisor" data-en="Go to Faisal">روح لفيصل</button>
   </div>
   <div id="pad">
-    <button class="nbtn" data-hold="turnL">⟲</button><button class="nbtn" data-hold="fwd">▲</button><button class="nbtn" data-hold="turnR">⟳</button>
-    <span></span><button class="nbtn" data-hold="back">▼</button><span></span>
+    <button class="nbtn" data-hold="turnL" data-icon="left" aria-label="لف شمال"></button><button class="nbtn" data-hold="fwd" data-icon="up" aria-label="قدّام"></button><button class="nbtn" data-hold="turnR" data-icon="right" aria-label="لف يمين"></button>
+    <span></span><button class="nbtn" data-hold="back" data-icon="down" aria-label="ورا"></button><span></span>
   </div>
 </div>
 <div id="start"><div class="card">
   <img src="assets/branding/aamal_logo.svg" alt="Tawuniya A'amal">
-  <h1>تعاونية أعمال · تأمين الشركات</h1>
-  <p>ادخل صالة تعاونية أعمال، وخلّ فيصل يوريك على الشاشة كيف تدير تأمين شركتك كله: موظفينك، وأسطولك، ومطالباتك، وفواتيرك.</p>
-  <p style="font-size:20px">في VR: امشي بالعصا الشمال · وجّه الليزر واضغط الـ Trigger للاختيار · A للتحدث</p>
+  <h1 data-en="Tawuniya A'amal · business insurance">تعاونية أعمال · تأمين الشركات</h1>
+  <p data-en="Step into the Tawuniya A'amal lounge and let Faisal show you on screen how to manage your company's insurance: employees, fleet, claims and invoices.">ادخل صالة تعاونية أعمال، وخلّ فيصل يوريك على الشاشة كيف تدير تأمين شركتك كله: موظفينك، وأسطولك، ومطالباتك، وفواتيرك.</p>
+  <p class="hint" data-en="In VR: left stick walks · right stick turns and jumps · point and press to choose · A to talk · with hands: pinch and point at the floor to move">في VR: العصا الشمال للمشي · العصا اليمين للّف والقفز · وجّه الليزر واضغط للاختيار · A للتحدث · بيدك بدون يد تحكم: اقرص ووجّه للأرض عشان تنتقل</p>
   <div class="row">
-    <button id="goVR" disabled>ادخل VR 🥽</button>
-    <button id="go" disabled>ابدأ في المتصفح</button>
+    <button id="goVR" disabled data-icon="vr"><span data-en="Enter VR">ادخل VR</span></button>
+    <button id="go" disabled data-en="Start in the browser">ابدأ في المتصفح</button>
   </div>
-  <div id="status">Loading…</div>
+  <div id="status">جاري التحميل…</div>
 </div></div>
 
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { addPortal, arrival } from '../portal.js';
+import { dialogUI, xrControls, pageLang, THEMES, WALK_SPEED, headOffset, shiftView } from '../ui.js';
 
 // Tawuniya Business lounge in metres: x right, y up, z towards the entrance.
 // Room x[-4.5,5] z[-3,6]. The big wall screen shows the portal screen Faisal is talking about.
@@ -156,17 +95,25 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
+renderer.xr.setFramebufferScaleFactor(1.2);   // sharper picture in the headset, paid for by dropping shadow maps and point lights
 
 const scene = new THREE.Scene();
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
-scene.environmentIntensity = 0.7;
-scene.background = new THREE.Color('#e8dfd2');
-scene.add(new THREE.HemisphereLight('#fff4e6', '#8a7a68', 0.7));
+// Ambient light and reflections for the furniture and Faisal: a dim warm room with the sunset on the window side.
+// The architecture itself has its light painted in (no shadow maps, no point lights).
+{
+  const env = new THREE.Scene(), glow = (v, c = '#ffffff') => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(v) });
+  const add = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); env.add(o); };
+  const room = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 10), ['#b3a597', '#b3a597', '#bdb6ae', '#8a7a68', '#b3a597', '#a89a8c'].map(c => Object.assign(glow(0.75, c), { side: THREE.BackSide })));
+  room.position.y = 0.4; env.add(room);
+  add(0.05, 2.4, 8, glow(2.6, '#ffb478'), -4.9, 0.4, 0);
+  for (const x of [-1.6, 1.6]) add(0.25, 0.05, 7, glow(3, '#ffe6c8'), x, 2.35, 0);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(env, 0.03).texture; pmrem.dispose();
+}
+scene.background = new THREE.Color('#2a2420');
+const key = new THREE.DirectionalLight('#ffc592', 1.3); key.position.set(-6, 5, 5); scene.add(key);   // evening light from the window side
 
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 200);
 const player = new THREE.Group();
@@ -181,31 +128,25 @@ addEventListener('resize', () => {
 
 // ---------------------------------------------------------------- materials ---
 const std = (color, roughness = 0.8, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+const flat = (map, extra = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...extra });   // light is painted into the map
 const M = {
-  floor: std('#d9cfc2', 0.35),
-  rug: std('#6a5a8a', 1),
-  walnut: std('#6b4a2e', 0.6),
-  purple: std('#3a2366', 0.7),
-  wall: std('#efe9df', 0.9),
-  ceiling: std('#f4efe8', 0.9),
-  mullion: std('#222222', 0.4, { metalness: 0.6 }),
+  mullion: std('#1d1a1c', 0.4, { metalness: 0.6 }),
   bezel: std('#111111', 0.4),
+  glow: new THREE.MeshBasicMaterial({ color: '#f3d3a4', toneMapped: false }),
 };
 
 // ------------------------------------------------------------------ helpers ---
 const colliders = [];   // axis-aligned boxes in XZ
-function box(w, h, d, mat, x, y, z, collide = true, cast = false) {
+function box(w, h, d, mat, x, y, z, collide = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z);
-  m.receiveShadow = true;
-  m.castShadow = cast;
   scene.add(m);
   if (collide && y - h / 2 < 1.7 && y + h / 2 > 0.3) colliders.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
   return m;
 }
 function plane(w, d, mat, x, y, z) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
-  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m);
   return m;
 }
 function canvasPlane(w, h, draw, px = 1024) {
@@ -217,24 +158,57 @@ function canvasPlane(w, h, draw, px = 1024) {
   t.anisotropy = 8;
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
 }
+function paint(w, h, draw) {   // picture drawn in code, used as a texture
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function wash(c, x, y, rx, ry, rgb, a, mode = 'source-over') {   // soft ellipse of light or shade
+  c.save(); c.globalCompositeOperation = mode; c.translate(x, y); c.scale(rx, ry);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(0.5, `rgba(${rgb},${a * 0.6})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
+}
+function shade(c, x0, y0, x1, y1, rgb, a) {   // darkening that fades from one edge (wall and floor joins)
+  const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(0.35, `rgba(${rgb},${a * 0.35})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  c.fillStyle = g; c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+}
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const [logoImg, logoDark, aamalWhite] = await Promise.all([loadImg('assets/branding/tawuniya_logo_white.png'), loadImg('assets/branding/tawuniya_logo.png'), loadImg('assets/branding/aamal_logo_white.png')]);
 
-// A Riyadh skyline painted for the glass wall
+// Riyadh at sunset, painted for the glass wall: sky, three layers of towers fading into haze, lit windows
 function skyline() {
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
-  const sky = g.createLinearGradient(0, 0, 0, 1024);
-  sky.addColorStop(0, '#8fb8e0'); sky.addColorStop(0.55, '#f4d9b0'); sky.addColorStop(1, '#e9c79a');
-  g.fillStyle = sky; g.fillRect(0, 0, 2048, 1024);
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let layer = 0; layer < 2; layer++) for (let x = 0; x < 2048;) {
-    const w = 40 + rnd() * 90, h = (layer ? 160 : 90) + rnd() * (layer ? 380 : 220);
-    g.fillStyle = layer ? '#b49c86' : '#cdb79f'; g.fillRect(x, 1024 - h - (layer ? 0 : 60), w, h);
-    x += w + 6;
-  }
-  g.fillStyle = '#9d8b7a'; g.beginPath(); g.moveTo(1180, 1024); g.lineTo(1215, 240); g.quadraticCurveTo(1260, 140, 1305, 240); g.lineTo(1340, 1024); g.fill();
-  g.fillStyle = sky; g.beginPath(); g.moveTo(1228, 260); g.quadraticCurveTo(1260, 190, 1292, 260); g.lineTo(1285, 330); g.lineTo(1235, 330); g.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  return paint(2048, 728, (g, W, H) => {
+    const HOR = H * 0.66;
+    const sky = g.createLinearGradient(0, 0, 0, HOR);
+    sky.addColorStop(0, '#3f4a78'); sky.addColorStop(0.4, '#8a6c90'); sky.addColorStop(0.72, '#d6896e'); sky.addColorStop(1, '#efb47c');
+    g.fillStyle = sky; g.fillRect(0, 0, W, HOR);
+    wash(g, W * 0.34, HOR - 70, 520, 230, '255,196,128', 0.6);
+    g.fillStyle = '#ffdca8'; g.beginPath(); g.arc(W * 0.34, HOR - 66, 34, 0, 7); g.fill();
+    for (let i = 0; i < 14; i++) wash(g, rnd() * W, 40 + rnd() * HOR * 0.5, 120 + rnd() * 220, 8 + rnd() * 14, '255,190,160', 0.28);
+    const towers = (color, base, min, extra, lit) => {
+      for (let x = -20; x < W;) {
+        const w = 26 + rnd() * 70, h = min + rnd() ** 2 * extra;
+        g.fillStyle = color; g.fillRect(x, base - h, w, h + H);
+        if (rnd() > 0.7) g.fillRect(x + w * 0.3, base - h - 18, w * 0.4, 20);
+        if (lit) for (let y = base - h + 8; y < base - 6; y += 11) for (let wx = x + 5; wx < x + w - 7; wx += 10) if (rnd() < lit) { g.fillStyle = rnd() > 0.3 ? '#ffd08a' : '#cfe0ff'; g.fillRect(wx, y, 4, 5); }
+        x += w + rnd() * 14;
+      }
+    };
+    const haze = (y, h, a) => { const f = g.createLinearGradient(0, y - h, 0, y); f.addColorStop(0, 'rgba(222,150,118,0)'); f.addColorStop(1, `rgba(222,150,118,${a})`); g.fillStyle = f; g.fillRect(0, y - h, W, h); };
+    towers('#b57f7c', HOR, 18, 90, 0); haze(HOR + 10, 90, 0.7);
+    // Kingdom Centre (the open curve at the top) and Al Faisaliah (the needle with the globe)
+    const kx = W * 0.6; g.fillStyle = '#6f5270';
+    g.beginPath(); g.moveTo(kx - 58, H); g.lineTo(kx - 44, 150); g.lineTo(kx - 22, 118); g.bezierCurveTo(kx - 16, 260, kx + 16, 260, kx + 22, 118); g.lineTo(kx + 44, 150); g.lineTo(kx + 58, H); g.fill();
+    g.fillRect(kx - 30, 122, 60, 5);
+    const fx = W * 0.8;
+    g.beginPath(); g.moveTo(fx - 36, H); g.lineTo(fx - 3, 170); g.lineTo(fx + 3, 170); g.lineTo(fx + 36, H); g.fill(); g.fillRect(fx - 1, 130, 2, 44);
+    g.fillStyle = '#ffd9a0'; g.beginPath(); g.arc(fx, 236, 13, 0, 7); g.fill();
+    towers('#7a586c', HOR + 40, 24, 130, 0.1); haze(HOR + 50, 70, 0.5);
+    g.fillStyle = '#3d3042'; g.fillRect(0, HOR + 60, W, H);
+    towers('#43344a', HOR + 110, 20, 110, 0.14);
+    for (let i = 0; i < 1400; i++) { const y = HOR + 100 + rnd() ** 1.5 * (H - HOR - 100); g.fillStyle = rnd() > 0.25 ? 'rgba(255,196,122,.8)' : 'rgba(255,255,255,.6)'; g.fillRect(rnd() * W, y, 3, 2); }
+    shade(g, 0, H, 0, HOR, '18,12,22', 0.5);
+  });
 }
 
 // ------------------------------------------------------------- portal screen ---
@@ -463,26 +437,108 @@ portal.show('dash');
 
 // ------------------------------------------------------------------- layout ---
 const RH = 3.2, X0 = -4.5, X1 = 5.0, Z0 = -3.0, Z1 = 6.0, RW = X1 - X0, RD = Z1 - Z0, XC = (X0 + X1) / 2, ZC = (Z0 + Z1) / 2;
-plane(RW, RD, M.floor, XC, 0, ZC);
-plane(4.2, 3.0, M.rug, 0.3, 0.004, 0.4);
-box(RW, RH, 0.12, M.walnut, XC, RH / 2, Z0);                                    // walnut back wall
-box(5.4, 2.2, 0.05, M.purple, 0.9, 1.75, Z0 + 0.08, false);                      // purple inset behind the screen
-{ const cove = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.04), new THREE.MeshBasicMaterial({ color: '#ffd9a0' })); cove.position.set(0.9, 0.66, Z0 + 0.11); scene.add(cove); }
-box(0.12, RH, RD, M.wall, X1, RH / 2, ZC);
-box(RW, RH, 0.12, M.wall, XC, RH / 2, Z1);
-{ const c = plane(RW, RD, M.ceiling, XC, RH, ZC); c.rotation.x = Math.PI / 2; }
+const SUN = { x: -0.85, y: 0.34, z: 0.3 };   // low sun behind the glass, for the patches on the floor
+
+// Floor: oak planks, the rug, evening sun through the panes, a soft pool over the seating. One texture, one draw.
+const FK = 210, FX = x => (x - X0) * FK, FZ = z => (z - Z0) * FK;
+const floorTex = paint(RW * FK, RD * FK, (c, w, h) => {
+  const pw = 0.19 * FK;
+  for (let x = 0; x < w; x += pw) for (let y = -rnd() * 400; y < h;) {
+    const len = (0.9 + rnd() * 1.4) * FK, t = rnd();
+    c.fillStyle = `rgb(${130 + t * 22 | 0},${109 + t * 19 | 0},${90 + t * 16 | 0})`; c.fillRect(x, y, pw, len);
+    c.fillStyle = 'rgba(70,48,32,.14)'; for (let i = 0; i < 5; i++) c.fillRect(x + rnd() * pw, y, 1 + rnd() * 3, len);
+    c.fillStyle = 'rgba(40,28,20,.45)'; c.fillRect(x, y, 1.5, len); c.fillRect(x, y + len - 1.5, pw, 1.5);
+    y += len;
+  }
+  // rug: woven noise and a double border
+  const rx = FX(0.3 - 2.1), rz = FZ(0.4 - 1.5), rw = 4.2 * FK, rh = 3.0 * FK;
+  c.save(); c.shadowColor = 'rgba(20,12,14,.55)'; c.shadowBlur = 22; c.fillStyle = '#514264'; c.fillRect(rx, rz, rw, rh); c.restore();
+  for (let i = 0; i < 26000; i++) { c.fillStyle = rnd() > 0.5 ? 'rgba(255,240,230,.09)' : 'rgba(20,10,35,.13)'; c.fillRect(rx + rnd() * rw, rz + rnd() * rh, 2 + rnd() * 7, 2); }
+  for (const [m, t, col] of [[0.1, 0.045, '#b7a58c'], [0.21, 0.015, '#b7a58c'], [0.27, 0.08, '#463859']]) { c.strokeStyle = col; c.lineWidth = t * FK; c.strokeRect(rx + m * FK, rz + m * FK, rw - 2 * m * FK, rh - 2 * m * FK); }
+  // sunset patches, one per pane
+  c.save(); c.globalCompositeOperation = 'lighter'; c.filter = 'blur(9px)';
+  const on = (y, z) => [FX(X0 - SUN.x / SUN.y * y), FZ(z - SUN.z / SUN.y * y)];
+  for (let i = 0; i < 5; i++) {
+    const a = Z0 + RD * i / 5 + 0.1, b = Z0 + RD * (i + 1) / 5 - 0.1;
+    const g = c.createLinearGradient(FX(X0), 0, FX(X0 + 5.4), 0); g.addColorStop(0, 'rgba(190,104,40,.6)'); g.addColorStop(1, 'rgba(140,70,26,.2)'); c.fillStyle = g;
+    c.beginPath(); c.moveTo(...on(0.12, a)); c.lineTo(...on(0.12, b)); c.lineTo(...on(2.6, b)); c.lineTo(...on(2.6, a)); c.closePath(); c.fill();
+  }
+  c.restore();
+  wash(c, FX(-0.6), FZ(0.8), 3.0 * FK, 2.6 * FK, '255,214,160', 0.16, 'lighter');   // pool over the seating
+  wash(c, FX(0.9), FZ(Z0 + 0.5), 2.6 * FK, 1.1 * FK, '190,170,255', 0.1, 'lighter');   // spill from the screen
+  shade(c, 0, 0, 0, 1.1 * FK, '22,14,12', 0.55); shade(c, w, 0, w - 1.0 * FK, 0, '22,14,12', 0.5); shade(c, 0, h, 0, h - 1.0 * FK, '22,14,12', 0.5); shade(c, 0, 0, 0.45 * FK, 0, '22,14,12', 0.45);
+});
+plane(RW, RD, flat(floorTex), XC, 0, ZC);
+function contact(x, z, hx, hz, a = 0.48, blur = 40) {   // soft contact shadow under an object, painted into the floor
+  const c = floorTex.image.getContext('2d');
+  c.save(); c.shadowColor = `rgba(26,22,32,${a})`; c.shadowBlur = blur; c.shadowOffsetX = 6000;
+  c.beginPath(); c.roundRect(FX(x - hx) - 6000, FZ(z - hz), 2 * hx * FK, 2 * hz * FK, Math.min(hx, hz) * FK * 0.6); c.fill(); c.restore();
+  floorTex.needsUpdate = true;
+}
+
+// Back wall: walnut slats washed from above
+box(RW, RH, 0.12, flat(paint(2048, 690, (c, w, h) => {
+  const k = w / RW;
+  c.fillStyle = '#2e1f16'; c.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 0.13 * k) {
+    const t = rnd(); c.fillStyle = `rgb(${114 + t * 18 | 0},${81 + t * 13 | 0},${55 + t * 10 | 0})`; c.fillRect(x, 0, 0.105 * k, h);
+    c.fillStyle = 'rgba(40,24,12,.2)'; for (let i = 0; i < 4; i++) c.fillRect(x + rnd() * 0.1 * k, 0, 1 + rnd() * 2, h);
+    c.fillStyle = 'rgba(255,214,170,.16)'; c.fillRect(x, 0, 2, h);
+  }
+  for (const x of [-3.7, -2.5, 4.3]) wash(c, (x - X0) * k, 0, 0.9 * k, h * 0.85, '255,206,150', 0.34, 'lighter');
+  shade(c, 0, h, 0, h * 0.55, '24,14,10', 0.6); shade(c, 0, 0, w * 0.09, 0, '24,14,10', 0.5); shade(c, w, 0, w * 0.93, 0, '24,14,10', 0.45);
+})), XC, RH / 2, Z0);
+// Purple inset behind the screen, lit by the screen and the cove under it
+{
+  const inset = box(5.4, 2.2, 0.05, flat(paint(1024, 420, (c, w, h) => {
+    c.fillStyle = '#33234f'; c.fillRect(0, 0, w, h);
+    wash(c, w / 2, h * 0.47, w * 0.52, h * 0.82, '150,120,235', 0.5);
+    wash(c, w / 2, h, w * 0.55, h * 0.3, '255,190,130', 0.45, 'lighter');
+    shade(c, 0, 0, 0, h * 0.3, '14,8,26', 0.55);
+  })), 0.9, 1.75, Z0 + 0.08, false);
+  const cove = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.035), M.glow); cove.position.set(0.9, 0.66, Z0 + 0.11); scene.add(cove);
+}
+// Right and front walls: warm plaster panels with light washing down
+const plaster = (len, washes, dim) => flat(paint(2048, 690, (c, w, h) => {
+  c.fillStyle = dim ? '#a89684' : '#bcab98'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) { c.fillStyle = rnd() > 0.5 ? 'rgba(255,245,230,.05)' : 'rgba(70,50,35,.05)'; c.fillRect(rnd() * w, rnd() * h, 3 + rnd() * 16, 2 + rnd() * 4); }
+  for (let i = 0; i < washes; i++) wash(c, (i + 0.5) * w / washes, 0, w / washes * 0.42, h * 0.9, '255,220,175', 0.5);
+  for (let i = 1; i < washes; i++) { c.fillStyle = 'rgba(60,42,30,.35)'; c.fillRect(i * w / washes - 1.5, 0, 3, h); c.fillStyle = 'rgba(255,240,220,.2)'; c.fillRect(i * w / washes + 1.5, 0, 2, h); }
+  shade(c, 0, h, 0, h * 0.5, '40,28,24', 0.5); shade(c, 0, 0, 0, h * 0.08, '40,28,24', 0.35); shade(c, 0, 0, w * 0.1, 0, '40,28,24', 0.4); shade(c, w, 0, w * 0.9, 0, '40,28,24', 0.4);
+  c.fillStyle = '#3a2a20'; c.fillRect(0, h * 0.965, w, h * 0.035);
+}));
+box(0.12, RH, RD, plaster(RD, 4), X1, RH / 2, ZC);
+box(RW, RH, 0.12, plaster(RW, 4, true), XC, RH / 2, Z1);
+// Ceiling: calm plaster, a dark edge, warm downlights and a slot of light by the windows
+{
+  const DOTS = [[-2.4, -1.8], [-0.7, -1.8], [1.0, -1.8], [2.7, -1.8], [-2.4, 2.6], [2.7, 2.6], [-0.7, 4.6], [1.0, 4.6], [3.8, 0.4]];
+  const c = plane(RW, RD, flat(paint(1024, 970, (g, w, h) => {
+    const X = x => (x - X0) / RW * w, Y = z => h - (z - Z0) / RD * h, k = w / RW;
+    g.fillStyle = '#a19990'; g.fillRect(0, 0, w, h);
+    wash(g, X(0.3), Y(0.6), 2.6 * k, 2.4 * k, '255,226,190', 0.3);
+    for (const [x, z] of DOTS) { wash(g, X(x), Y(z), 0.5 * k, 0.5 * k, '255,226,190', 0.3); g.fillStyle = '#4a3f36'; g.beginPath(); g.arc(X(x), Y(z), 0.085 * k, 0, 7); g.fill(); g.fillStyle = '#ffe3b4'; g.beginPath(); g.arc(X(x), Y(z), 0.055 * k, 0, 7); g.fill(); }
+    wash(g, X(X0 + 0.3), Y(ZC), 1.2 * k, 5 * k, '255,176,112', 0.4);
+    shade(g, 0, 0, 0, 1.0 * k, '40,30,24', 0.45); shade(g, 0, h, 0, h - 1.0 * k, '40,30,24', 0.45); shade(g, w, 0, w - 1.0 * k, 0, '40,30,24', 0.45);
+  })), XC, RH, ZC); c.rotation.x = Math.PI / 2;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.022, 8, 64), M.glow); ring.rotation.x = Math.PI / 2; ring.position.set(0.4, 2.82, 0.6); scene.add(ring);   // pendant over the table
+  const rods = new THREE.InstancedMesh(new THREE.BoxGeometry(0.008, RH - 2.82, 0.008), M.mullion, 3), m4 = new THREE.Matrix4();
+  for (let i = 0; i < 3; i++) rods.setMatrixAt(i, m4.makeTranslation(0.4 + Math.cos(i * 2.1) * 0.62, (RH + 2.82) / 2, 0.6 + Math.sin(i * 2.1) * 0.62));
+  rods.computeBoundingSphere(); scene.add(rods);
+}
 // Glass wall with the city on the left
 {
-  const p = new THREE.Mesh(new THREE.PlaneGeometry(RD, RH), new THREE.MeshBasicMaterial({ map: skyline(), toneMapped: false }));
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(RD, RH), flat(skyline()));
   p.position.set(X0, RH / 2, ZC); p.rotation.y = Math.PI / 2; scene.add(p);
-  for (let i = 0; i <= 5; i++) box(0.07, RH, 0.07, M.mullion, X0 + 0.04, RH / 2, Z0 + RD * i / 5, false);
-  box(0.1, 0.06, RD, M.mullion, X0 + 0.04, 0.03, ZC, false);
+  const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M.mullion, 8), m4 = new THREE.Matrix4();
+  for (let i = 0; i <= 5; i++) bars.setMatrixAt(i, m4.makeScale(0.07, RH, 0.07).setPosition(X0 + 0.04, RH / 2, Z0 + RD * i / 5));
+  [0.04, RH - 0.06].forEach((y, i) => bars.setMatrixAt(6 + i, m4.makeScale(0.1, 0.1, RD).setPosition(X0 + 0.04, y, ZC)));
+  bars.computeBoundingSphere(); scene.add(bars);
   colliders.push({ x0: X0 - 1, x1: X0 + 0.1, z0: Z0, z1: Z1 });
 }
 // The big portal screen on the purple inset
 const SCREEN_W = 3.4, SCREEN_H = SCREEN_W * 9 / 16;
 box(SCREEN_W + 0.08, SCREEN_H + 0.08, 0.05, M.bezel, 0.9, 1.8, Z0 + 0.14, false);
-const wallScreen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_W, SCREEN_H), new THREE.MeshBasicMaterial({ map: portal.tex, toneMapped: false }));
+const wallScreen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_W, SCREEN_H), new THREE.MeshBasicMaterial({ map: portal.tex, color: '#dedce6', toneMapped: false }));   // a touch under white: readable, not glaring
 wallScreen.position.set(0.9, 1.8, Z0 + 0.17); scene.add(wallScreen);
 // "Tawuniya Business" sign on the walnut wall
 {
@@ -493,15 +549,6 @@ wallScreen.position.set(0.9, 1.8, Z0 + 0.17); scene.add(wallScreen);
   }, 1308);
   sign.position.set(4.3, 2.55, Z0 + 0.12); scene.add(sign);
 }
-// Lights: late-afternoon sun through the glass, warm fill inside
-const sun = new THREE.DirectionalLight('#ffe2b8', 2.0);
-sun.position.set(-8, 5, 2); sun.castShadow = true;
-sun.target.position.set(0, 0, 0); scene.add(sun.target);
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 });
-sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
-scene.add(sun);
-for (const [x, z] of [[0.5, -0.5], [0.5, 3.5]]) { const p = new THREE.PointLight('#fff1dd', 4, 7, 2); p.position.set(x, RH - 0.3, z); scene.add(p); }
 
 // ------------------------------------------------------------------ models ---
 const gltf = new GLTFLoader();
@@ -517,23 +564,33 @@ function fit(root, { len, height }) {
 }
 const draco = new DRACOLoader().setDecoderPath('../vendor/three/libs/draco/gltf/');
 gltf.setDRACOLoader(draco);
-// Furniture: file, x, z, rotation (deg), size, collider half-size
-async function prop(file, x, z, deg, size, hx, hz) {
+draco.preload();
+// Furniture: one download per file, a copy at each spot [x, z, rotation (deg), size, collider half-size]
+async function prop(file, spots, tint, gloss = 0.7) {
   const res = await gltf.loadAsync(`assets/models/${file}.glb`);
-  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  const holder = new THREE.Group(); holder.add(fit(res.scene, size));
-  holder.position.set(x, 0, z); holder.rotation.y = deg * Math.PI / 180; scene.add(holder);
-  if (hx) colliders.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz });
+  res.scene.traverse(o => { if (o.isMesh) { o.material.color.set(tint); o.material.envMapIntensity = gloss; } });
+  for (const [x, z, deg, size, hx, hz] of spots) {
+    const holder = new THREE.Group(); holder.add(fit(res.scene.clone(), size));
+    holder.position.set(x, 0, z); holder.rotation.y = deg * Math.PI / 180;
+    await renderer.compileAsync(holder, camera, scene).catch(() => {});
+    scene.add(holder);
+    if (hx) colliders.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz });
+    const b = new THREE.Box3().setFromObject(holder), s = b.getSize(new THREE.Vector3()), m = b.getCenter(new THREE.Vector3());
+    if (file === 'plant') contact(m.x, m.z, 0.22, 0.22, 0.5, 45);
+    else if (file === 'coffee_table') { contact(m.x, m.z, s.x * 0.42, s.z * 0.42, 0.42, 50); contact(m.x, m.z, s.x * 0.25, s.z * 0.25, 0.3, 30); }
+    else { contact(m.x, m.z, s.x * 0.5, s.z * 0.5, 0.55, 55); contact(m.x, m.z, s.x * 0.4, s.z * 0.45, 0.6, 22); }
+  }
 }
 // People (generated characters face +z)
 async function loadCharacter(c) {
   const res = await gltf.loadAsync(c.model);
-  res.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  res.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.material.envMapIntensity = 0.85; } });
   c.group = new THREE.Group();
   c.group.add(fit(res.scene, { height: c.height }));
   c.group.position.set(c.pos[0], 0, c.pos[1]);
   c.group.rotation.y = c.baseYaw || 0;
   scene.add(c.group);
+  contact(c.pos[0], c.pos[1], 0.24, 0.18, 0.62, 40);
   colliders.push({ x0: c.pos[0] - 0.3, x1: c.pos[0] + 0.3, z0: c.pos[1] - 0.25, z1: c.pos[1] + 0.25 });
 }
 
@@ -583,7 +640,7 @@ function say(c, entry) {
     clearInterval(typing);
     const text = pick(entry);
     let i = 0;
-    lineEl.textContent = '';
+    lineEl.textContent = ''; lineEl.dataset.full = text;   // the VR panel shows the whole line at once
     typing = setInterval(() => { lineEl.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 28);
     if (entry.screen) portal.show(entry.screen);
     if (audio) audio.pause();
@@ -652,7 +709,7 @@ document.getElementById('talk').onclick = () => { if (nearest) startDialog(neare
 addEventListener('keydown', e => { if (e.code === 'Escape' && talking) endDialog(); });
 
 const langBtn = document.getElementById('lang');
-function setLang(l) { LANG = l; langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; }
+function setLang(l) { LANG = l; pageLang(l); langBtn.textContent = l === 'ar' ? 'English' : 'عربي'; }
 langBtn.onclick = () => setLang(LANG === 'ar' ? 'en' : 'ar');
 
 // --------------------------------------------------------------- start / XR ---
@@ -669,22 +726,21 @@ async function enterVR() {
   }
   if (audioCtx) audioCtx.resume();
   xrSession = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
-  xrSession.addEventListener('end', () => { xrSession = null; vr.hideDialog(); });
+  xrSession.addEventListener('end', () => { xrSession = null; vr.hideDialog(); xr.stop(); });
   await renderer.xr.setSession(xrSession);
 }
 document.getElementById('vrTop').onclick = enterVR;
 const statusEl = document.getElementById('status'), goBtn = document.getElementById('go'), goVRBtn = document.getElementById('goVR');
-statusEl.textContent = 'Loading lounge…';
-await Promise.all([
-  ...CHARACTERS.map(loadCharacter),
-  prop('sofa', -2.9, 1.2, 90, { len: 2.4 }, 0.5, 1.2),
-  prop('coffee_table', 0.4, 0.6, 0, { len: 1.0 }, 0.5, 0.5),
-  prop('plant', 4.4, -2.5, 0, { height: 1.7 }, 0.35, 0.35),
-  prop('plant', -3.8, -2.5, 0, { height: 1.5 }, 0.35, 0.35),
-  prop('plant', 4.4, 5.4, 0, { height: 1.4 }, 0.35, 0.35),
-]).catch(e => console.warn('Some models failed', e));
-statusEl.textContent = '';
+// Start as soon as the room and Faisal are in; the furniture follows behind the start card.
+statusEl.textContent = 'جاري تحميل الصالة…';
+await Promise.all(CHARACTERS.map(loadCharacter)).catch(e => console.warn('Advisor failed', e));
 goBtn.disabled = goVRBtn.disabled = false;
+statusEl.textContent = 'جاري تحميل الأثاث…';
+Promise.all([
+  prop('sofa', [[-2.9, 1.2, 90, { len: 2.4 }, 0.5, 1.2]], '#e6dbcd', 1),
+  prop('coffee_table', [[0.4, 0.6, 0, { len: 1.0 }, 0.5, 0.5]], '#d2c6b8', 1),
+  prop('plant', [[4.4, -2.5, 0, { height: 1.7 }, 0.35, 0.35], [-3.8, -2.5, 140, { height: 1.5 }, 0.35, 0.35], [4.4, 5.4, 250, { height: 1.4 }, 0.35, 0.35]], '#d8d0c4'),
+]).catch(e => console.warn('Some models failed', e)).then(() => { statusEl.textContent = ''; });
 function begin() {
   document.getElementById('start').style.display = 'none';
   audioCtx = audioCtx || new AudioContext();
@@ -720,171 +776,18 @@ for (const el of document.querySelectorAll('[data-goto]'))
 
 // ------------------------------------------------------------- VR panels ---
 // Inside the headset the DOM is invisible, so the dialogue is drawn on a canvas panel in front of you.
-// Answer buttons are big (~8 cm tall at arm's length) and you pick them with the controller laser + trigger.
+// Sizes, colours and controller behaviour are shared by all scenes: see ../ui.js.
 // The panel mirrors the DOM dialogue, so the dialogue logic itself is shared with the browser mode.
-const vr = (() => {
-  const W = 1200, H = 1300, PW = 0.82, PH = PW * H / W;
-  const cnv = document.createElement('canvas'); cnv.width = W; cnv.height = H;
-  const g = cnv.getContext('2d');
-  const tex = new THREE.CanvasTexture(cnv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, fog: false, depthTest: false }));
-  panel.visible = false; panel.renderOrder = 10; scene.add(panel);
-
-  const pc = document.createElement('canvas'); pc.width = 1140; pc.height = 240;
-  const pg = pc.getContext('2d');
-  const ptex = new THREE.CanvasTexture(pc); ptex.colorSpace = THREE.SRGBColorSpace;
-  const prompt = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.2), new THREE.MeshBasicMaterial({ map: ptex, transparent: true, toneMapped: false, fog: false }));
-  prompt.visible = false; prompt.renderOrder = 10; scene.add(prompt);
-
-  const avatars = {};
-  for (const c of CHARACTERS) { const i = new Image(); i.src = c.avatar; avatars[c.avatar] = i; }
-  let rects = [], sig = '', hover = -1, promptSig = '', lastDraw = 0;
-  const $ = id => document.getElementById(id);
-
-  function wrap(text, maxW) {
-    const words = text.split(/\s+/).filter(Boolean), lines = []; let cur = '';
-    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
-    if (cur) lines.push(cur);
-    return lines;
-  }
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-  function draw() {
-    const rtl = LANG === 'ar', P = 48, X = rtl ? W - P : P;
-    g.clearRect(0, 0, W, H);
-    g.fillStyle = 'rgba(22,18,34,0.96)'; rr(0, 0, W, H, 56); g.fill();
-    g.strokeStyle = 'rgba(107,71,245,0.8)'; g.lineWidth = 4; rr(2, 2, W - 4, H - 4, 54); g.stroke();
-    g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = rtl ? 'right' : 'left'; g.textBaseline = 'alphabetic';
-    rects = [];
-    const av = avatars[$('avatar').getAttribute('src')], AS = 120, ax = rtl ? W - P - AS : P;
-    g.save(); g.beginPath(); g.arc(ax + AS / 2, P + AS / 2, AS / 2, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.clip();
-    if (av && av.complete) g.drawImage(av, ax, P, AS, AS);
-    g.restore();
-    g.strokeStyle = '#6B47F5'; g.lineWidth = 6; g.beginPath(); g.arc(ax + AS / 2, P + AS / 2, AS / 2, 0, Math.PI * 2); g.stroke();
-    const tx = rtl ? W - P - AS - 28 : P + AS + 28;
-    g.fillStyle = '#fff'; g.font = '800 54px Tajawal'; g.fillText($('docname').textContent, tx, P + 62);
-    g.fillStyle = 'rgba(255,255,255,0.72)'; g.font = '500 34px Tajawal'; g.fillText($('docrole').textContent, tx, P + 110);
-    const cw = 170, ch = 88, cx = rtl ? P : W - P - cw, cy = P + 16;
-    g.fillStyle = hover === 99 ? 'rgba(220,60,70,0.9)' : 'rgba(255,255,255,0.1)'; rr(cx, cy, cw, ch, 26); g.fill();
-    g.save(); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 38px Tajawal'; g.fillText(rtl ? '✕ إنهاء' : '✕ End', cx + cw / 2, cy + 58); g.restore();
-    rects.push({ id: 99, x: cx, y: cy, w: cw, h: ch });
-    let y = P + AS + 40;
-    const you = $('you');
-    if (you.style.display !== 'none' && you.textContent) {
-      g.fillStyle = '#C8BEFF'; g.font = '600 36px Tajawal';
-      for (const l of wrap(you.textContent, W - 2 * P)) { y += 46; g.fillText(l, X, y); }
-      y += 14;
-    }
-    g.fillStyle = '#fff'; g.font = '500 46px Tajawal';
-    const top = y;
-    for (const l of wrap($('line').textContent, W - 2 * P)) { y += 68; g.fillText(l, X, y); }
-    y = Math.max(y, top + 68 * 3) + 34;
-    [...document.querySelectorAll('#options button')].forEach((btn, i) => {
-      g.font = '700 42px Tajawal';
-      const ls = wrap(btn.textContent, W - 2 * P - 60), bh = Math.max(116, 44 + ls.length * 56);
-      const muted = btn.classList.contains('muted'), hov = hover === i;
-      g.fillStyle = hov ? 'rgba(107,71,245,0.95)' : muted ? 'rgba(255,255,255,0.08)' : 'rgba(107,71,245,0.28)';
-      rr(P, y, W - 2 * P, bh, 30); g.fill();
-      g.strokeStyle = hov ? '#fff' : muted ? 'rgba(255,255,255,0.3)' : 'rgba(107,71,245,0.95)'; g.lineWidth = hov ? 6 : 4; g.stroke();
-      g.fillStyle = '#fff';
-      ls.forEach((l, k) => g.fillText(l, rtl ? W - P - 30 : P + 30, y + bh / 2 + 15 - (ls.length - 1) * 28 + k * 56));
-      rects.push({ id: i, x: P, y, w: W - 2 * P, h: bh, el: btn });
-      y += bh + 22;
-    });
-    const steps = [...document.querySelectorAll('#steps i')], sw = (W - 2 * P - 16 * (steps.length - 1)) / steps.length;
-    steps.forEach((st, i) => { g.fillStyle = st.classList.contains('on') ? '#6B47F5' : 'rgba(255,255,255,0.15)'; rr(P + i * (sw + 16), H - P - 12, sw, 12, 6); g.fill(); });
-    tex.needsUpdate = true;
-  }
-  function drawPrompt(text) {
-    const w = pc.width, h = pc.height;
-    pg.clearRect(0, 0, w, h);
-    pg.fillStyle = hover === 50 ? '#8a6bff' : '#6B47F5'; pg.beginPath(); pg.roundRect(6, 6, w - 12, h - 12, 60); pg.fill();
-    pg.strokeStyle = 'rgba(255,255,255,0.6)'; pg.lineWidth = 6; pg.stroke();
-    pg.direction = LANG === 'ar' ? 'rtl' : 'ltr'; pg.textAlign = 'center'; pg.fillStyle = '#fff';
-    pg.font = '800 66px Tajawal'; pg.fillText(text, w / 2, 112);
-    pg.font = '500 40px Tajawal'; pg.fillStyle = 'rgba(255,255,255,0.85)';
-    pg.fillText(LANG === 'ar' ? 'وجّه الليزر واضغط Trigger · أو زر A' : 'Point & pull the trigger · or press A', w / 2, 186);
-    ptex.needsUpdate = true;
-  }
-  const eye = new THREE.Vector3();
-  function place(c) {
-    camera.getWorldPosition(eye);
-    const to = new THREE.Vector3(c.group.position.x - eye.x, 0, c.group.position.z - eye.z).normalize();
-    const right = new THREE.Vector3(-to.z, 0, to.x);
-    panel.position.copy(eye).addScaledVector(to, 0.85).addScaledVector(right, 0.12);
-    panel.position.y = eye.y - 0.5;
-    panel.lookAt(eye.x, panel.position.y + 0.25, eye.z);
-    panel.visible = true; sig = ''; hover = -1;
-  }
-  return {
-    panel, prompt,
-    hideDialog() { panel.visible = false; },
-    update(inXR, t) {
-      if (!inXR) { panel.visible = prompt.visible = false; return; }
-      if (talking) {
-        if (!panel.visible) place(talking);
-        const s2 = [LANG, $('docname').textContent, $('you').textContent, $('you').style.display, $('line').textContent,
-          ...[...document.querySelectorAll('#options button')].map(b => b.textContent),
-          ...[...document.querySelectorAll('#steps i')].map(i => i.className), hover].join('|');
-        if (s2 !== sig && t - lastDraw > 0.07) { sig = s2; lastDraw = t; draw(); }
-      } else panel.visible = false;
-      prompt.visible = !talking && !!nearest;
-      if (prompt.visible) {
-        const label = pick(nearest.prompt), ps = label + LANG + (hover === 50);
-        if (ps !== promptSig) { promptSig = ps; drawPrompt(label); }
-        camera.getWorldPosition(eye);
-        prompt.position.set(nearest.group.position.x, nearest.height + 0.38, nearest.group.position.z);
-        prompt.lookAt(eye.x, prompt.position.y, eye.z);
-      }
-    },
-    hit(h) {
-      if (h.object === prompt) return 50;
-      const px = h.uv.x * W, py = (1 - h.uv.y) * H;
-      const r = rects.find(r => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h);
-      return r ? r.id : null;
-    },
-    setHover(id) { hover = id ?? -1; },
-    press(id) {
-      if (id === 50) { if (nearest && !talking) startDialog(nearest); return; }
-      if (id === 99) { endDialog(); return; }
-      const r = rects.find(r => r.id === id);
-      if (r && r.el) { r.el.click(); sig = ''; }
-    },
-  };
-})();
-
-// Controllers: a laser from each hand, trigger = click
-const ray = new THREE.Raycaster(), rayMat = new THREE.Matrix4();
-const lasers = [0, 1].map(i => {
-  const ctl = renderer.xr.getController(i);
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]),
-    new THREE.LineBasicMaterial({ color: '#b9a8ff' }));
-  line.scale.z = 3; ctl.add(line);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-  dot.visible = false; scene.add(dot);
-  ctl.userData = { line, dot, target: null };
-  ctl.addEventListener('selectstart', () => { const tg = ctl.userData.target; if (tg?.go) tg.go(); else if (tg != null) vr.press(tg); });
-  player.add(ctl);
-  return ctl;
+const vr = dialogUI({ THREE, scene, camera, theme: THEMES.tawuniya, characters: CHARACTERS, lang: () => LANG, talking: () => talking, nearest: () => nearest, startDialog, endDialog });
+// Controllers and hands: laser + trigger or pinch, right stick turns in steps and teleports
+const xr = xrControls({
+  THREE, renderer, scene, rig: player, camera, color: THEMES.tawuniya.laser, collide, turn: a => { yaw += a; }, canMove: () => !talking,
+  targets: () => [...vr.targets, ...portals.flatMap(p => p.targets)],
+  resolve: h => h.object.userData.portal || vr.hit(h),
+  onHover: (tg, down) => { for (const p of portals) p.setHover(p === tg); vr.setHover(tg?.go ? null : tg, down); },
+  press: tg => tg.go ? tg.go() : vr.press(tg),
 });
-window.__business = { portal, player, CHARACTERS, startDialog, goTo, setYaw: v => { yaw = v; }, setPitch: v => { pitch = v; } };   // test hook
-function updateLasers() {
-  let hov = null;
-  const targets = [vr.panel, vr.prompt, ...portals.flatMap(p => p.targets)].filter(m => m.visible);
-  for (const ctl of lasers) {
-    const u = ctl.userData;
-    rayMat.identity().extractRotation(ctl.matrixWorld);
-    ray.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
-    ray.ray.direction.set(0, 0, -1).applyMatrix4(rayMat);
-    const hit = targets.length ? ray.intersectObjects(targets, false)[0] : null;
-    u.target = hit ? (hit.object.userData.portal || vr.hit(hit)) : null;
-    u.line.scale.z = hit ? hit.distance : 3;
-    u.line.visible = targets.length > 0;
-    u.dot.visible = !!hit; if (hit) u.dot.position.copy(hit.point);
-    if (u.target != null) hov = u.target;
-  }
-  for (const p of portals) p.setHover(hov === p);
-  vr.setHover(hov?.go ? null : hov);
-}
+window.__business = { vr, xr, portal, player, CHARACTERS, startDialog, goTo, setYaw: v => { yaw = v; }, setPitch: v => { pitch = v; } };   // test hook
 
 // ------------------------------------------------------------------- loop ---
 const clock3 = new THREE.Clock();
@@ -918,15 +821,15 @@ renderer.setAnimationLoop(() => {
   { const xs = renderer.xr.getSession();   // B ends the conversation in VR
     if (xs && talking) for (const src of xs.inputSources) if (src.handedness === 'right' && src.gamepad?.buttons[5]?.pressed) endDialog(); }
   player.rotation.y = yaw;
-  if (!inXR) camera.rotation.set(pitch, 0, 0, 'YXZ');
+  if (!inXR) { camera.rotation.set(pitch, 0, 0, 'YXZ'); shiftView(camera, !!talking, dt); } else if (camera.view?.enabled) camera.clearViewOffset();
   camera.getWorldDirection(dir); dir.y = 0; dir.normalize();
   const len = Math.hypot(mx, mz);
   if (len > 0.1) {
-    const speed = (keys.has('ShiftLeft') ? 3 : 1.6) * dt / Math.max(1, len);
+    const speed = (keys.has('ShiftLeft') ? 3 : inXR ? WALK_SPEED : 1.6) * dt / Math.max(1, len);
     let x = player.position.x + (dir.x * mz - dir.z * mx) * speed;
     let z = player.position.z + (dir.z * mz + dir.x * mx) * speed;
-    [x, z] = collide(x, z);
-    player.position.x = x; player.position.z = z;
+    const [hx, hz] = headOffset(camera, player); [x, z] = collide(x + hx, z + hz);
+    player.position.x = x - hx; player.position.z = z - hz;
   }
 
   // The surveyor faces the visitor when close, breathes, nods while speaking
@@ -963,7 +866,7 @@ renderer.setAnimationLoop(() => {
 
   vr.update(inXR, t);
   camera.getWorldPosition(tmp); for (const p of portals) p.update(t, tmp.x, tmp.z);
-  if (inXR) updateLasers();
+  if (inXR || vr.preview) xr.update(dt, len > 0.1);
   renderer.render(scene, camera);
 });
 </script>
