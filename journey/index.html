@@ -266,10 +266,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { arrival } from '../portal.js';
+import { kit, framed, windowSet, tableLamp, floorLamp, books, print, door, deskSet, checkInScreen, forecourt, poster, guideLine, matPaint, rugPaint } from '../props.js';
 import { storyUI, phonePanel, xrControls, pageLang, THEMES } from '../ui.js';
 
 const S = await (await fetch('assets/data/journey_script.json', { cache: 'no-store' })).json();
-await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal')]).catch(() => {});
+await Promise.all([400, 500, 700, 800].map(w => document.fonts.load(`${w} 64px Tajawal`, 'Aa أب ١'))).catch(() => {});   // every weight, Latin and Arabic, before any sign is drawn
 let LANG = 'ar';
 // Auto mode: the story taps the phone by itself and takes the default choice (the one in the scenario) after a short highlight
 let AUTO = new URLSearchParams(location.search).get('auto') === '1';
@@ -304,7 +305,7 @@ scene.background = new THREE.Color('#2b2521');
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(env, 0.03).texture; pmrem.dispose();
 }
-const sun = new THREE.DirectionalLight('#ffd7a6', 2.3); sun.position.set(6, 3.4, 2.4); scene.add(sun);
+const sun = new THREE.DirectionalLight('#ffc9a2', 2.0); sun.position.set(6, 3.4, 2.4); scene.add(sun);
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 100);
 const rig = new THREE.Group(); rig.add(camera); scene.add(rig);
 // Portrait phones see a narrow slice of the room, so open the lens up there
@@ -341,7 +342,7 @@ function fitText(c, text, x, y, maxW, weight, size, minSize = 18) {
   c.fillText(text, x, y);
 }
 
-// ---- Noura's living room (same set as Abu Mohammed's home)
+// ---- Noura's living room: a young, light flat in sage and dusty rose, the city's lights coming on outside
 function paint(w, h, draw) {   // picture drawn in code, used as a texture
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -372,47 +373,31 @@ function wall(width, base, extra) {
     c.fillStyle = 'rgba(52,36,24,.55)'; c.fillRect(0, h - 11, w, 11);   // skirting
   });
 }
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshStandardMaterial({ map: tex('parquet', [3.2, 2.8]), color: '#a89478', roughness: 0.5, envMapIntensity: 0.4 }));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), new THREE.MeshStandardMaterial({ map: tex('parquet', [3.2, 2.8]), color: '#bfae96', roughness: 0.5, envMapIntensity: 0.4 }));
 floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -0.5); scene.add(floor);
-flat(8, 3, wall(8, '#bcab95', (c, X, Y) => {   // back wall, behind the sofa
+flat(8, 3, wall(8, '#a3ae9c', (c, X, Y) => {   // back wall, behind the sofa
   spot(c, X(7.4), Y(1.9), X(3.6), X(1.9), '255,214,160', 0.3);         // afternoon light spilling from the window side
   spot(c, X(4.2), Y(0.5), X(1.9), X(0.75), '40,24,12', 0.36);          // shade behind the sofa
   spot(c, X(0.55), Y(0.6), X(0.5), X(0.9), '40,24,12', 0.3); spot(c, X(7.45), Y(0.6), X(0.5), X(0.9), '40,24,12', 0.3);   // behind the plants
-  soft(c, X(4.3 - 0.72), Y(2.45), X(1.44), X(0.84), 6, 22, 0.45);      // under the picture frame
+  for (const x of [3.6, 4.3, 5.0]) soft(c, X(x - 0.28), Y(2.42), X(0.56), X(0.8), 6, 20, 0.4);      // under the three prints
 }), 0, 1.5, -3.15);
-flat(7, 3, wall(7, '#c9bba7', (c, X) => spot(c, X(3.4), 300, X(1.4), 130, '40,24,12', 0.32)), -3.95, 1.5, -0.5, Math.PI / 2);   // left
-flat(7, 3, wall(7, '#c0b19d', (c, X, Y) => spot(c, X(2.8), Y(1.6), X(1.9), X(1.5), '255,226,184', 0.4)), 3.95, 1.5, -0.5, -Math.PI / 2);   // window wall
-flat(8, 3, wall(8, '#c9bba7'), 0, 1.5, 3, Math.PI);
+flat(7, 3, wall(7, '#cbc6ba', (c, X) => spot(c, X(3.4), 300, X(1.4), 130, '40,24,12', 0.32)), -3.95, 1.5, -0.5, Math.PI / 2);   // left
+flat(7, 3, wall(7, '#c2bdb0', (c, X, Y) => spot(c, X(2.8), Y(1.6), X(1.9), X(1.5), '255,226,184', 0.4)), 3.95, 1.5, -0.5, -Math.PI / 2);   // window wall
+flat(8, 3, wall(8, '#cbc6ba'), 0, 1.5, 3, Math.PI);
 const ceil = flat(8, 7, paint(256, 224, (c, w, h) => {
-  c.fillStyle = '#c3b9ab'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#c4c0b7'; c.fillRect(0, 0, w, h);
   spot(c, w * 0.85, h * 0.45, w * 0.6, h * 0.7, '255,224,184', 0.35); shade(c, 0, 0, w * 0.3, 0, 'rgba(50,32,18,.3)', 'rgba(50,32,18,0)');
 }), 0, 3, -0.5); ceil.rotation.x = Math.PI / 2;
-// Window on the right wall: an afternoon sky, frame and two sheer curtains
-flat(1.9, 1.5, paint(380, 300, (c, w, h) => {
-  shade(c, 0, 0, 0, h, '#9fbbd4', '#e2cba8');
-  c.fillStyle = '#b09274'; for (const [x, y, bw] of [[10, 232, 80], [88, 208, 56], [150, 246, 90], [250, 216, 62], [318, 238, 60]]) c.fillRect(x, y, bw, h - y);
-  c.fillStyle = '#d8cfc0'; for (const x of [0, w / 3, 2 * w / 3, w - 12]) c.fillRect(x, 0, 12, h);
-  c.fillRect(0, 0, w, 12); c.fillRect(0, h - 16, w, 16);
-}), 3.93, 1.6, -1.2, -Math.PI / 2);
-const curtain = paint(128, 512, (c, w, h) => {
-  for (let x = 0; x < w; x++) { const s = Math.sin(x / w * Math.PI * 9); c.fillStyle = `rgb(${Math.round(192 + 24 * s)},${Math.round(175 + 24 * s)},${Math.round(153 + 22 * s)})`; c.fillRect(x, 0, 1, h); }
-  for (let y = 0; y < h; y += 4) { c.fillStyle = 'rgba(80,60,40,.1)'; c.fillRect(0, y, w, 1); }   // weave
-  shade(c, 0, h, 0, h * 0.7, 'rgba(50,32,18,.35)', 'rgba(50,32,18,0)');
-});
-for (const z of [-2.3, -0.1]) flat(0.45, 2.35, curtain, 3.88, 1.3, z, -Math.PI / 2);
-const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 2.9), new THREE.MeshStandardMaterial({ color: '#4a3a2c', roughness: 0.4, metalness: 0.6 }));
-rail.position.set(3.88, 2.5, -1.2); scene.add(rail);
-// Framed desert landscape
-flat(1.4, 0.8, paint(560, 320, (c, w, h) => {
-  shade(c, 0, 0, 0, h * 0.62, '#8fa9bd', '#e3bd8c');
-  c.fillStyle = '#ead6a8'; c.beginPath(); c.arc(w * 0.68, h * 0.36, 30, 0, Math.PI * 2); c.fill();
-  for (const [col, y, a, b] of [['#bd8a5c', 0.6, -60, 30], ['#a06a45', 0.7, 34, -46], ['#7c4d36', 0.85, -30, 22]]) {
-    c.fillStyle = col; c.beginPath(); c.moveTo(0, h * y); c.bezierCurveTo(w * 0.3, h * y + a, w * 0.65, h * y + b, w, h * y - 8); c.lineTo(w, h); c.lineTo(0, h); c.fill();
-  }
-  c.strokeStyle = '#4a3626'; c.lineWidth = 26; c.strokeRect(0, 0, w, h); c.strokeStyle = '#ded5c2'; c.lineWidth = 12; c.strokeRect(19, 19, w - 38, h - 38);
-}), 0.3, 2.05, -3.13);
-const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2), new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.5, map: paint(320, 220, (c, w, h) => {
-  c.fillStyle = '#7a5846'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c2a785'; c.lineWidth = 3; c.strokeRect(12, 12, w - 24, h - 24); c.strokeRect(22, 22, w - 44, h - 44);
+// Window on the right wall: the city at dusk, a real frame and light curtains
+const K = kit(scene, { matte: { envMapIntensity: 0.85 } });
+windowSet(scene, K, 3.945, -1.2, 'dusk', { frame: '#e2ddd2', cloth: '#dcd6ca' });
+// Three calm prints
+[['arch', ['#e6ddcd', '#c08a72', '#d9b28f', '#8d9b86']], ['stem', ['#ded9cc', '#66785f', '#8d9b86', '#c08a72']], ['arch', ['#e2dccf', '#8d9b86', '#c9a58c', '#c08a72']]]
+  .forEach(([kind, pal], i) => framed(scene, K, 0.5, 0.7, print(kind, pal), -0.4 + i * 0.7, 2.02, -3.13, 0, { frame: '#c8a878', t: 0.025, px: 384 }));
+const rug = new THREE.Mesh(new THREE.CircleGeometry(1.45, 64), new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.55, map: paint(768, 768, (c, w) => {   // round rug in cream with a sage and rose rim
+  c.fillStyle = '#b9ae9c'; c.fillRect(0, 0, w, w); let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (const [r, lw, col] of [[0.47, 26, '#7f8d78'], [0.43, 6, '#a9735f'], [0.3, 4, '#a39783'], [0.18, 4, '#a39783']]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.arc(w / 2, w / 2, w * r, 0, 7); c.stroke(); }
+  for (let i = 0; i < 12000; i++) { c.fillStyle = rnd() > 0.5 ? 'rgba(255,250,240,.09)' : 'rgba(60,44,30,.08)'; c.fillRect(rnd() * w, rnd() * w, 2, 2 + rnd() * 4); }
 }) }));
 rug.rotation.x = -Math.PI / 2; rug.position.set(0.3, 0.005, -1.2); scene.add(rug);
 // Everything painted on the floor: shade along the walls, the patch of sun from the window, a shadow under each thing
@@ -422,7 +407,7 @@ function floorShade(things) {
     shade(c, 0, Z(-3.15), 0, Z(-2.3), 'rgba(28,16,8,.55)', 'rgba(28,16,8,0)');
     shade(c, 0, 0, X(-3.1), 0, 'rgba(28,16,8,.45)', 'rgba(28,16,8,0)');
     shade(c, w, 0, X(3.1), 0, 'rgba(28,16,8,.4)', 'rgba(28,16,8,0)');
-    c.save(); c.filter = 'blur(7px)'; c.fillStyle = 'rgba(255,196,120,.3)';   // two panes of sun
+    c.save(); c.filter = 'blur(7px)'; c.fillStyle = 'rgba(255,178,128,.2)';   // the last light through two panes
     for (const z of [-2.15, -1.15]) { c.beginPath(); c.moveTo(X(3.35), Z(z)); c.lineTo(X(3.35), Z(z + 0.85)); c.lineTo(X(1.7), Z(z + 1.35)); c.lineTo(X(1.7), Z(z + 0.5)); c.fill(); }
     c.restore();
     for (const { x0, x1, z0, z1, round, a } of things) {
@@ -477,6 +462,9 @@ flat(10.5, H, clinicWall, CX + 5.92, H / 2, -1.25, -Math.PI / 2);
 flat(12, 10.5, paint(768, 672, (c, w, h) => {
   shade(c, 0, 0, w * 0.14, 0, 'rgba(20,24,22,.4)', 'rgba(20,24,22,0)'); shade(c, w, 0, w * 0.86, 0, 'rgba(20,24,22,.4)', 'rgba(20,24,22,0)');
   shade(c, 0, 0, 0, h * 0.2, 'rgba(20,24,22,.45)', 'rgba(20,24,22,0)');
+  const X = x => (x + 6) * 64, Z = z => (z + 6.5) * 64;
+  matPaint(c, X, Z, 64, 2.7, 1.1, 2.8, '#30403a'); guideLine(c, X, Z, 64, [[0, 2.6], [0, -3.0]], '#2f9f7a', { t: 'الاستقبال', x: -0.8, z: 1.2 });
+  rugPaint(c, X, Z, 64, -5.5, -0.7, 2.6, 4.3, '#2f4a40', '#6f8a7f');
   soft(c, (6 - 2.55) * 64, (-4.55 + 6.5) * 64, 5.1 * 64, 0.66 * 64, 8, 36, 0.6);
 }), CX, 0.01, -1.25, 0, { transparent: true, depthWrite: false }).rotation.x = -Math.PI / 2;
 box(12, H - 2.6, T, M.wall, CX, 2.6 + (H - 2.6) / 2, 4);
@@ -526,8 +514,8 @@ const tableSign = canvasPlane(0.42, 0.3, (c, w, h) => {
   const lh = h * 0.42, lw = lh * logoImg.width / logoImg.height; c.drawImage(logoImg, (w - lw) / 2, h * 0.1, lw, lh);
   c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#0B3D2E'; fitText(c, 'ورّي رمز الـQR هنا', w / 2, h * 0.84, w - 60, 700, 60);
 });
-tableSign.position.set(CX + 1.3, 1.29, -3.98); tableSign.rotation.x = -0.25; scene.add(tableSign);
-box(0.05, 0.06, 0.05, M.frame, CX + 1.3, 1.145, -3.995);
+tableSign.position.set(CX - 1.6, 1.29, -3.98); tableSign.rotation.x = -0.25; scene.add(tableSign);
+box(0.05, 0.06, 0.05, M.frame, CX - 1.6, 1.145, -3.995);
 // Lama's monitor shows the Care Hub notification during the cutaway (drawn on a small panel above the desk screen)
 const notice = canvasPlane(0.8, 0.36, (c, w, h) => {
   c.clearRect(0, 0, w, h);
@@ -543,6 +531,13 @@ const notice = canvasPlane(0.8, 0.36, (c, w, h) => {
 });
 notice.position.set(CX - 1.35, 1.55, -4.55); notice.rotation.y = 0.35; notice.visible = false; scene.add(notice);
 const foot = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.6, 0.02), M.frame); foot.position.set(0, -0.47, -0.02); notice.add(foot);
+{
+  const K = kit(scene);
+  deskSet(K, -4.5, '#2f8f70', CX); checkInScreen(scene, -4.5, ['#0B3D2E', '#2FA37C'], CX);
+  framed(scene, K, 0.62, 0.86, poster('tooth', 'ابتسامتك أمانة', 'فرّش مرتين كل يوم', ['#e2efe8', '#bcd9cb'], '#1d5a45'), CX - 5.9, 1.9, 0.9, Math.PI / 2, { frame: '#d6d4ce' });
+  framed(scene, K, 0.62, 0.86, poster('heart', 'صحتك تهمّنا', 'لا تأجّل فحصك الدوري', ['#ece6da', '#d8c9ae'], '#7a5524'), CX + 5.9, 1.9, 0.6, -Math.PI / 2, { frame: '#d6d4ce' });
+  K.build(); forecourt(scene, 13, 56, CX, 4);
+}
 // ---- models
 const gltf = new GLTFLoader();
 const draco = new DRACOLoader().setDecoderPath('../vendor/three/libs/draco/gltf/');
@@ -563,7 +558,7 @@ const files = {};
 async function place(path, x, z, face, size, kind = 'furniture') {
   const res = await (files[path] ??= gltf.loadAsync(path, onProg(path)));
   const model = res.scene.clone();
-  model.traverse(o => { if (o.isMesh) { o.frustumCulled = kind === 'furniture'; o.material.envMapIntensity = kind === 'person' ? 1 : 0.9; if (kind === 'person') o.material.color.set('#dcd8d0'); else if (/sofa/.test(path)) o.material.color.set('#e2d9ca'); } });
+  model.traverse(o => { if (o.isMesh) { o.frustumCulled = kind === 'furniture'; o.material.envMapIntensity = kind === 'person' ? 1 : 0.9; if (kind === 'person') o.material.color.set('#dcd8d0'); else if (/sofa/.test(path)) o.material.color.set('#e6bfae'); } });
   const holder = new THREE.Group();
   holder.position.set(x, 0, z);
   holder.rotation.y = (face + (kind === 'furniture' ? 180 : 0)) * Math.PI / 180;
@@ -584,7 +579,22 @@ const homeReady = Promise.all([
   place(W('tv_unit'), -3.6, -0.6, -90, { len: 2.0 }).then(shadow({ shrink: 0.02 })),
   place(W('plant'), -3.5, -2.75, 0, { height: 1.6 }).then(shadow({ r: 0.3, a: 0.65 })),
   place(W('plant'), 3.45, -2.8, 0, { height: 1.4 }).then(shadow({ r: 0.27, a: 0.65 })),
-]).catch(e => console.warn('home model failed', e)).then(() => floorShade(floorThings));
+]).catch(e => console.warn('home model failed', e)).then(() => {
+  // Noura's things: a lamp and books by the sofa, a desk with a laptop at the window, shelves, a console by the door
+  const oak = '#b48a5c', cream = '#d9d3c6';
+  floorLamp(K, 1.86, -2.72, '#b08d55'); floorThings.push({ x0: 1.7, x1: 2.02, z0: -2.88, z1: -2.56, round: true, a: 0.5 });
+  K.at(3.4, -1.0); K.box(0.62, 0.035, 1.5, oak, 0, 0.74, 0, { r: 0.012 }); for (const x of [-0.26, 0.26]) for (const z of [-0.68, 0.68]) K.box(0.04, 0.73, 0.04, cream, x, 0.365, z);
+  K.box(0.24, 0.012, 0.34, '#b9bcc2', -0.04, 0.764, 0.05, { finish: 'shiny' }); K.box(0.012, 0.22, 0.34, '#b9bcc2', 0.115, 0.872, 0.05, { rz: -0.28, finish: 'shiny' }); K.box(0.004, 0.2, 0.32, '#8fb5a6', 0.105, 0.874, 0.05, { rz: -0.28, finish: 'glow' });
+  K.cyl(0.036, 0.032, 0.09, '#c08a72', -0.1, 0.803, -0.32); K.lathe([[0.03, 0], [0.05, 0.04], [0.05, 0.1], [0.03, 0.15]], '#8d9b86', 0.1, 0.758, 0.55); for (let i = 0; i < 7; i++) K.cyl(0.0025, 0.0025, 0.3, '#a08a5c', 0.1 + Math.cos(i) * 0.02, 1.04, 0.55 + Math.sin(i) * 0.02, { rx: Math.sin(i) * 0.25, rz: Math.cos(i) * 0.25, seg: 5 });
+  K.at(2.76, -0.95); K.box(0.44, 0.05, 0.44, '#c9a090', 0, 0.45, 0, { r: 0.02 }); K.box(0.04, 0.4, 0.42, '#c9a090', -0.22, 0.7, 0, { r: 0.018, rz: 0.1 }); for (const x of [-0.18, 0.18]) for (const z of [-0.18, 0.18]) K.cyl(0.014, 0.01, 0.43, oak, x, 0.215, z);
+  floorThings.push({ x0: 3.09, x1: 3.71, z0: -1.75, z1: -0.25, a: 0.35 }, { x0: 2.54, x1: 2.98, z0: -1.17, z1: -0.73, a: 0.5 });
+  for (const [y, set] of [[1.3, ['#8d9b86', '#c08a72', '#e2dccf', '#5f6f78', '#c9a58c', '#7f8d78']], [1.72, ['#5f6f78', '#e2dccf', '#a9735f']]]) { K.at(-2.4, -3.04, 0, y); K.box(0.95, 0.03, 0.2, oak, 0, 0, 0, { r: 0.008 }); books(K, -2.78, y + 0.015, -3.03, 0, set); }
+  K.at(-2.1, -3.03, 0, 1.315); K.lathe([[0.001, 0], [0.04, 0], [0.065, 0.06], [0.03, 0.13], [0.036, 0.16]], '#e8e2d5', 0, 0, 0); K.at(-2.25, -3.03, 0, 1.735); K.lathe([[0.001, 0], [0.05, 0], [0.055, 0.09], [0.05, 0.1]], '#c08a72', 0, 0, 0); for (let i = 0; i < 12; i++) { const g = new THREE.SphereGeometry(0.03, 8, 6); g.scale(0.5, 1.5, 0.3); K.add(g, i % 2 ? '#66785f' : '#7f9475', Math.cos(i * 2.4) * 0.05, 0.14 + (i % 3) * 0.035, Math.sin(i * 2.4) * 0.04, { rx: Math.sin(i) * 0.6, rz: Math.cos(i * 2.4) * -0.8 }); }
+  K.at(1.7, 2.8); K.box(1.2, 0.035, 0.32, oak, 0, 0.8, 0, { r: 0.01 }); for (const x of [-0.54, 0.54]) K.box(0.035, 0.78, 0.28, cream, x, 0.39, 0); tableLamp(K, 2.1, 0.82, 2.8, '#8d9b86');
+  floorThings.push({ x0: 1.1, x1: 2.3, z0: 2.64, z1: 2.96, a: 0.45 });
+  door(scene, -1.6, 2.985, Math.PI, '', '', '#d6d0c3');
+  K.build(); floorShade(floorThings);
+});
 const blob = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: paint(128, 128, c => spot(c, 64, 64, 64, 64, '20,24,22', 0.75)) });
 const clinicReady = Promise.all([
   place(W('receptionist'), CX + 0.35, -5.25, 0, { height: 1.65 }, 'person').then(g => (people.lama = g)),

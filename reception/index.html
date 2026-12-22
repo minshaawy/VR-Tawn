@@ -79,6 +79,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { addPortal, arrival } from '../portal.js';
 import { dialogUI, xrControls, pageLang, THEMES, WALK_SPEED, headOffset, shiftView } from '../ui.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { kit, sideTable, waterCooler, sanitizer, bin, deskSet, checkInScreen, framed, poster, forecourt, rugPaint, matPaint, guideLine, ceilingPaint, door } from '../props.js';
 
 // Hospital reception lobby in metres: x right, y up, z towards the entrance.
 if (!/^https?:$/.test(location.protocol)) document.getElementById('wrongway').style.display = 'flex';
@@ -98,7 +99,7 @@ const CHARACTERS = [
     prompt: { ar: 'تحدّث مع الدكتور', en: 'Talk to the doctor' }, baseYaw: -0.9, maxTurn: Math.PI },
 ];
 for (const c of CHARACTERS) c.data = await (await fetch(c.dialog, { cache: 'no-store' })).json();
-await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal')]).catch(() => {});
+await Promise.all([400, 500, 700, 800].map(w => document.fonts.load(`${w} 64px Tajawal`, 'Aa أب ١'))).catch(() => {});   // every weight, Latin and Arabic, before any sign is drawn
 
 // ---------------------------------------------------------------- renderer ---
 const canvas = document.getElementById('view');
@@ -199,6 +200,7 @@ const PANELS = [-5, -1.7, 1.7, 5].flatMap(x => [-4.5, -1, 2.5].map(z => [x, z]))
     const k = w / 16;
     c.fillStyle = '#b4b3af'; c.fillRect(0, 0, w, h);
     for (const [x, z] of PANELS) { const cx = (x + 8) * k, cy = h - (z - (-7)) * k, g = c.createRadialGradient(cx, cy, 0.4 * k, cx, cy, 1.8 * k); g.addColorStop(0, 'rgba(255,241,224,.3)'); g.addColorStop(1, 'rgba(255,242,222,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    ceilingPaint(c, w, h, k, PANELS, x => (x + 8) * k, z => h - (z + 7) * k, [[-3.35, -2.8], [3.35, -2.8], [-3.35, 0.8], [3.35, 0.8], [0, 4.4]]);
     const d = 'rgba(34,30,46,.34)', n = 'rgba(34,30,46,0)', e = 1.8 * k;
     fade(c, 0, 0, e, 0, d, n, w, h); fade(c, w, 0, w - e, 0, d, n, w, h); fade(c, 0, 0, 0, e, d, n, w, h); fade(c, 0, h, 0, h - e, d, n, w, h);
   })));
@@ -274,6 +276,10 @@ const corridorCeil = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.4), new THREE.M
   const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 13), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: paint(2048, 1664, (c, w, h) => {
     const k = w / 16, X = x => (x + 8) * k, Z = z => (z - (-7)) * k;
     for (const [x, z] of PANELS) { const g = c.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), 1.5 * k); g.addColorStop(0, 'rgba(255,240,218,.13)'); g.addColorStop(1, 'rgba(255,240,218,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    matPaint(c, X, Z, k, 4.55, 1.2, 2.9, '#3b3944');
+    rugPaint(c, X, Z, k, -6.6, -0.95, 4.25, 4.7, '#40375c', '#8d82b3');   // waiting area
+    guideLine(c, X, Z, k, [[-0.2, 4.4], [-0.2, -3.0]], '#3a9fb0', { t: 'الاستقبال', x: -0.95, z: 2.05 });
+    guideLine(c, X, Z, k, [[0.2, 4.4], [0.2, -1.7], [7.9, -1.7]], '#7a62c9', { t: 'العيادات', x: 0.85, z: 2.05 }, false);
     const d = 'rgba(26,22,32,.34)', n = 'rgba(26,22,32,0)', e = 1.2 * k;
     fade(c, 0, 0, e, 0, d, n, w, h); fade(c, w, 0, w - e, 0, d, n, w, h); fade(c, 0, 0, 0, e, d, n, w, h); fade(c, 0, h, 0, h - e, d, n, w, h);
     // soft rectangle (metres): the shape is drawn off the canvas, only its blurred shadow lands on it
@@ -284,6 +290,8 @@ const corridorCeil = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.4), new THREE.M
     for (const p of CHARACTERS.map(c => c.pos)) { shade(p[0], p[1], 0.65, 0.55, 0.55, 0.4); shade(p[0], p[1], 0.4, 0.28, 0.8, 0.12); }
     shade(0, -4.5, 5.9, 1.45, 0.82, 0.4);   // reception desk
     shade(-3.9, -3.9, 1.15, 0.72, 0.82, 0.24, 0.45);   // phone kiosk
+    for (const [x, z] of [[-4.5, 0.5], [-4.5, 2.3]]) shade(x, z, 0.5, 0.5, 0.6, 0.12);
+    shade(-7.62, 3.9, 0.42, 0.42, 0.8, 0.12); shade(-7.68, 3.3, 0.32, 0.32, 0.7, 0.1); shade(2.1, 5.2, 0.34, 0.34, 0.7, 0.1);
   }) }));
   m.rotation.x = -Math.PI / 2; m.position.set(0, 0.004, -0.5); scene.add(m);
 }
@@ -367,6 +375,27 @@ const board = canvasPlane(2.2, 1.35, (c, w, h) => {
   c.drawImage(logoImg, 50, h - 120, 90 * 295 / 88, 90);
 });
 board.position.set(-7.91, 1.8, -5.2); board.rotation.y = Math.PI / 2; scene.add(board);
+
+// ------------------------------------------------------------- set dressing ---
+{
+  const K = kit(scene);
+  sideTable(K, -4.5, 0.5); sideTable(K, -4.5, 2.3);
+  waterCooler(K, -7.68, 3.9, Math.PI / 2); bin(K, -7.72, 3.3); sanitizer(K, 2.1, 5.2, Math.PI);
+  deskSet(K, -4.5, '#6b5aa8'); checkInScreen(scene, -4.5, ['#34295E', '#6B47F5']);
+  framed(scene, K, 0.62, 0.86, poster('drop', 'اشرب ماء كفاية', 'رطّب جسمك طول اليوم', ['#dfe9ec', '#bcd3da'], '#2b5e6c'), -7.905, 1.85, 1.0, Math.PI / 2, { frame: '#d6d4ce' });
+  framed(scene, K, 0.62, 0.86, poster('heart', 'صحتك تهمّنا', 'لا تأجّل فحصك الدوري', ['#e6e0f0', '#c8bce0'], '#4a3a86'), -7.905, 1.85, 2.0, Math.PI / 2, { frame: '#d6d4ce' });
+  framed(scene, K, 1.75, 0.98, (c, w, h) => {   // screen on the right wall
+    fade(c, 0, 0, w, h, '#34295E', '#5a3fd0', w, h); c.fillStyle = 'rgba(255,255,255,.06)'; c.beginPath(); c.arc(w * 0.1, h, h * 0.7, 0, 7); c.fill();
+    c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = '#fff'; c.font = '800 104px Tajawal'; c.fillText('حيّاك الله', w - 70, h * 0.36);
+    c.font = '500 54px Tajawal'; c.fillStyle = '#ddd6f7'; c.fillText('خذ رقمك وارتاح لين يجي دورك', w - 70, h * 0.54);
+    c.drawImage(logoImg, 70, h - 160, 100 * 295 / 88, 100);
+  }, 7.905, 1.95, 3.0, -Math.PI / 2, { frame: '#17181c', t: 0.05, px: 1024 });
+  K.at(0, 0); K.box(5.36, 0.02, 0.02, '#cdbcff', 0, 0.02, -3.93, { finish: 'glow' });   // light line under the desk
+  K.build();
+  colliders.push({ x0: -4.62, x1: -4.38, z0: 0.38, z1: 0.62 }, { x0: -4.62, x1: -4.38, z0: 2.18, z1: 2.42 }, { x0: -7.95, x1: -7.45, z0: 3.1, z1: 4.1 }, { x0: 1.95, x1: 2.25, z0: 5.05, z1: 5.35 });
+  forecourt(scene, 15, 60);
+  door(scene, 9.2, -3.515, 0, 'عيادة ١', '#34295E'); door(scene, 10.9, -3.515, 0, 'عيادة ٢', '#34295E'); door(scene, 9.9, -1.285, Math.PI, 'الصيدلية', '#2b7f8c');
+}
 
 // ------------------------------------------------------------------ models ---
 const gltf = new GLTFLoader();

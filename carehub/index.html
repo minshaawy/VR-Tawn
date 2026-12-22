@@ -90,6 +90,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { addPortal, arrival } from '../portal.js';
 import { dialogUI, xrControls, pageLang, THEMES, WALK_SPEED, headOffset, shiftView } from '../ui.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { kit, sideTable, waterCooler, sanitizer, bin, deskSet, checkInScreen, framed, poster, forecourt, rugPaint, matPaint, guideLine, ceilingPaint, door } from '../props.js';
 
 // Care Hub scenario: reception of Al Waha Medical Clinic (dental), duplicated from the hospital reception scene.
 // Metres: x right, y up, z towards the entrance.
@@ -123,7 +124,7 @@ const CHARACTERS = [
     prompt: { ar: 'تحدّث مع طبيبة الأسنان', en: 'Talk to the dentist' }, baseYaw: -0.9, maxTurn: Math.PI },
 ];
 for (const c of CHARACTERS) c.data = await (await fetch(c.dialog, { cache: 'no-store' })).json();
-await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal')]).catch(() => {});
+await Promise.all([400, 500, 700, 800].map(w => document.fonts.load(`${w} 64px Tajawal`, 'Aa أب ١'))).catch(() => {});   // every weight, Latin and Arabic, before any sign is drawn
 
 // ---------------------------------------------------------------- renderer ---
 const canvas = document.getElementById('view');
@@ -238,6 +239,7 @@ const PANELS = [-6.25, -2.125, 2.125, 6.25].flatMap(x => [-5.625, -1.25, 3.125].
     const k = w / 20;
     c.fillStyle = '#b4b3af'; c.fillRect(0, 0, w, h);
     for (const [x, z] of PANELS) { const cx = (x + 10) * k, cy = h - (z - (-8.75)) * k, g = c.createRadialGradient(cx, cy, 0.4 * k, cx, cy, 1.8 * k); g.addColorStop(0, 'rgba(255,241,224,.3)'); g.addColorStop(1, 'rgba(255,242,222,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    ceilingPaint(c, w, h, k, PANELS, x => (x + 10) * k, z => h - (z + 8.75) * k, [[-4.2, -3.4], [4.2, -3.4], [-4.2, 0.9], [4.2, 0.9], [0, 5.4]]);
     const d = 'rgba(34,30,46,.34)', n = 'rgba(34,30,46,0)', e = 1.8 * k;
     fade(c, 0, 0, e, 0, d, n, w, h); fade(c, w, 0, w - e, 0, d, n, w, h); fade(c, 0, 0, 0, e, d, n, w, h); fade(c, 0, h, 0, h - e, d, n, w, h);
   })));
@@ -313,6 +315,10 @@ const corridorCeil = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), new THREE.Mes
   const m = new THREE.Mesh(new THREE.PlaneGeometry(20, 16.25), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: paint(2048, 1664, (c, w, h) => {
     const k = w / 20, X = x => (x + 10) * k, Z = z => (z - (-8.75)) * k;
     for (const [x, z] of PANELS) { const g = c.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), 1.5 * k); g.addColorStop(0, 'rgba(255,240,218,.13)'); g.addColorStop(1, 'rgba(255,240,218,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    matPaint(c, X, Z, k, 5.95, 1.3, 3.6, '#30403a');
+    guideLine(c, X, Z, k, [[-0.2, 5.8], [-0.2, -4.0]], '#2f9f7a', { t: 'الاستقبال', x: -0.95, z: 2.9 });
+    guideLine(c, X, Z, k, [[0.2, 5.8], [0.2, -2.3], [9.9, -2.3]], '#4a8fa8', { t: 'عيادة الأسنان', x: 1.15, z: 2.9 }, false);
+    rugPaint(c, X, Z, k, 4.6, -7.6, 3.0, 2.0, '#2f4a40', '#6f8a7f');   // kids' corner
     const d = 'rgba(26,22,32,.34)', n = 'rgba(26,22,32,0)', e = 1.2 * k;
     fade(c, 0, 0, e, 0, d, n, w, h); fade(c, w, 0, w - e, 0, d, n, w, h); fade(c, 0, 0, 0, e, d, n, w, h); fade(c, 0, h, 0, h - e, d, n, w, h);
     c.fillStyle = '#2f4a40'; c.beginPath(); c.roundRect(X(-8.3), Z(-0.5), 5.4 * k, 4.5 * k, 0.12 * k); c.fill();   // waiting rug
@@ -325,6 +331,9 @@ const corridorCeil = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), new THREE.Mes
     for (const p of CHARACTERS.map(c => c.pos)) { shade(p[0], p[1], 0.65, 0.55, 0.55, 0.4); shade(p[0], p[1], 0.4, 0.28, 0.8, 0.12); }
     shade(0, -5.5, 5.9, 1.45, 0.82, 0.4);   // reception desk
     shade(-4.9, -4.9, 1.15, 0.72, 0.82, 0.24, 0.45);   // phone kiosk
+    for (const [x, z] of [[-5.62, 0.6], [-5.62, 2.9]]) shade(x, z, 0.5, 0.5, 0.6, 0.12);
+    shade(9.62, 0.2, 0.42, 0.42, 0.8, 0.12); shade(9.7, -0.4, 0.32, 0.32, 0.7, 0.1); shade(2.4, 6.6, 0.34, 0.34, 0.7, 0.1);
+    shade(6.1, -6.6, 0.75, 0.75, 0.6, 0.14); for (const [x, z] of [[5.35, -6.75], [6.85, -6.75], [6.2, -5.95]]) shade(x, z, 0.32, 0.32, 0.6, 0.1);
   }) }));
   m.rotation.x = -Math.PI / 2; m.position.set(0, 0.004, -0.625); scene.add(m);
 }
@@ -438,6 +447,26 @@ const tableSign = canvasPlane(0.42, 0.3, (c, w, h) => {
   fitText(c, 'ورّي رمز الـQR هنا', w / 2, h * 0.84, w - 60, 700, 60);
 });
 tableSign.position.set(-1.6, 1.3, -4.98); tableSign.rotation.x = -0.25; scene.add(tableSign);
+
+// ------------------------------------------------------------- set dressing ---
+{
+  const K = kit(scene);
+  sideTable(K, -5.62, 0.6); sideTable(K, -5.62, 2.9);
+  waterCooler(K, 9.66, 0.2, -Math.PI / 2); bin(K, 9.72, -0.4); sanitizer(K, 2.4, 6.6, Math.PI);
+  deskSet(K, -5.5, '#2f8f70'); checkInScreen(scene, -5.5, ['#0B3D2E', '#2FA37C']);
+  // kids' corner: a low table with blocks and three stools
+  K.at(6.1, -6.6); K.cyl(0.36, 0.36, 0.03, '#d9c9a6', 0, 0.44, 0, { seg: 32 }); for (let i = 0; i < 3; i++) K.cyl(0.018, 0.024, 0.43, '#c4ae86', Math.cos(i * 2.09) * 0.24, 0.215, Math.sin(i * 2.09) * 0.24);
+  [['#c9574b', -0.12, 0.05], ['#e0b04a', -0.03, 0.08], ['#4a8fa8', -0.08, -0.04], ['#5aa37f', 0.14, -0.1]].forEach(([col, x, z], i) => K.box(0.075, 0.075, 0.075, col, x, 0.493 + (i === 2 ? 0.076 : 0), z + (i === 2 ? 0.1 : 0), { ry: i * 0.5 }));
+  [[-0.75, -0.15, '#c9a24b'], [0.75, -0.15, '#4a8fa8'], [0.1, 0.65, '#b8655a']].forEach(([x, z, col]) => { K.at(6.1 + x, -6.6 + z); K.cyl(0.16, 0.15, 0.26, col, 0, 0.13, 0, { seg: 24 }); K.cyl(0.165, 0.165, 0.03, '#e2ddd0', 0, 0.275, 0, { seg: 24 }); });
+  framed(scene, K, 0.62, 0.86, poster('tooth', 'ابتسامتك أمانة', 'فرّش مرتين كل يوم', ['#e2efe8', '#bcd9cb'], '#1d5a45'), -9.905, 1.85, 1.4, Math.PI / 2, { frame: '#d6d4ce' });
+  framed(scene, K, 0.62, 0.86, poster('drop', 'اشرب ماء كفاية', 'رطّب جسمك طول اليوم', ['#dfe9ec', '#bcd3da'], '#2b5e6c'), -9.905, 1.85, 2.4, Math.PI / 2, { frame: '#d6d4ce' });
+  framed(scene, K, 0.62, 0.86, poster('heart', 'صحتك تهمّنا', 'لا تأجّل فحصك الدوري', ['#ece6da', '#d8c9ae'], '#7a5524'), 9.905, 1.85, -0.75, -Math.PI / 2, { frame: '#d6d4ce' });
+  K.at(0, 0); K.box(5.36, 0.02, 0.02, '#b6f0d8', 0, 0.02, -4.93, { finish: 'glow' });   // light line under the desk
+  K.build();
+  colliders.push({ x0: -5.87, x1: -5.37, z0: 0.35, z1: 0.85 }, { x0: -5.87, x1: -5.37, z0: 2.65, z1: 3.15 }, { x0: 9.45, x1: 9.95, z0: -0.6, z1: 0.4 }, { x0: 2.25, x1: 2.55, z0: 6.45, z1: 6.75 }, { x0: 5.15, x1: 7.05, z0: -7.0, z1: -5.75 });
+  forecourt(scene, 17, 66, 0, 7.5);
+  door(scene, 11.2, -4.415, 0, 'غرفة ١', '#0B3D2E'); door(scene, 12.9, -4.415, 0, 'غرفة ٢', '#0B3D2E'); door(scene, 12, -1.585, Math.PI, 'الأشعة', '#2b7f8c');
+}
 
 // ------------------------------------------------------------------ models ---
 const gltf = new GLTFLoader();

@@ -71,7 +71,6 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { toCreasedNormals, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { addPortal, arrival } from '../portal.js';
 import { dialogUI, xrControls, pageLang, THEMES, WALK_SPEED, headOffset, shiftView } from '../ui.js';
@@ -309,8 +308,8 @@ plane(500, 2.5, M.gravel, 0, -0.006, 1.25);
   g.strokeStyle = '#0b090a'; g.lineCap = 'round';
   for (let i = 0; i < 26; i++) { let x = X0 + rnd() * 80, z = -11 + rnd() * 10; g.globalAlpha = 0.4; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(x), Z(z)); for (let j = 0; j < 8; j++) { x += (rnd() - 0.3) * 0.5; z += (rnd() - 0.5) * 0.5; g.lineTo(X(x), Z(z)); } g.stroke(); }
   for (const d of [-0.8, 0.8]) { g.lineWidth = 0.22 * k; const gr = g.createLinearGradient(X(6), 0, X(19), 0); gr.addColorStop(0, 'rgba(8,6,8,.75)'); gr.addColorStop(1, 'rgba(8,6,8,0)'); g.strokeStyle = gr; g.globalAlpha = 1;
-    g.beginPath(); g.moveTo(X(6), Z(-4 + d)); g.bezierCurveTo(X(10), Z(-3.4 + d), X(14), Z(-3 + d), X(19), Z(-3 + d)); g.stroke(); }
-  for (let i = 0; i < 12; i++) dot(0.4 + rnd() * 2.6, -4.6 + rnd() * 1.8, 0.04 + rnd() * 0.2, 0.03 + rnd() * 0.12, '#09070a', 0.45);   // spill under the crash
+    g.beginPath(); g.moveTo(X(4.2), Z(-3.8 + d)); g.bezierCurveTo(X(8), Z(-3.1 + d), X(13), Z(-3 + d), X(19), Z(-3 + d)); g.stroke(); }
+  for (let i = 0; i < 12; i++) dot(2.6 + rnd() * 2.4, -4.3 + rnd() * 1.9, 0.04 + rnd() * 0.2, 0.03 + rnd() * 0.12, '#09070a', 0.45);   // spill under the crash
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   plane(X1 - X0, Z1 - Z0, std('#ffffff', 0.9, { map: t, transparent: true, depthWrite: false, envMapIntensity: 0.6 }), 0, 0.012, (Z0 + Z1) / 2).renderOrder = 0;
 }
@@ -340,9 +339,21 @@ plane(500, 2.5, M.gravel, 0, -0.006, 1.25);
 }
 
 // The accident: SUV rear-ended by a coupe, debris, hazard triangle, cones
-box(0.4, 0.02, 0.25, M.debris, 1.6, 0.024, -3.0, false);
-box(0.25, 0.02, 0.18, M.tailGlass, 1.2, 0.024, -3.6, false);
-box(0.18, 0.02, 0.12, M.tailGlass, 2.3, 0.024, -2.6, false);
+const HIT = [2.95, -3.35];   // where the two cars met
+{
+  const shard = (n, spread) => Array.from({ length: n }, () => {
+    const a = rnd() * 6.3, r = spread * Math.sqrt(rnd()) * (0.4 + rnd() * 0.6), s = 0.008 + rnd() ** 4 * 0.05;
+    return new THREE.Matrix4().compose(new THREE.Vector3(HIT[0] + Math.cos(a) * r * 1.1, 0.022 + s * 0.1, HIT[1] + 0.35 + Math.sin(a) * r), new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * 0.7, rnd() * 6, (rnd() - 0.5) * 0.7)), new THREE.Vector3(s, s, s * (0.5 + rnd())));
+  });
+  const geo = new THREE.TetrahedronGeometry(1, 0); geo.scale(1, 0.25, 0.8);
+  const glassBit = std('#7f8d96', 0.12, { metalness: 0.3 });
+  castShadow(many(geo, M.debris, shard(46, 1.7)), 2, 0.8);
+  many(geo, M.tailGlass, shard(40, 1.4)); many(geo, glassBit, shard(90, 1.9));
+  // a torn strip of the coupe's bumper lying on the road
+  const strip = new THREE.CatmullRomCurve3([[-0.5, 0.03, 0.05], [-0.25, 0.08, -0.03], [0.05, 0.05, 0], [0.32, 0.12, 0.08], [0.52, 0.04, 0.2]].map(p => new THREE.Vector3(...p)));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(strip, 24, 0.055, 5), std('#0d0e11', 0.35, { flatShading: true })); m.scale.y = 0.6;
+  m.position.set(HIT[0] - 0.1, 0, HIT[1] + 1.55); m.rotation.y = 0.5; scene.add(m); castShadow(m, 3);
+}
 { // red warning triangle on a small stand
   const tri = new THREE.Group();
   const shape = new THREE.Shape(); const R = 0.32;
@@ -415,34 +426,30 @@ function fit(root, { len, height }) {
   root.position.sub(new THREE.Vector3(c.x / g.scale.x, b.min.y / g.scale.x, c.z / g.scale.x));
   return g;
 }
-// Car windows: solid black glass so the cabin can't be seen (window materials differ per model; headlight glass is left alone)
-const WINDOW_MAT = /^(WindowsTint|ChromeBlack_Windows|Window|Cam|glass)(\.\d+)?$/i;
-const blackGlass = new THREE.MeshPhysicalMaterial({ color: '#07080a', roughness: 0.3, specularIntensity: 0.15, side: THREE.DoubleSide, envMapIntensity: 0.3 });
-const carMats = new Map();
-function carMaterial(m) {
-  if (WINDOW_MAT.test(m.name)) return blackGlass;
-  if (!carMats.has(m)) {
-    let n = m;
-    if (HEADSET && m.isMeshPhysicalMaterial) { n = new THREE.MeshStandardMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(n, m); n.defines = { STANDARD: '' }; if (m.clearcoat) n.roughness *= 0.6; }
-    if (m.name === 'Polar_White') { n.color.set('#d6d8da'); n.envMapIntensity = 0.6; }   // white paint keeps its shape in the sun
-    carMats.set(m, n);
-  }
-  return carMats.get(m);
-}
-// Car: model turned so its long axis runs along the road (x), then yawed by `yaw` degrees.
-async function car(file, x, z, yaw, len, flip = false) {
-  const res = await gltf.loadAsync(`assets/models/${file}.glb`);
-  res.scene.traverse(o => {
-    if (!o.isMesh) return;
-    o.material = carMaterial(o.material);
-    o.geometry = mergeVertices(toCreasedNormals(o.geometry, Math.PI / 3));   // the file's normals made the dents read as shading errors
-  });
+// Both cars come from the showroom's rebuilt models, crumpled in Blender at the end that was hit.
+// One mesh per material class. Windows stay solid black so the cabin can't be seen; dead lamps are dark.
+const both = { side: THREE.DoubleSide };
+const carMat = {
+  black: new THREE.MeshPhysicalMaterial({ color: '#0b0b0d', roughness: 0.5, specularIntensity: 0.15, envMapIntensity: 0.35, ...both }), alloy: std('#8d9096', 0.35, { metalness: 0.9 }), chrome: std('#cfd1d6', 0.2, { metalness: 1 }), tyre: std('#141416', 0.9),
+  red: std('#8c0610', 0.25, { emissive: '#ff1020', emissiveIntensity: 0.25 }), redoff: std('#4a070c', 0.4, both), lamp: std('#e4e8ee', 0.2, { emissive: '#e8f0ff', emissiveIntensity: 0.35 }), lampoff: std('#33363a', 0.45, both),
+  plate: std('#d8d9dc', 0.5, { ...both, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -60 }), window: new THREE.MeshPhysicalMaterial({ color: '#07080a', roughness: 0.35, specularIntensity: 0.06, envMapIntensity: 0.3, ...both }), lens: std('#dfe6ee', 0.05, { transparent: true, opacity: 0.2, depthWrite: false }),
+};
+const paintMat = p => HEADSET ? std(p.color, p.roughness * 0.6, { ...both, metalness: p.metalness, envMapIntensity: p.envMapIntensity ?? 1 }) : new THREE.MeshPhysicalMaterial({ ...p, ...both, clearcoat: 1, clearcoatRoughness: 0.08 });
+// Hazard lights: small additive glows that blink together (the road sign says to switch them on)
+const blink = new THREE.SpriteMaterial({ color: '#ff8a1c', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })() });
+// Car: long axis along the road (x), then yawed by `yaw` degrees. lamps = [along, up, across] in metres from its centre
+async function car(file, x, z, yaw, len, paint, lamps, flip = false) {
+  const res = await gltf.loadAsync(`assets/models/${file}.glb`), body = paintMat(paint);
+  res.scene.traverse(o => { if (o.isMesh) { const k = o.material.name.split('.')[0]; o.material = k === 'paint' ? body : carMat[k] || carMat.black; if (k === 'lens') o.renderOrder = 2; } });
   const b = new THREE.Box3().setFromObject(res.scene), s = b.getSize(new THREE.Vector3());
   const inner = new THREE.Group(); inner.add(res.scene);
   inner.rotation.y = (s.z > s.x ? Math.PI / 2 : 0) + (flip ? Math.PI : 0);
   const holder = new THREE.Group();
   holder.add(fit(inner, { len }));
   const wid = new THREE.Box3().setFromObject(holder).getSize(new THREE.Vector3()).z;
+  const core = new THREE.Mesh(new THREE.BoxGeometry(len * 0.62, 0.36, wid * 0.6), carMat.tyre); core.position.y = 0.42; holder.add(core);   // closes the view through the wheel arches
   holder.position.set(x, 0, z); holder.rotation.y = -yaw * Math.PI / 180;
   await renderer.compileAsync(holder, camera, scene).catch(() => {});
   scene.add(holder);
@@ -451,6 +458,7 @@ async function car(file, x, z, yaw, len, flip = false) {
   castShadow(holder, 7);
   contact(x, z, len * 0.93, wid * 0.92, yaw * Math.PI / 180, 22, 0.85);
   contact(x, z, len * 0.72, wid * 0.7, yaw * Math.PI / 180, 10, 1);
+  for (const [a, y, c] of lamps) { const g = new THREE.Sprite(blink); g.position.set(a, y, c); g.scale.setScalar(0.5); holder.add(g); }
 }
 async function palms(spots) {   // one download, one draw per material
   const res = await gltf.loadAsync('assets/models/palm.glb');
@@ -627,7 +635,10 @@ await Promise.all(CHARACTERS.map(loadCharacter)).catch(e => console.warn('Survey
 goBtn.disabled = goVRBtn.disabled = false;
 statusEl.textContent = 'جاري تحميل السيارات…';
 (async () => {
-  await Promise.all([car('suv', -1.4, -3.4, 4, 5.2, true), car('coupe', 4.4, -4.2, 16, 4.8)]).catch(e => console.warn('Cars failed', e));
+  await Promise.all([
+    car('suv', 0.2, -3.3, 3, 5.0, { color: '#c9cbce', metalness: 0, roughness: 0.32, envMapIntensity: 0.7 }, [[-2.35, 0.86, 0.86], [-2.35, 0.86, -0.86], [2.36, 1.0, -0.78]], true),
+    car('coupe', 5.55, -3.55, 11, 4.55, { color: '#101218', metalness: 0.4, roughness: 0.28 }, [[2.22, 0.8, 0.72], [2.22, 0.8, -0.72]], true),
+  ]).catch(e => console.warn('Cars failed', e));
   statusEl.textContent = '';
   await palms([[-18, 6], [-24, 9], [16, 7], [26, 5], [34, 10]].map(([x, z], k) => [x, z, 7.5 + (k % 3)])).catch(e => console.warn('Palms failed', e));
 })();
@@ -722,6 +733,7 @@ renderer.setAnimationLoop(() => {
     player.position.x = x - hx; player.position.z = z - hz;
   }
 
+  blink.opacity = 0.08 + 0.85 * THREE.MathUtils.smoothstep(Math.sin(t * 8), -0.2, 0.3);   // hazard lights, about 75 flashes a minute
   // The surveyor faces the visitor when close, breathes, nods while speaking
   camera.getWorldPosition(tmp);
   const level = analyser ? freq.slice(2, 12).reduce((a, v) => a + v, 0) / (10 * 255) : 0;

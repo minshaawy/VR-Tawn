@@ -396,10 +396,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { arrival } from '../portal.js';
+import { kit, framed, windowSet, sideStand, tableLamp, coffeeSet, medicine, books, sadu, lattice, door } from '../props.js';
 import { storyUI, phonePanel, xrControls, pageLang, THEMES } from '../ui.js';
 
 const S = await (await fetch('assets/data/home_care_script.json')).json();
-await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal')]).catch(() => {});
+await Promise.all([400, 500, 700, 800].map(w => document.fonts.load(`${w} 64px Tajawal`, 'Aa أب ١'))).catch(() => {});   // every weight, Latin and Arabic, before any sign is drawn
 let LANG = 'ar';
 const pick = v => v[LANG] ?? v.ar;
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -480,7 +481,8 @@ flat(8, 3, wall(8, '#bcab95', (c, X, Y) => {   // back wall, behind the sofa
   spot(c, X(7.4), Y(1.9), X(3.6), X(1.9), '255,214,160', 0.3);         // afternoon light spilling from the window side
   spot(c, X(4.2), Y(0.5), X(1.9), X(0.75), '40,24,12', 0.36);          // shade behind the sofa
   spot(c, X(0.55), Y(0.6), X(0.5), X(0.9), '40,24,12', 0.3); spot(c, X(7.45), Y(0.6), X(0.5), X(0.9), '40,24,12', 0.3);   // behind the plants
-  soft(c, X(4.3 - 0.72), Y(2.45), X(1.44), X(0.84), 6, 22, 0.45);      // under the picture frame
+  soft(c, X(4.3 - 0.72), Y(2.45), X(1.44), X(0.84), 6, 22, 0.45);      // under the picture and the lattice panels
+  for (const x of [2.95, 5.65]) soft(c, X(x - 0.3), Y(2.5), X(0.6), X(1.1), 6, 22, 0.45);
 }), 0, 1.5, -3.15);
 flat(7, 3, wall(7, '#c9bba7', (c, X) => spot(c, X(3.4), 300, X(1.4), 130, '40,24,12', 0.32)), -3.95, 1.5, -0.5, Math.PI / 2);   // left
 flat(7, 3, wall(7, '#c0b19d', (c, X, Y) => spot(c, X(2.8), Y(1.6), X(1.9), X(1.5), '255,226,184', 0.4)), 3.95, 1.5, -0.5, -Math.PI / 2);   // window wall
@@ -489,33 +491,20 @@ const ceil = flat(8, 7, paint(256, 224, (c, w, h) => {
   c.fillStyle = '#c3b9ab'; c.fillRect(0, 0, w, h);
   spot(c, w * 0.85, h * 0.45, w * 0.6, h * 0.7, '255,224,184', 0.35); shade(c, 0, 0, w * 0.3, 0, 'rgba(50,32,18,.3)', 'rgba(50,32,18,0)');
 }), 0, 3, -0.5); ceil.rotation.x = Math.PI / 2;
-// Window on the right wall: an afternoon sky, frame and two sheer curtains
-flat(1.9, 1.5, paint(380, 300, (c, w, h) => {
-  shade(c, 0, 0, 0, h, '#9fbbd4', '#e2cba8');
-  c.fillStyle = '#b09274'; for (const [x, y, bw] of [[10, 232, 80], [88, 208, 56], [150, 246, 90], [250, 216, 62], [318, 238, 60]]) c.fillRect(x, y, bw, h - y);
-  c.fillStyle = '#d8cfc0'; for (const x of [0, w / 3, 2 * w / 3, w - 12]) c.fillRect(x, 0, 12, h);
-  c.fillRect(0, 0, w, 12); c.fillRect(0, h - 16, w, 16);
-}), 3.93, 1.6, -1.2, -Math.PI / 2);
-const curtain = paint(128, 512, (c, w, h) => {
-  for (let x = 0; x < w; x++) { const s = Math.sin(x / w * Math.PI * 9); c.fillStyle = `rgb(${Math.round(192 + 24 * s)},${Math.round(175 + 24 * s)},${Math.round(153 + 22 * s)})`; c.fillRect(x, 0, 1, h); }
-  for (let y = 0; y < h; y += 4) { c.fillStyle = 'rgba(80,60,40,.1)'; c.fillRect(0, y, w, 1); }   // weave
-  shade(c, 0, h, 0, h * 0.7, 'rgba(50,32,18,.35)', 'rgba(50,32,18,0)');
-});
-for (const z of [-2.3, -0.1]) flat(0.45, 2.35, curtain, 3.88, 1.3, z, -Math.PI / 2);
-const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 2.9), new THREE.MeshStandardMaterial({ color: '#4a3a2c', roughness: 0.4, metalness: 0.6 }));
-rail.position.set(3.88, 2.5, -1.2); scene.add(rail);
-// Framed desert landscape
-flat(1.4, 0.8, paint(560, 320, (c, w, h) => {
+// Window on the right wall: the district outside, a real frame and gathered curtains
+const K = kit(scene, { matte: { envMapIntensity: 0.85 } });
+windowSet(scene, K, 3.945, -1.2, 'day');
+// Framed desert landscape between two carved lattice panels
+framed(scene, K, 1.34, 0.74, (c, w, h) => {
   shade(c, 0, 0, 0, h * 0.62, '#8fa9bd', '#e3bd8c');
-  c.fillStyle = '#ead6a8'; c.beginPath(); c.arc(w * 0.68, h * 0.36, 30, 0, Math.PI * 2); c.fill();
-  for (const [col, y, a, b] of [['#bd8a5c', 0.6, -60, 30], ['#a06a45', 0.7, 34, -46], ['#7c4d36', 0.85, -30, 22]]) {
+  c.fillStyle = '#ead6a8'; c.beginPath(); c.arc(w * 0.68, h * 0.36, h * 0.095, 0, Math.PI * 2); c.fill();
+  for (const [col, y, a, b] of [['#c99c6c', 0.56, -30, 40], ['#bd8a5c', 0.62, -60, 30], ['#a06a45', 0.72, 34, -46], ['#7c4d36', 0.86, -30, 22]]) {
     c.fillStyle = col; c.beginPath(); c.moveTo(0, h * y); c.bezierCurveTo(w * 0.3, h * y + a, w * 0.65, h * y + b, w, h * y - 8); c.lineTo(w, h); c.lineTo(0, h); c.fill();
+    c.strokeStyle = 'rgba(255,226,180,.25)'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, h * y); c.bezierCurveTo(w * 0.3, h * y + a, w * 0.65, h * y + b, w, h * y - 8); c.stroke();
   }
-  c.strokeStyle = '#4a3626'; c.lineWidth = 26; c.strokeRect(0, 0, w, h); c.strokeStyle = '#ded5c2'; c.lineWidth = 12; c.strokeRect(19, 19, w - 38, h - 38);
-}), 0.3, 2.05, -3.13);
-const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2), new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.5, map: paint(320, 220, (c, w, h) => {
-  c.fillStyle = '#7a5846'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c2a785'; c.lineWidth = 3; c.strokeRect(12, 12, w - 24, h - 24); c.strokeRect(22, 22, w - 44, h - 44);
-}) }));
+}, 0.3, 2.05, -3.13, 0, { frame: '#4a3626', px: 768 });
+for (const x of [-1.05, 1.65]) framed(scene, K, 0.5, 1.0, lattice, x, 1.98, -3.13, 0, { frame: '#4a3020', t: 0.035 });
+const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.3), new THREE.MeshStandardMaterial({ color: '#d2c8bc', roughness: 1, envMapIntensity: 0.55, map: paint(1024, 692, sadu) }));   // Sadu weave
 rug.rotation.x = -Math.PI / 2; rug.position.set(0.3, 0.005, -1.2); scene.add(rug);
 // Everything painted on the floor: shade along the walls, the patch of sun from the window, a shadow under each thing
 function floorShade(things) {
@@ -564,6 +553,8 @@ function fit(root, { len, height }) {
 }
 // face: degrees around Y the model's front looks (0 = +z, towards the camera). furniture = generated
 // furniture (faces -z), people = Meshy characters (face +z).
+// Height of whatever is under a point (table tops, seats), so small things stand on the model itself
+function topOf(g, x, z) { g.updateMatrixWorld(true); return new THREE.Raycaster(new THREE.Vector3(x, 1.2, z), new THREE.Vector3(0, -1, 0)).intersectObject(g, true)[0]?.point.y ?? 0.45; }
 const files = {};
 async function place(path, x, z, face, size, kind = 'furniture') {
   const res = await (files[path] ??= gltf.loadAsync(path));
@@ -581,7 +572,7 @@ const people = {};
 const statusEl = document.getElementById('status');
 const floorThings = [];
 const shadow = o => g => { floorThings.push(footprint(g, o)); return g; };
-let sofa = null;
+let sofa = null, table = null;
 // The father model was made sitting on a stool: drop the four stool legs (thin tubes in his own space).
 function dropStool(o) {
   o.updateMatrixWorld(true);
@@ -603,15 +594,33 @@ function dropStool(o) {
 
 await Promise.all([
   place(W('sofa'), 0.2, -2.55, 180, { len: 2.6 }).then(shadow({ shrink: 0.04, a: 0.6 })).then(g => { sofa = g; }),   // this sofa model faces +z, unlike the other furniture
-  place(W('coffee_table'), 0.3, -1.05, 0, { len: 1.0 }).then(shadow({ shrink: 0.06, round: true, a: 0.5 })),
+  place(W('coffee_table'), 0.3, -1.05, 0, { len: 1.0 }).then(shadow({ shrink: 0.06, round: true, a: 0.5 })).then(g => { table = g; }),
   place(W('tv_unit'), -3.6, -0.6, -90, { len: 2.0 }).then(shadow({ shrink: 0.02 })),   // on the left wall, out of the camera's way
   place(W('plant'), -3.5, -2.75, 0, { height: 1.6 }).then(shadow({ r: 0.3, a: 0.65 })),
   place(W('plant'), 3.45, -2.8, 0, { height: 1.4 }).then(shadow({ r: 0.27, a: 0.65 })),
-  place('assets/models/father.glb', 0.55, -2.45, -45, { height: 1.32 }, 'person').then(g => { people.father = g; dropStool(g); g.position.y = -0.025; }),   // on the middle cushion, legs and feet clear of the sofa
+  place('assets/models/father.glb', 0.44, -2.56, -24, { height: 1.32 }, 'person').then(g => { people.father = g; dropStool(g); g.position.y = -0.025; }),   // on the middle cushion, legs and feet clear of the sofa
 ]).catch(e => console.warn('model failed', e));
-if (people.father) floorThings.push({ x0: 0.2, x1: 0.8, z0: -2.33, z1: -1.95, round: true, a: 0.55 });
+// Around the room: bedside things for a tired father, Arabic coffee, a majlis seat under the window, a console by the door
+{
+  const wood = '#6d4a30', red = '#7a302b', sand = '#c7b494';
+  sideStand(K, 1.98, -2.72, wood); tableLamp(K, 1.86, 0.54, -2.8, '#8a5f3c'); medicine(K, 2.06, 0.54, -2.72);
+  floorThings.push({ x0: 1.75, x1: 2.21, z0: -2.93, z1: -2.51, a: 0.55 });
+  if (table) coffeeSet(K, 0.02, topOf(table, 0.02, -0.98), -0.98, 0.5);
+  K.at(3.31, -0.95); K.box(0.78, 0.2, 2.3, red, 0, 0.11, 0, { r: 0.05 }); K.box(0.8, 0.03, 2.32, sand, 0, 0.06, 0, { r: 0.012 });
+  for (const z of [-0.77, 0, 0.77]) { K.box(0.17, 0.42, 0.72, red, 0.31, 0.42, z, { r: 0.06, rz: -0.14 }); K.box(0.175, 0.06, 0.722, sand, 0.31, 0.43, z, { r: 0.02, rz: -0.14 }); }
+  for (const z of [-0.39, 0.39]) K.box(0.46, 0.2, 0.17, '#5b2723', -0.08, 0.31, z, { r: 0.05 });
+  floorThings.push({ x0: 2.92, x1: 3.7, z0: -2.1, z1: 0.2, a: 0.5 });
+  K.at(1.7, 2.78); K.box(1.3, 0.04, 0.36, wood, 0, 0.82, 0, { r: 0.01 }); K.box(1.2, 0.1, 0.3, wood, 0, 0.75, 0); for (const x of [-0.58, 0.58]) for (const z of [-0.13, 0.13]) K.box(0.04, 0.78, 0.04, wood, x, 0.39, z);
+  tableLamp(K, 2.2, 0.84, 2.8, '#b08a4a'); books(K, 1.3, 0.84, 2.8, Math.PI, ['#3d5a4a', '#7a302b', '#b99a5e', '#2f3f55', '#6b4a34']);
+  floorThings.push({ x0: 1.05, x1: 2.35, z0: 2.6, z1: 2.96, a: 0.5 });
+  door(scene, -1.6, 2.985, Math.PI, '', '', '#7a5a3e');
+  K.at(-3.93, 1.35, Math.PI / 2); K.cyl(0.19, 0.19, 0.03, '#5b4330', 0, 2.05, 0, { rx: Math.PI / 2, seg: 40 }); K.cyl(0.168, 0.168, 0.004, '#e9e2d2', 0, 2.05, 0.017, { rx: Math.PI / 2, seg: 40 });   // wall clock
+  K.box(0.012, 0.09, 0.004, '#2b211b', -0.03, 2.08, 0.022, { rz: 0.9 }); K.box(0.008, 0.13, 0.004, '#2b211b', 0.045, 2.1, 0.022, { rz: -0.85 });
+  K.build();
+}
+if (people.father) floorThings.push({ x0: 0.04, x1: 0.64, z0: -2.3, z1: -1.92, round: true, a: 0.55 });
 floorShade(floorThings);
-seatShadow(sofa, 0.57, -2.55);
+seatShadow(sofa, 0.45, -2.64);
 
 // ------------------------------------------------------------------ camera ---
 // First person: you stand where the son stood, at eye height, looking at your father.

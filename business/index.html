@@ -72,6 +72,7 @@
 
 <script type="module">
 import * as THREE from 'three';
+import { kit, framed, books, coffeeSet, tableLamp } from '../props.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { addPortal, arrival } from '../portal.js';
@@ -81,12 +82,12 @@ import { dialogUI, xrControls, pageLang, THEMES, WALK_SPEED, headOffset, shiftVi
 // Room x[-4.5,5] z[-3,6]. The big wall screen shows the portal screen Faisal is talking about.
 const CHARACTERS = [
   { key: 'advisor', model: 'assets/models/faisal.glb', height: 1.78,
-    pos: [-1.35, -1.9], lookY: 1.75, stand: [0.3, 1.5], look: [0.75, -2.4], talkRange: 4.2, dialog: 'assets/data/business_advisor_dialog.json', audio: 'media/business', ext: 'mp3', avatar: 'media/business/faisal_avatar.png',
+    pos: [-1.2, -0.35], lookY: 1.7, stand: [0.5, 1.95], look: [0.15, -2.4], talkRange: 4.2, dialog: 'assets/data/business_advisor_dialog.json', audio: 'media/business', ext: 'mp3', avatar: 'media/business/faisal_avatar.png',
     name: { ar: 'فيصل', en: 'Faisal' }, role: { ar: 'مستشار تعاونية أعمال · التعاونية', en: 'Tawuniya Business advisor · Tawuniya' },
     prompt: { ar: 'تحدّث مع مستشار تعاونية أعمال', en: 'Talk to the Tawuniya Business advisor' }, baseYaw: 12 * Math.PI / 180, maxTurn: 1.1 },
 ];
 for (const c of CHARACTERS) c.data = await (await fetch(c.dialog)).json();
-await Promise.all([document.fonts.load('700 64px Tajawal'), document.fonts.load('400 64px Tajawal'), document.fonts.load('800 64px Tajawal'), document.fonts.load('500 64px Tajawal')]).catch(() => {});
+await Promise.all([400, 500, 600, 700, 800].map(w => document.fonts.load(`${w} 64px Tajawal`, 'Aa أب ١'))).catch(() => {});   // every weight, Latin and Arabic, before any sign is drawn
 
 // ---------------------------------------------------------------- renderer ---
 const canvas = document.getElementById('view');
@@ -565,6 +566,50 @@ function fit(root, { len, height }) {
 const draco = new DRACOLoader().setDecoderPath('../vendor/three/libs/draco/gltf/');
 gltf.setDRACOLoader(draco);
 draco.preload();
+// Right wall: a walnut display unit with warm light, a coffee counter, and a panel with the lines of business
+{
+  const K = kit(scene, { matte: { envMapIntensity: 0.8 } }), wood = '#54483e', dark = '#2a2325', W = 4.94;
+  const shadow = canvasPlane(RD, RH, (c, w, h) => {   // soft shadow round the furniture and a glow above it, over the plaster
+    const X = z => (z - Z0) / RD * w, Y = y => h - y / RH * h, s = (z, y, hw, hh, a, bl) => { c.save(); c.shadowColor = `rgba(24,16,18,${a})`; c.shadowBlur = bl; c.shadowOffsetX = 6000; c.fillRect(X(z - hw) - 6000, Y(y + hh), hw * 2 / RD * w, hh * 2 / RH * h); c.restore(); };
+    s(-0.4, 1.15, 1.3, 1.2, 0.75, 46); s(2.6, 0.45, 1.0, 0.5, 0.75, 46); s(2.6, 1.78, 0.9, 0.52, 0.6, 26);
+    wash(c, X(2.6), Y(2.5), 1.3 / RD * w, 0.5 / RH * h, '255,214,160', 0.35);
+  }, 1024);
+  shadow.rotation.y = -Math.PI / 2; shadow.position.set(W - 0.012, RH / 2, ZC); scene.add(shadow);
+  // display unit: local x runs along the wall, z into the room
+  K.at(W, -0.4, -Math.PI / 2);
+  K.box(2.5, 2.3, 0.03, '#40372f', 0, 1.2, 0.02);
+  for (const x of [-1.24, -0.42, 0.42, 1.24]) K.box(0.035, 2.34, 0.36, wood, x, 1.19, 0.19);
+  for (const y of [0.05, 0.62, 1.16, 1.7, 2.35]) K.box(2.51, 0.035, 0.36, wood, 0, y, 0.19);
+  for (const x of [-0.83, 0, 0.83]) { K.box(0.79, 0.54, 0.02, '#5f5247', x, 0.335, 0.365); K.box(0.16, 0.012, 0.02, '#b99a5e', x, 0.53, 0.38, { finish: 'shiny' }); }   // cupboards
+  for (const y of [1.14, 1.68, 2.33]) K.box(2.42, 0.008, 0.014, '#ffd9a0', 0, y - 0.006, 0.05, { finish: 'glow' });
+  const on = (lx, y, lz = 0.2) => [W - lz, y, -0.4 + lx];   // a spot on the unit in room coordinates
+  const PAL = ['#4b3a86', '#d8d0c2', '#2c2a38', '#8a6fd8', '#a88455', '#e4ddd0', '#39305e'];
+  for (const [lx, y, n] of [[-1.18, 0.64, 9], [0.5, 1.18, 8], [-0.36, 1.72, 7]]) { const [x, yy, z] = on(lx, y); books(K, x, yy, z, -Math.PI / 2, PAL, n); }
+  const vase = (lx, y, col, s = 1) => { const [x, yy, z] = on(lx, y); K.at(x, z, 0, yy); K.lathe([[0.001, 0], [0.05 * s, 0], [0.085 * s, 0.07 * s], [0.07 * s, 0.17 * s], [0.03 * s, 0.24 * s], [0.04 * s, 0.28 * s]], col, 0, 0, 0, { seg: 28 }); };
+  vase(0.0, 0.64, '#b98a6a', 1.2); vase(1.02, 0.64, '#d9d0c0', 1.4); vase(-0.62, 1.18, '#4b3a86', 1.1); vase(0.72, 1.72, '#c9a06a', 1.0);
+  for (const [lx, y, h] of [[0.0, 1.18, 0.26], [-0.16, 1.18, 0.19], [-1.02, 1.72, 0.3], [-0.8, 1.72, 0.22]]) {   // awards: glass-like block on a dark foot
+    const [x, yy, z] = on(lx, y); K.at(x, z, -Math.PI / 2, yy); K.box(0.11, 0.03, 0.08, dark, 0, 0.015, 0); K.box(0.075, h, 0.022, h > 0.24 ? '#b99a5e' : '#9d8be0', 0, 0.03 + h / 2, 0, { finish: 'shiny' });
+  }
+  for (const lx of [1.0, 0.98]) { const [x, yy, z] = on(lx, lx === 1 ? 1.18 : 1.72); K.at(x, z, -Math.PI / 2, yy); K.box(0.3, 0.22, 0.02, lx === 1 ? '#d8d0c2' : dark, 0, 0.115, -0.03, { rx: -0.12 }); K.box(0.25, 0.17, 0.004, lx === 1 ? '#6B47F5' : '#c9a06a', 0, 0.116, -0.0185, { rx: -0.12 }); }
+  // coffee counter
+  K.at(W, 2.6, -Math.PI / 2);
+  K.box(1.9, 0.86, 0.46, wood, 0, 0.45, 0.25); K.box(1.96, 0.04, 0.52, '#cfc6b8', 0, 0.9, 0.27, { r: 0.012 }); K.box(1.86, 0.05, 0.4, dark, 0, 0.03, 0.24);
+  for (const x of [-0.63, 0, 0.63]) { K.box(0.61, 0.74, 0.015, '#5f5247', x, 0.47, 0.485); K.box(0.012, 0.16, 0.02, '#b99a5e', x + 0.25, 0.68, 0.5, { finish: 'shiny' }); }
+  K.box(0.3, 0.36, 0.34, dark, 0.62, 1.1, 0.24, { r: 0.025 }); K.box(0.24, 0.05, 0.12, '#a9abb0', 0.62, 1.2, 0.44, { finish: 'shiny' }); K.cyl(0.02, 0.02, 0.05, '#a9abb0', 0.62, 1.16, 0.45, { finish: 'shiny' }); K.box(0.24, 0.02, 0.14, '#a9abb0', 0.62, 0.935, 0.44, { finish: 'shiny' }); K.cyl(0.035, 0.027, 0.07, '#e4ddd0', 0.62, 0.98, 0.44); K.box(0.012, 0.012, 0.004, '#8a6fd8', 0.7, 1.24, 0.415, { finish: 'glow' });
+  for (let i = 0; i < 4; i++) K.cyl(0.036, 0.028, 0.06, '#e4ddd0', 0.32, 0.95 + i * 0.022, 0.2 + (i % 2) * 0.004);
+  coffeeSet(K, W - 0.28, 0.92, 2.55, -0.9); tableLamp(K, W - 0.2, 0.92, 1.88, '#8a6a4a', '#ffdca8');
+  framed(scene, K, 1.72, 0.97, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#5a3fd0'); g.addColorStop(1, '#2d1d6a'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.ellipse(w * 0.15, h, w * 0.5, h * 0.5, -0.3, 0, 7); c.fill();
+    c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = '#fff'; c.font = '800 60px Tajawal'; c.fillText('كل تأمين شركتك في مكان واحد', w - 60, h * 0.25);
+    ['الصحة', 'المركبات', 'تأمين عام', 'الحماية والادخار'].forEach((s, i) => {
+      const bw = (w - 120 - 36) / 2, x = w - 60 - bw - (i % 2) * (bw + 36), y = h * 0.37 + (i >> 1) * h * 0.27; c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.roundRect(x, y, bw, h * 0.21, 20); c.fill();
+      c.fillStyle = '#cdbcff'; c.beginPath(); c.arc(x + bw - 52, y + h * 0.105, 16, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '700 50px Tajawal'; c.fillText(s, x + bw - 92, y + h * 0.135);
+    });
+  }, W - 0.02, 1.8, 2.6, -Math.PI / 2, { frame: '#2a2325', px: 1024 });
+  K.build();
+  for (const [z0, z1, d] of [[-1.67, 0.87, 0.4], [1.6, 3.6, 0.55]]) { colliders.push({ x0: W - d, x1: W, z0, z1 }); contact(W - d / 2, (z0 + z1) / 2, d / 2, (z1 - z0) / 2, 0.6, 50); }
+}
 // Furniture: one download per file, a copy at each spot [x, z, rotation (deg), size, collider half-size]
 async function prop(file, spots, tint, gloss = 0.7) {
   const res = await gltf.loadAsync(`assets/models/${file}.glb`);
@@ -596,7 +641,7 @@ async function loadCharacter(c) {
 
 // ------------------------------------------------------------------- input ---
 let yaw = 0, pitch = -0.05, aHeld = false;
-player.position.set(0.4, 0, 4.6);
+player.position.set(0.5, 0, 3.9);
 const keys = new Set();
 addEventListener('keydown', e => {
   keys.add(e.code);
