@@ -476,10 +476,13 @@ const DESK = { z: 3.25, w: 2.5 };
 }
 // Behind the glass: the office on the left, a meeting room on the right, the city outside the windows
 {
-  const back = (img, c, uv, tint, fallback) => sheet([[c, uv]], new THREE.MeshBasicMaterial({ map: photo(img, fallback, THREE.MirroredRepeatWrapping), color: tint, toneMapped: false }));
-  const n = (Z1 + 8) / 7.6;
-  back(officeImg, [[LX0, 0, Z1], [LX0, 0, -8], [LX0, RH, -8], [LX0, RH, Z1]], [0.1, 0.12, 0.1 + n, 0.12 + RH / 5.07], '#cfcac8', '#5a5552');
-  back(meetImg, [[6.2, 0, -4], [6.2, 0, Z1], [6.2, RH, Z1], [6.2, RH, -4]], [-0.13, 0.1, -0.13 + 10 / 6, 0.1 + RH / 4.4], '#d4d8d6', '#8d9490');
+  const back = (img, c, uv, tint, fallback) => {   // repeats sideways as a mirror image; above the photo its top edge just carries on
+    const map = photo(img, fallback, THREE.MirroredRepeatWrapping); map.wrapT = THREE.ClampToEdgeWrapping;
+    return sheet([[c, uv]], new THREE.MeshBasicMaterial({ map, color: tint, toneMapped: false }));
+  };
+  // each photo is scaled so that its horizon sits at eye height (1.65 m) and its furniture comes out life-size
+  back(officeImg, [[LX0, 0, Z1], [LX0, 0, -8], [LX0, RH, -8], [LX0, RH, Z1]], [0, 0.05, (Z1 + 8) / 5.4, 0.05 + RH / 3.6], '#cfcac8', '#5a5552');
+  back(meetImg, [[6.2, 0, -4], [6.2, 0, Z1], [6.2, RH, Z1], [6.2, RH, -4]], [0.5 - 4.4 / 4.5, 0.1, 0.5 + 5.6 / 4.5, 0.1 + RH / 3.0], '#d4d8d6', '#8d9490');
   back(cityImg, [[10, -4.4, 9.5], [-10, -4.4, 9.5], [-10, 8.0, 9.5], [10, 8.0, 9.5]], [0, 0, 1.08, 1], '#e4e0da', '#c9c4ba');
   sheet([[LX0, X0], [X1, LX1]].map(([a, b]) => [[[a, 0, Z1 + 0.01], [b, 0, Z1 + 0.01], [b, RH, Z1 + 0.01], [a, RH, Z1 + 0.01]]]), new THREE.MeshBasicMaterial({ color: '#77726e', toneMapped: false, side: THREE.DoubleSide }));   // end walls next door: the city stays out of the glass
   // panes: a faint green tint with slanted reflections; frosted logo on the office side
@@ -842,9 +845,9 @@ await Promise.all(CHARACTERS.map(loadCharacter)).catch(e => console.warn('Adviso
 goBtn.disabled = goVRBtn.disabled = false;
 statusEl.textContent = 'جاري تحميل الأثاث…';
 Promise.all([
-  prop('sofa', [[-3.75, 3.4, 90, { len: 2.2 }, 0.5, 1.1]], '#cfc4d6', 1),
-  prop('coffee_table', [[-2.45, 3.4, 0, { len: 0.9 }, 0.45, 0.45]], '#d2c6b8', 1),
-  prop('plant', [[-4.0, -0.55, 0, { height: 1.7 }, 0.3, 0.3], [4.36, 1.62, 140, { height: 1.5 }, 0.3, 0.3], [4.45, 5.45, 250, { height: 1.5 }, 0.3, 0.3], [-3.95, 5.4, 60, { height: 1.4 }, 0.3, 0.3]], '#d8d0c4'),
+  prop('sofa', [[-3.68, 3.1, 90, { len: 3.1 }, 0.6, 1.55]], '#cfc4d6', 1),
+  prop('coffee_table', [[-2.15, 3.1, 0, { len: 0.95 }, 0.47, 0.47]], '#d2c6b8', 1),
+  prop('plant', [[-4.0, -0.55, 0, { height: 1.7 }, 0.3, 0.3], [4.36, 1.62, 140, { height: 1.5 }, 0.3, 0.3], [4.45, 5.45, 250, { height: 1.5 }, 0.3, 0.3], [-3.98, 5.42, 60, { height: 1.4 }, 0.3, 0.3]], '#d8d0c4'),
 ]).catch(e => console.warn('Some models failed', e)).then(() => { statusEl.textContent = ''; });
 function begin() {
   document.getElementById('start').style.display = 'none';
