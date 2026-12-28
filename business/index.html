@@ -72,17 +72,17 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { kit, framed, books, coffeeSet, tableLamp } from '../props.js';
+import { kit, picture, coffeeSet } from '../props.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { addPortal, arrival } from '../portal.js';
 import { dialogUI, xrControls, pageLang, THEMES, WALK_SPEED, headOffset, shiftView } from '../ui.js';
 
 // Tawuniya Business lounge in metres: x right, y up, z towards the entrance.
-// Room x[-4.5,5] z[-3,6]. The big wall screen shows the portal screen Faisal is talking about.
+// Room x[-4.5,5] z[-3,6], the display wall folds in at both corners. The right-hand screen shows the portal screen Faisal is talking about.
 const CHARACTERS = [
   { key: 'advisor', model: 'assets/models/faisal.glb', height: 1.78,
-    pos: [-1.2, -0.35], lookY: 1.7, stand: [0.5, 1.95], look: [0.15, -2.4], talkRange: 4.2, dialog: 'assets/data/business_advisor_dialog.json', audio: 'media/business', ext: 'mp3', avatar: 'media/business/faisal_avatar.png',
+    pos: [-0.2, -1.55], lookY: 1.7, stand: [0.65, 1.45], look: [1.55, -2.55], talkRange: 4.2, dialog: 'assets/data/business_advisor_dialog.json', audio: 'media/business', ext: 'mp3', avatar: 'media/business/faisal_avatar.png',
     name: { ar: 'فيصل', en: 'Faisal' }, role: { ar: 'مستشار تعاونية أعمال · التعاونية', en: 'Tawuniya Business advisor · Tawuniya' },
     prompt: { ar: 'تحدّث مع مستشار تعاونية أعمال', en: 'Talk to the Tawuniya Business advisor' }, baseYaw: 12 * Math.PI / 180, maxTurn: 1.1 },
 ];
@@ -101,20 +101,21 @@ renderer.xr.setReferenceSpaceType('local-floor');
 renderer.xr.setFramebufferScaleFactor(1.2);   // sharper picture in the headset, paid for by dropping shadow maps and point lights
 
 const scene = new THREE.Scene();
-// Ambient light and reflections for the furniture and Faisal: a dim warm room with the sunset on the window side.
-// The architecture itself has its light painted in (no shadow maps, no point lights).
+// Ambient light and reflections for the furniture and Faisal: dark ceiling with warm rings, pale floor, the bright display
+// ahead, daylight from the windows behind. The architecture itself has its light painted in (no shadow maps, no point lights).
 {
   const env = new THREE.Scene(), glow = (v, c = '#ffffff') => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(v) });
   const add = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); env.add(o); };
-  const room = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 10), ['#b3a597', '#b3a597', '#bdb6ae', '#8a7a68', '#b3a597', '#a89a8c'].map(c => Object.assign(glow(0.75, c), { side: THREE.BackSide })));
+  const room = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 10), ['#8d8a88', '#8d8a88', '#3a383c', '#a89a8a', '#b5aca4', '#7a5c48'].map(c => Object.assign(glow(0.75, c), { side: THREE.BackSide })));
   room.position.y = 0.4; env.add(room);
-  add(0.05, 2.4, 8, glow(2.6, '#ffb478'), -4.9, 0.4, 0);
-  for (const x of [-1.6, 1.6]) add(0.25, 0.05, 7, glow(3, '#ffe6c8'), x, 2.35, 0);
+  add(8, 1.9, 0.05, glow(1.5, '#e6e2ff'), 0, 0.2, -4.9);
+  for (const x of [-3, 0.6, 3.4]) add(2.2, 1.8, 0.05, glow(2.6, '#fff0dc'), x, 0.1, 4.9);
+  for (const [x, z] of [[-1.7, 0], [1.7, 0], [0.2, 3]]) add(1.1, 0.05, 1.1, glow(3, '#ffd9a0'), x, 2.2, z);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(env, 0.03).texture; pmrem.dispose();
 }
-scene.background = new THREE.Color('#2a2420');
-const key = new THREE.DirectionalLight('#ffc592', 1.3); key.position.set(-6, 5, 5); scene.add(key);   // evening light from the window side
+scene.background = new THREE.Color('#1b1a1d');
+const key = new THREE.DirectionalLight('#ffe6c8', 1.1); key.position.set(3, 5, 6); scene.add(key);   // daylight from the windows behind the visitor
 
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 200);
 const player = new THREE.Group();
@@ -128,37 +129,10 @@ addEventListener('resize', () => {
 });
 
 // ---------------------------------------------------------------- materials ---
-const std = (color, roughness = 0.8, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
 const flat = (map, extra = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...extra });   // light is painted into the map
-const M = {
-  mullion: std('#1d1a1c', 0.4, { metalness: 0.6 }),
-  bezel: std('#111111', 0.4),
-  glow: new THREE.MeshBasicMaterial({ color: '#f3d3a4', toneMapped: false }),
-};
 
 // ------------------------------------------------------------------ helpers ---
 const colliders = [];   // axis-aligned boxes in XZ
-function box(w, h, d, mat, x, y, z, collide = true) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(x, y, z);
-  scene.add(m);
-  if (collide && y - h / 2 < 1.7 && y + h / 2 > 0.3) colliders.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
-  return m;
-}
-function plane(w, d, mat, x, y, z) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
-  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m);
-  return m;
-}
-function canvasPlane(w, h, draw, px = 1024) {
-  const cnv = document.createElement('canvas');
-  cnv.width = px; cnv.height = Math.round(px * h / w);
-  draw(cnv.getContext('2d'), cnv.width, cnv.height);
-  const t = new THREE.CanvasTexture(cnv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
-}
 function paint(w, h, draw) {   // picture drawn in code, used as a texture
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -174,43 +148,7 @@ function shade(c, x0, y0, x1, y1, rgb, a) {   // darkening that fades from one e
 }
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-const [logoImg, logoDark, aamalWhite] = await Promise.all([loadImg('assets/branding/tawuniya_logo_white.png'), loadImg('assets/branding/tawuniya_logo.png'), loadImg('assets/branding/aamal_logo_white.png')]);
-
-// Riyadh at sunset, painted for the glass wall: sky, three layers of towers fading into haze, lit windows
-function skyline() {
-  return paint(2048, 728, (g, W, H) => {
-    const HOR = H * 0.66;
-    const sky = g.createLinearGradient(0, 0, 0, HOR);
-    sky.addColorStop(0, '#3f4a78'); sky.addColorStop(0.4, '#8a6c90'); sky.addColorStop(0.72, '#d6896e'); sky.addColorStop(1, '#efb47c');
-    g.fillStyle = sky; g.fillRect(0, 0, W, HOR);
-    wash(g, W * 0.34, HOR - 70, 520, 230, '255,196,128', 0.6);
-    g.fillStyle = '#ffdca8'; g.beginPath(); g.arc(W * 0.34, HOR - 66, 34, 0, 7); g.fill();
-    for (let i = 0; i < 14; i++) wash(g, rnd() * W, 40 + rnd() * HOR * 0.5, 120 + rnd() * 220, 8 + rnd() * 14, '255,190,160', 0.28);
-    const towers = (color, base, min, extra, lit) => {
-      for (let x = -20; x < W;) {
-        const w = 26 + rnd() * 70, h = min + rnd() ** 2 * extra;
-        g.fillStyle = color; g.fillRect(x, base - h, w, h + H);
-        if (rnd() > 0.7) g.fillRect(x + w * 0.3, base - h - 18, w * 0.4, 20);
-        if (lit) for (let y = base - h + 8; y < base - 6; y += 11) for (let wx = x + 5; wx < x + w - 7; wx += 10) if (rnd() < lit) { g.fillStyle = rnd() > 0.3 ? '#ffd08a' : '#cfe0ff'; g.fillRect(wx, y, 4, 5); }
-        x += w + rnd() * 14;
-      }
-    };
-    const haze = (y, h, a) => { const f = g.createLinearGradient(0, y - h, 0, y); f.addColorStop(0, 'rgba(222,150,118,0)'); f.addColorStop(1, `rgba(222,150,118,${a})`); g.fillStyle = f; g.fillRect(0, y - h, W, h); };
-    towers('#b57f7c', HOR, 18, 90, 0); haze(HOR + 10, 90, 0.7);
-    // Kingdom Centre (the open curve at the top) and Al Faisaliah (the needle with the globe)
-    const kx = W * 0.6; g.fillStyle = '#6f5270';
-    g.beginPath(); g.moveTo(kx - 58, H); g.lineTo(kx - 44, 150); g.lineTo(kx - 22, 118); g.bezierCurveTo(kx - 16, 260, kx + 16, 260, kx + 22, 118); g.lineTo(kx + 44, 150); g.lineTo(kx + 58, H); g.fill();
-    g.fillRect(kx - 30, 122, 60, 5);
-    const fx = W * 0.8;
-    g.beginPath(); g.moveTo(fx - 36, H); g.lineTo(fx - 3, 170); g.lineTo(fx + 3, 170); g.lineTo(fx + 36, H); g.fill(); g.fillRect(fx - 1, 130, 2, 44);
-    g.fillStyle = '#ffd9a0'; g.beginPath(); g.arc(fx, 236, 13, 0, 7); g.fill();
-    towers('#7a586c', HOR + 40, 24, 130, 0.1); haze(HOR + 50, 70, 0.5);
-    g.fillStyle = '#3d3042'; g.fillRect(0, HOR + 60, W, H);
-    towers('#43344a', HOR + 110, 20, 110, 0.14);
-    for (let i = 0; i < 1400; i++) { const y = HOR + 100 + rnd() ** 1.5 * (H - HOR - 100); g.fillStyle = rnd() > 0.25 ? 'rgba(255,196,122,.8)' : 'rgba(255,255,255,.6)'; g.fillRect(rnd() * W, y, 3, 2); }
-    shade(g, 0, H, 0, HOR, '18,12,22', 0.5);
-  });
-}
+const [logoImg, aamalDark, aamalWhite] = await Promise.all(['tawuniya_logo_white', 'aamal_logo', 'aamal_logo_white'].map(n => loadImg(`assets/branding/${n}.png`)));
 
 // ------------------------------------------------------------- portal screen ---
 // The wall screen draws the Tawuniya Business portal in its real style (purple header with the top menu, white cards),
@@ -430,6 +368,7 @@ const portal = (() => {
       } else S[kind]();
       g.restore();
       tex.needsUpdate = true;
+      this.onShow?.(kind);
     },
   };
 })();
@@ -437,119 +376,184 @@ await portal.ready;
 portal.show('dash');
 
 // ------------------------------------------------------------------- layout ---
-const RH = 3.2, X0 = -4.5, X1 = 5.0, Z0 = -3.0, Z1 = 6.0, RW = X1 - X0, RD = Z1 - Z0, XC = (X0 + X1) / 2, ZC = (Z0 + Z1) / 2;
-const SUN = { x: -0.85, y: 0.34, z: 0.3 };   // low sun behind the glass, for the patches on the floor
+// Modelled on the Tawuniya Innovation Lab: a folded walnut wall with one long display across the folds, an open charcoal
+// ceiling with ring lights and purple discs, polished concrete, glass on the left with the office behind it.
+const RH = 3.75, X0 = -4.5, X1 = 5.0, Z0 = -3.0, Z1 = 6.0;
+const [woodImg, stoneImg, officeImg, meetImg, cityImg] = await Promise.all(['wood', 'concrete', 'office', 'meeting', 'city'].map(n => loadImg(`assets/room/${n}.jpg`)));
+const photo = (img, fallback, wrap = THREE.RepeatWrapping) => {
+  const t = img ? new THREE.Texture(img) : paint(4, 4, (c, w, h) => { c.fillStyle = fallback; c.fillRect(0, 0, w, h); });
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = wrap; t.anisotropy = 8; t.needsUpdate = true; return t;
+};
+// The three folds of the display wall. at(u, y, out) = u metres along the fold, `out` metres into the room
+const FOLDS = [[X0, -1.2], [-0.8, Z0], [0.9, Z0], [X1, -1.0]].map((a, i, all) => {
+  const b = all[i + 1]; if (!b) return null;
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len, nx = -uz, nz = ux;
+  return { len, nx, nz, x: a[0], z: a[1], ry: Math.atan2(nx, nz), at: (u, y, out = 0) => [a[0] + ux * u + nx * out, y, a[1] + uz * u + nz * out] };
+}).filter(Boolean);
+// Flat pieces in one mesh. Each piece: corners [bottom left, bottom right, top right, top left], uv box in metres / tile, uv box on the light picture
+function sheet(pieces, mat) {
+  const pos = [], uv = [], uv1 = [], idx = [];
+  pieces.forEach(([c, t = [0, 0, 1, 1], l = [0, 0, 1, 1]], i) => {
+    for (const p of c) pos.push(...p);
+    for (const [b, out] of [[t, uv], [l, uv1]]) out.push(b[0], b[1], b[2], b[1], b[2], b[3], b[0], b[3]);
+    idx.push(...[0, 1, 2, 0, 2, 3].map(k => i * 4 + k));
+  });
+  const g = new THREE.BufferGeometry(); g.setIndex(idx);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2));
+  const m = new THREE.Mesh(g, mat); scene.add(m); return m;
+}
+// A photo texture multiplied by light painted at low resolution: sharp close up, small in memory. Mid grey (188) = the photo as it is
+const lit = (map, light, color = '#ffffff') => { light.channel = 1; return new THREE.MeshBasicMaterial({ map, color, lightMap: light, lightMapIntensity: 2 * Math.PI, toneMapped: false, side: THREE.DoubleSide }); };
 
-// Floor: oak planks, the rug, evening sun through the panes, a soft pool over the seating. One texture, one draw.
-const FK = 210, FX = x => (x - X0) * FK, FZ = z => (z - Z0) * FK;
-const floorTex = paint(RW * FK, RD * FK, (c, w, h) => {
-  const pw = 0.19 * FK;
-  for (let x = 0; x < w; x += pw) for (let y = -rnd() * 400; y < h;) {
-    const len = (0.9 + rnd() * 1.4) * FK, t = rnd();
-    c.fillStyle = `rgb(${130 + t * 22 | 0},${109 + t * 19 | 0},${90 + t * 16 | 0})`; c.fillRect(x, y, pw, len);
-    c.fillStyle = 'rgba(70,48,32,.14)'; for (let i = 0; i < 5; i++) c.fillRect(x + rnd() * pw, y, 1 + rnd() * 3, len);
-    c.fillStyle = 'rgba(40,28,20,.45)'; c.fillRect(x, y, 1.5, len); c.fillRect(x, y + len - 1.5, pw, 1.5);
-    y += len;
+const RINGS = [[-1.7, 0.7, 2.95, 0.62], [1.7, 0.2, 3.05, 0.62], [0.2, 3.0, 2.9, 0.75], [3.5, 3.1, 3.05, 0.5], [-3.1, 3.4, 3.0, 0.55]];   // x, z, height, radius
+const WINDOWS = [[-3.0, 2.3], [0.7, 2.3], [3.6, 1.9]], WY = [0.75, 2.55];   // back wall windows: middle, width
+const SW = 3.4, SH = SW * 9 / 16, SY = 1.8;   // the outer screens; the middle one fills the fold between them
+
+// Floor: concrete, the light from the windows, rings and screens, and the contact shadows
+const LX0 = -8.2, LX1 = 7.8, LZ0 = -4, FK = 110, FX = x => (x - LX0) * FK, FZ = z => (z - LZ0) * FK;
+const floorTex = paint((LX1 - LX0) * FK, (Z1 - LZ0) * FK, (c, w, h) => {
+  c.fillStyle = '#8b8580'; c.fillRect(0, 0, w, h);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const [x, z, , r] of RINGS) wash(c, FX(x), FZ(z), 1.9 * FK, 1.9 * FK, '255,206,140', 0.08 + r * 0.05);
+  for (const [f, u, w2, col] of [[0, FOLDS[0].len - SW / 2, SW, '225,222,255'], [1, FOLDS[1].len / 2, 1.7, '120,90,255'], [2, SW / 2, SW, '225,222,255']]) { const p = FOLDS[f].at(u, 0, 0.5); wash(c, FX(p[0]), FZ(p[2]), w2 * 0.62 * FK, 1.25 * FK, col, 0.13); }
+  c.filter = 'blur(5px)';   // afternoon sun through the back windows
+  for (const [wx, ww] of WINDOWS) for (const s of [-1, 1]) {
+    const a = wx + (s < 0 ? -ww / 2 : 0.05), b = wx + (s < 0 ? -0.05 : ww / 2), p = (x, y) => [FX(x - y * 0.55), FZ(Z1 - y * 1.7)];
+    c.fillStyle = 'rgba(116,92,62,.42)'; c.beginPath(); c.moveTo(...p(a, WY[0])); c.lineTo(...p(b, WY[0])); c.lineTo(...p(b, WY[1])); c.lineTo(...p(a, WY[1])); c.closePath(); c.fill();
   }
-  // rug: woven noise and a double border
-  const rx = FX(0.3 - 2.1), rz = FZ(0.4 - 1.5), rw = 4.2 * FK, rh = 3.0 * FK;
-  c.save(); c.shadowColor = 'rgba(20,12,14,.55)'; c.shadowBlur = 22; c.fillStyle = '#514264'; c.fillRect(rx, rz, rw, rh); c.restore();
-  for (let i = 0; i < 26000; i++) { c.fillStyle = rnd() > 0.5 ? 'rgba(255,240,230,.09)' : 'rgba(20,10,35,.13)'; c.fillRect(rx + rnd() * rw, rz + rnd() * rh, 2 + rnd() * 7, 2); }
-  for (const [m, t, col] of [[0.1, 0.045, '#b7a58c'], [0.21, 0.015, '#b7a58c'], [0.27, 0.08, '#463859']]) { c.strokeStyle = col; c.lineWidth = t * FK; c.strokeRect(rx + m * FK, rz + m * FK, rw - 2 * m * FK, rh - 2 * m * FK); }
-  // sunset patches, one per pane
-  c.save(); c.globalCompositeOperation = 'lighter'; c.filter = 'blur(9px)';
-  const on = (y, z) => [FX(X0 - SUN.x / SUN.y * y), FZ(z - SUN.z / SUN.y * y)];
-  for (let i = 0; i < 5; i++) {
-    const a = Z0 + RD * i / 5 + 0.1, b = Z0 + RD * (i + 1) / 5 - 0.1;
-    const g = c.createLinearGradient(FX(X0), 0, FX(X0 + 5.4), 0); g.addColorStop(0, 'rgba(190,104,40,.6)'); g.addColorStop(1, 'rgba(140,70,26,.2)'); c.fillStyle = g;
-    c.beginPath(); c.moveTo(...on(0.12, a)); c.lineTo(...on(0.12, b)); c.lineTo(...on(2.6, b)); c.lineTo(...on(2.6, a)); c.closePath(); c.fill();
-  }
-  c.restore();
-  wash(c, FX(-0.6), FZ(0.8), 3.0 * FK, 2.6 * FK, '255,214,160', 0.16, 'lighter');   // pool over the seating
-  wash(c, FX(0.9), FZ(Z0 + 0.5), 2.6 * FK, 1.1 * FK, '190,170,255', 0.1, 'lighter');   // spill from the screen
-  shade(c, 0, 0, 0, 1.1 * FK, '22,14,12', 0.55); shade(c, w, 0, w - 1.0 * FK, 0, '22,14,12', 0.5); shade(c, 0, h, 0, h - 1.0 * FK, '22,14,12', 0.5); shade(c, 0, 0, 0.45 * FK, 0, '22,14,12', 0.45);
+  c.restore(); c.fillStyle = '#77787e'; c.fillRect(FX(X1), 0, w, h);   // meeting room carpet
+  c.save(); c.filter = 'blur(14px)'; c.strokeStyle = 'rgba(26,20,20,.5)'; c.lineWidth = 34; c.beginPath();   // darker where floor meets walls
+  c.moveTo(FX(X0), FZ(-1.2)); c.lineTo(FX(-0.8), FZ(Z0)); c.lineTo(FX(0.9), FZ(Z0)); c.lineTo(FX(X1), FZ(-1)); c.stroke();
+  c.beginPath(); c.moveTo(FX(X1), FZ(1.8)); c.lineTo(FX(X1), FZ(Z1)); c.lineTo(FX(X0), FZ(Z1)); c.stroke(); c.restore();
 });
-plane(RW, RD, flat(floorTex), XC, 0, ZC);
-function contact(x, z, hx, hz, a = 0.48, blur = 40) {   // soft contact shadow under an object, painted into the floor
+{
+  const T = 2.4, m = sheet([[[[LX0, 0, Z1], [LX1, 0, Z1], [LX1, 0, LZ0], [LX0, 0, LZ0]], [0, 0, (LX1 - LX0) / T, (Z1 - LZ0) / T]]], lit(photo(stoneImg, '#b7a893'), floorTex, '#f0dfc8'));
+  m.renderOrder = -2;
+}
+function contact(x, z, hx, hz, a = 0.48, blur = 40) {   // soft contact shadow under an object, painted into the floor's light
   const c = floorTex.image.getContext('2d');
-  c.save(); c.shadowColor = `rgba(26,22,32,${a})`; c.shadowBlur = blur; c.shadowOffsetX = 6000;
+  c.save(); c.shadowColor = `rgba(26,22,28,${a})`; c.shadowBlur = blur * FK / 210; c.shadowOffsetX = 6000;
   c.beginPath(); c.roundRect(FX(x - hx) - 6000, FZ(z - hz), 2 * hx * FK, 2 * hz * FK, Math.min(hx, hz) * FK * 0.6); c.fill(); c.restore();
   floorTex.needsUpdate = true;
 }
 
-// Back wall: walnut slats washed from above
-box(RW, RH, 0.12, flat(paint(2048, 690, (c, w, h) => {
-  const k = w / RW;
-  c.fillStyle = '#2e1f16'; c.fillRect(0, 0, w, h);
-  for (let x = 0; x < w; x += 0.13 * k) {
-    const t = rnd(); c.fillStyle = `rgb(${114 + t * 18 | 0},${81 + t * 13 | 0},${55 + t * 10 | 0})`; c.fillRect(x, 0, 0.105 * k, h);
-    c.fillStyle = 'rgba(40,24,12,.2)'; for (let i = 0; i < 4; i++) c.fillRect(x + rnd() * 0.1 * k, 0, 1 + rnd() * 2, h);
-    c.fillStyle = 'rgba(255,214,170,.16)'; c.fillRect(x, 0, 2, h);
+// Display wall and the panel behind the counter: fluted walnut
+const DESK = { z: 3.25, w: 2.5 };
+{
+  const T = 1.5, L = [...FOLDS.map(f => f.len), DESK.w], total = L.reduce((a, b) => a + b), px = 1200, k = px / total;
+  const light = paint(px, Math.round(RH * k), (c, w, h) => {
+    c.fillStyle = '#a89c92'; c.fillRect(0, 0, w, h);
+    const Y = y => h - y * k;
+    const a = L[0], b = a + L[1];
+    for (const [u, r] of [[0.5, 1.1], [a - 1.7, 2.0], [(a + b) / 2, 1.2], [b + 1.7, 2.0], [b + L[2] - 0.5, 1.2], [total - 1.25, 1.3]]) wash(c, u * k, Y(2.7), r * k, 1.3 * k, '255,214,160', 0.42, 'lighter');
+    for (const [u0, u1] of [[a - SW, b + SW]]) { c.save(); c.shadowColor = 'rgba(226,220,255,.75)'; c.shadowBlur = 34; c.shadowOffsetX = 6000; c.fillRect(u0 * k - 6000, Y(SY + SH / 2), (u1 - u0) * k, SH * k); c.restore(); }
+    shade(c, 0, 0, 0, h * 0.24, '20,14,14', 0.8); shade(c, 0, h, 0, h * 0.72, '24,16,14', 0.4);
+    for (const u of [a, b]) { c.fillStyle = 'rgba(24,14,12,.28)'; c.fillRect(u * k - 2, 0, 4, h); }
+  });
+  let u = 0; const pieces = [];
+  const add = (c, len) => { pieces.push([c, [u / T, 0, (u + len) / T, RH / T], [u / total, 0, (u + len) / total, 1]]); u += len; };
+  for (const f of FOLDS) add([f.at(0, 0), f.at(f.len, 0), f.at(f.len, RH), f.at(0, RH)], f.len);
+  const dx = X1 - 0.03, d0 = DESK.z - DESK.w / 2, d1 = DESK.z + DESK.w / 2;
+  add([[dx, 0, d0], [dx, 0, d1], [dx, RH, d1], [dx, RH, d0]], DESK.w);
+  sheet(pieces, lit(photo(woodImg, '#8a634a'), light, '#d6e2e4'));
+}
+// White walls: the counter side, the window side, and the strips above the glass
+{
+  const wall = (len, spots, holes = []) => paint(1024, Math.round(1024 * RH / len), (c, w, h) => {
+    c.fillStyle = '#a7a19b'; c.fillRect(0, 0, w, h);
+    for (const s of spots) wash(c, s / len * w, h * 0.1, 1.3 / len * w, h * 0.8, '255,222,180', 0.4);
+    for (const [x, ww] of holes) wash(c, x / len * w, h * (1 - 1.65 / RH), ww * 0.75 / len * w, h * 0.42, '255,250,240', 0.45);
+    shade(c, 0, 0, 0, h * 0.25, '22,18,20', 0.7); shade(c, 0, h, 0, h * 0.6, '40,32,30', 0.4); shade(c, 0, 0, w * 0.08, 0, '40,32,30', 0.4); shade(c, w, 0, w * 0.92, 0, '40,32,30', 0.4);
+  });
+  const mat = t => new THREE.MeshBasicMaterial({ map: t, toneMapped: false, side: THREE.DoubleSide });
+  const RL = Z1 + 1, BL = X1 - X0;
+  const R = (z0, z1, y0, y1) => [[[X1, y0, z0], [X1, y0, z1], [X1, y1, z1], [X1, y1, z0]], [(z0 + 1) / RL, y0 / RH, (z1 + 1) / RL, y1 / RH]];
+  sheet([R(-1, 1.75, 2.75, RH), R(1.75, Z1, 0, RH)], mat(wall(RL, [4.2, 6.2])));
+  const B = (x0, x1, y0, y1) => [[[x0, y0, Z1], [x1, y0, Z1], [x1, y1, Z1], [x0, y1, Z1]], [(x0 - X0) / BL, y0 / RH, (x1 - X0) / BL, y1 / RH]];
+  const cuts = WINDOWS.map(([x, w]) => [x - w / 2, x + w / 2]), edges = [X0, ...cuts.flat(), X1];
+  sheet([B(X0, X1, 0, WY[0]), B(X0, X1, WY[1], RH), ...[0, 2, 4, 6].map(i => B(edges[i], edges[i + 1], ...WY))], mat(wall(BL, [], WINDOWS.map(([x, w]) => [x - X0, w]))));
+  sheet([[[[X0, 2.95, Z1], [X0, 2.95, -1.2], [X0, RH, -1.2], [X0, RH, Z1]], [0, 0.6, 1, 1]]], mat(wall(7.2, [2, 5])));
+}
+// Behind the glass: the office on the left, a meeting room on the right, the city outside the windows
+{
+  const back = (img, c, uv, tint, fallback) => sheet([[c, uv]], new THREE.MeshBasicMaterial({ map: photo(img, fallback, THREE.MirroredRepeatWrapping), color: tint, toneMapped: false }));
+  const n = (Z1 + 8) / 7.6;
+  back(officeImg, [[LX0, 0, Z1], [LX0, 0, -8], [LX0, RH, -8], [LX0, RH, Z1]], [0.1, 0.12, 0.1 + n, 0.12 + RH / 5.07], '#cfcac8', '#5a5552');
+  back(meetImg, [[6.2, 0, -4], [6.2, 0, Z1], [6.2, RH, Z1], [6.2, RH, -4]], [-0.13, 0.1, -0.13 + 10 / 6, 0.1 + RH / 4.4], '#d4d8d6', '#8d9490');
+  back(cityImg, [[10, -4.4, 9.5], [-10, -4.4, 9.5], [-10, 8.0, 9.5], [10, 8.0, 9.5]], [0, 0, 1.08, 1], '#e4e0da', '#c9c4ba');
+  sheet([[LX0, X0], [X1, LX1]].map(([a, b]) => [[[a, 0, Z1 + 0.01], [b, 0, Z1 + 0.01], [b, RH, Z1 + 0.01], [a, RH, Z1 + 0.01]]]), new THREE.MeshBasicMaterial({ color: '#77726e', toneMapped: false, side: THREE.DoubleSide }));   // end walls next door: the city stays out of the glass
+  // panes: a faint green tint with slanted reflections; frosted logo on the office side
+  const pane = (len, logo) => paint(1024, 420, (c, w, h) => {
+    c.fillStyle = 'rgba(170,205,196,.10)'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5; i++) { const x = rnd() * w, d = 30 + rnd() * 110, g = c.createLinearGradient(x, 0, x + d, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(235,245,245,${0.05 + rnd() * 0.07})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.save(); c.transform(1, 0, -0.35, 1, h * 0.17, 0); c.fillStyle = g; c.fillRect(x, 0, d, h); c.restore(); }
+    if (logo && logoImg) { const k = w / len; c.globalAlpha = 0.6; const lw = 1.15 * k, lh = lw * 704 / 2360; c.drawImage(logoImg, 3.0 * k, h * 0.44, lw, lh * (420 / (2.95 * k))); }
+  });
+  const glass = t => new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  sheet([[[[X0, 0, Z1], [X0, 0, -1.2], [X0, 2.95, -1.2], [X0, 2.95, Z1]]]], glass(pane(7.2, true)));
+  sheet([[[[X1, 0, -1], [X1, 0, 1.75], [X1, 2.75, 1.75], [X1, 2.75, -1]]]], glass(pane(2.75)));
+  colliders.push({ x0: X0 - 1, x1: X0 + 0.06, z0: -1.4, z1: Z1 }, { x0: X1 - 0.06, x1: X1 + 1, z0: -1.2, z1: Z1 });
+}
+
+// ------------------------------------------------------------ the long display ---
+// Left: welcome. Middle: which part of the portal we are in. Right: the portal screen Faisal is talking about.
+const showTopic = (() => {
+  const TOPICS = { login: ['تسجيل الدخول', 'Sign in'], dash: ['لوحة التحكم', 'Dashboard'], users: ['إدارة المستخدمين', 'Users'], health: ['التأمين الصحي', 'Health'], bulk: ['إضافة جماعية', 'Bulk add'], class: ['تغيير الفئة', 'Class change'], motor: ['المركبات', 'Motor'], claims: ['المطالبات', 'Claims'], finance: ['سجل الحسابات', 'Accounts'] };
+  const order = Object.keys(TOPICS), MW = FOLDS[1].len;
+  const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+  const topic = paint(920, Math.round(920 * SH / MW), () => {});
+  function drawTopic(kind) {
+    const c = topic.image.getContext('2d'), { width: w, height: h } = topic.image, i = order.indexOf(kind);
+    const bg = c.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#4d2be6'); bg.addColorStop(1, '#3414bd'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    if (logoImg) c.drawImage(logoImg, w - 270, 44, 220, 220 * 704 / 2360);
+    c.textAlign = 'center'; c.direction = 'rtl';
+    const name = k => TOPICS[order[(k + order.length) % order.length]][0];
+    const pill = (x0, x1, tx, room, s, on) => {   // the neighbours run off the edge of the screen, but their names stay whole
+      c.fillStyle = on ? '#e9e3ff' : 'rgba(255,255,255,.88)'; rr(c, x0, 158, x1 - x0, 104, 52); c.fill(); if (on) { c.strokeStyle = '#a996ff'; c.lineWidth = 6; c.stroke(); }
+      let f = on ? 46 : 36; do c.font = `${on ? 800 : 600} ${f--}px Tajawal`; while (c.measureText(s).width > room);
+      c.fillStyle = '#34209c'; c.fillText(s, tx, 224);
+    };
+    pill(w / 2 + 214, w + 80, w - 118, 190, name(i - 1)); pill(-80, w / 2 - 214, 118, 190, name(i + 1)); pill(w / 2 - 196, w / 2 + 196, w / 2, 340, name(i), true);
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 34px Tajawal'; c.direction = 'ltr'; c.fillText(TOPICS[kind][1], w / 2, 318);
+    // a phone with the portal's shape: header, a card, a list
+    const pw = 330, ph = 620, x = w / 2 - pw / 2, y = 356;
+    c.save(); c.shadowColor = 'rgba(12,4,60,.5)'; c.shadowBlur = 40; c.fillStyle = '#f4f2fb'; rr(c, x, y, pw, ph, 46); c.fill(); c.restore();
+    c.save(); rr(c, x, y, pw, ph, 46); c.clip(); c.fillStyle = '#6B47F5'; c.fillRect(x, y, pw, 150); c.fillStyle = '#fff'; c.direction = 'rtl'; c.textAlign = 'right'; c.font = '800 32px Tajawal'; c.fillText(TOPICS[kind][0], x + pw - 30, y + 92);
+    for (let k = 0; k < 4; k++) { const yy = y + 176 + k * 104; c.fillStyle = '#fff'; rr(c, x + 22, yy, pw - 44, 86, 18); c.fill(); c.fillStyle = k === i % 4 ? '#6B47F5' : '#d5ccf7'; c.beginPath(); c.arc(x + pw - 64, yy + 43, 21, 0, 7); c.fill(); c.fillStyle = '#c9c4da'; rr(c, x + 100, yy + 24, 120 + k % 2 * 24 - 24, 12, 6); c.fill(); c.fillStyle = '#e2deed'; rr(c, x + 130, yy + 50, 90, 10, 5); c.fill(); }
+    c.restore(); topic.needsUpdate = true;
   }
-  for (const x of [-3.7, -2.5, 4.3]) wash(c, (x - X0) * k, 0, 0.9 * k, h * 0.85, '255,206,150', 0.34, 'lighter');
-  shade(c, 0, h, 0, h * 0.55, '24,14,10', 0.6); shade(c, 0, 0, w * 0.09, 0, '24,14,10', 0.5); shade(c, w, 0, w * 0.93, 0, '24,14,10', 0.45);
-})), XC, RH / 2, Z0);
-// Purple inset behind the screen, lit by the screen and the cove under it
-{
-  const inset = box(5.4, 2.2, 0.05, flat(paint(1024, 420, (c, w, h) => {
-    c.fillStyle = '#33234f'; c.fillRect(0, 0, w, h);
-    wash(c, w / 2, h * 0.47, w * 0.52, h * 0.82, '150,120,235', 0.5);
-    wash(c, w / 2, h, w * 0.55, h * 0.3, '255,190,130', 0.45, 'lighter');
-    shade(c, 0, 0, 0, h * 0.3, '14,8,26', 0.55);
-  })), 0.9, 1.75, Z0 + 0.08, false);
-  const cove = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.035), M.glow); cove.position.set(0.9, 0.66, Z0 + 0.11); scene.add(cove);
-}
-// Right and front walls: warm plaster panels with light washing down
-const plaster = (len, washes, dim) => flat(paint(2048, 690, (c, w, h) => {
-  c.fillStyle = dim ? '#a89684' : '#bcab98'; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 9000; i++) { c.fillStyle = rnd() > 0.5 ? 'rgba(255,245,230,.05)' : 'rgba(70,50,35,.05)'; c.fillRect(rnd() * w, rnd() * h, 3 + rnd() * 16, 2 + rnd() * 4); }
-  for (let i = 0; i < washes; i++) wash(c, (i + 0.5) * w / washes, 0, w / washes * 0.42, h * 0.9, '255,220,175', 0.5);
-  for (let i = 1; i < washes; i++) { c.fillStyle = 'rgba(60,42,30,.35)'; c.fillRect(i * w / washes - 1.5, 0, 3, h); c.fillStyle = 'rgba(255,240,220,.2)'; c.fillRect(i * w / washes + 1.5, 0, 2, h); }
-  shade(c, 0, h, 0, h * 0.5, '40,28,24', 0.5); shade(c, 0, 0, 0, h * 0.08, '40,28,24', 0.35); shade(c, 0, 0, w * 0.1, 0, '40,28,24', 0.4); shade(c, w, 0, w * 0.9, 0, '40,28,24', 0.4);
-  c.fillStyle = '#3a2a20'; c.fillRect(0, h * 0.965, w, h * 0.035);
-}));
-box(0.12, RH, RD, plaster(RD, 4), X1, RH / 2, ZC);
-box(RW, RH, 0.12, plaster(RW, 4, true), XC, RH / 2, Z1);
-// Ceiling: calm plaster, a dark edge, warm downlights and a slot of light by the windows
-{
-  const DOTS = [[-2.4, -1.8], [-0.7, -1.8], [1.0, -1.8], [2.7, -1.8], [-2.4, 2.6], [2.7, 2.6], [-0.7, 4.6], [1.0, 4.6], [3.8, 0.4]];
-  const c = plane(RW, RD, flat(paint(1024, 970, (g, w, h) => {
-    const X = x => (x - X0) / RW * w, Y = z => h - (z - Z0) / RD * h, k = w / RW;
-    g.fillStyle = '#a19990'; g.fillRect(0, 0, w, h);
-    wash(g, X(0.3), Y(0.6), 2.6 * k, 2.4 * k, '255,226,190', 0.3);
-    for (const [x, z] of DOTS) { wash(g, X(x), Y(z), 0.5 * k, 0.5 * k, '255,226,190', 0.3); g.fillStyle = '#4a3f36'; g.beginPath(); g.arc(X(x), Y(z), 0.085 * k, 0, 7); g.fill(); g.fillStyle = '#ffe3b4'; g.beginPath(); g.arc(X(x), Y(z), 0.055 * k, 0, 7); g.fill(); }
-    wash(g, X(X0 + 0.3), Y(ZC), 1.2 * k, 5 * k, '255,176,112', 0.4);
-    shade(g, 0, 0, 0, 1.0 * k, '40,30,24', 0.45); shade(g, 0, h, 0, h - 1.0 * k, '40,30,24', 0.45); shade(g, w, 0, w - 1.0 * k, 0, '40,30,24', 0.45);
-  })), XC, RH, ZC); c.rotation.x = Math.PI / 2;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.022, 8, 64), M.glow); ring.rotation.x = Math.PI / 2; ring.position.set(0.4, 2.82, 0.6); scene.add(ring);   // pendant over the table
-  const rods = new THREE.InstancedMesh(new THREE.BoxGeometry(0.008, RH - 2.82, 0.008), M.mullion, 3), m4 = new THREE.Matrix4();
-  for (let i = 0; i < 3; i++) rods.setMatrixAt(i, m4.makeTranslation(0.4 + Math.cos(i * 2.1) * 0.62, (RH + 2.82) / 2, 0.6 + Math.sin(i * 2.1) * 0.62));
-  rods.computeBoundingSphere(); scene.add(rods);
-}
-// Glass wall with the city on the left
-{
-  const p = new THREE.Mesh(new THREE.PlaneGeometry(RD, RH), flat(skyline()));
-  p.position.set(X0, RH / 2, ZC); p.rotation.y = Math.PI / 2; scene.add(p);
-  const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M.mullion, 8), m4 = new THREE.Matrix4();
-  for (let i = 0; i <= 5; i++) bars.setMatrixAt(i, m4.makeScale(0.07, RH, 0.07).setPosition(X0 + 0.04, RH / 2, Z0 + RD * i / 5));
-  [0.04, RH - 0.06].forEach((y, i) => bars.setMatrixAt(6 + i, m4.makeScale(0.1, 0.1, RD).setPosition(X0 + 0.04, y, ZC)));
-  bars.computeBoundingSphere(); scene.add(bars);
-  colliders.push({ x0: X0 - 1, x1: X0 + 0.1, z0: Z0, z1: Z1 });
-}
-// The big portal screen on the purple inset
-const SCREEN_W = 3.4, SCREEN_H = SCREEN_W * 9 / 16;
-box(SCREEN_W + 0.08, SCREEN_H + 0.08, 0.05, M.bezel, 0.9, 1.8, Z0 + 0.14, false);
-const wallScreen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_W, SCREEN_H), new THREE.MeshBasicMaterial({ map: portal.tex, color: '#dedce6', toneMapped: false }));   // a touch under white: readable, not glaring
-wallScreen.position.set(0.9, 1.8, Z0 + 0.17); scene.add(wallScreen);
-// "Tawuniya Business" sign on the walnut wall
-{
-  // Official Tawuniya A'amal logo (109 x 69)
-  const sign = canvasPlane(1.1, 1.1 * 69 / 109, (c, w, h) => {
-    c.clearRect(0, 0, w, h);
-    if (aamalWhite) c.drawImage(aamalWhite, 0, 0, w, h);
-  }, 1308);
-  sign.position.set(4.3, 2.55, Z0 + 0.12); scene.add(sign);
-}
+  const welcome = paint(1600, 900, (c, w, h) => {
+    c.fillStyle = '#fbfaff'; c.fillRect(0, 0, w, h);
+    if (aamalDark) c.drawImage(aamalDark, 70, 56, 250, 250 * 828 / 1308);
+    const g = c.createLinearGradient(0, 260, 0, 800); g.addColorStop(0, '#f1eefb'); g.addColorStop(1, '#e6e0fa'); c.fillStyle = g; rr(c, 110, 260, w - 220, 540, 36); c.fill();
+    c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = '#34295E'; c.font = '500 74px Tajawal'; c.fillText('حيّاك الله في', w - 180, 392); c.fillStyle = '#5b36ea'; c.font = '800 110px Tajawal'; c.fillText('تعاونية أعمال', w - 180, 512);
+    c.direction = 'ltr'; c.textAlign = 'left'; c.fillStyle = '#34295E'; c.font = '500 50px Tajawal'; c.fillText('Welcome to', 180, 392); c.font = '700 66px Tajawal'; c.fillText("Tawuniya A'amal", 180, 474);
+    c.direction = 'rtl'; c.textAlign = 'right'; c.font = '500 44px Tajawal'; c.fillStyle = '#5E5876'; c.fillText('كل تأمين شركتك في مكان واحد', w - 180, 594);
+    ['الصحة', 'المركبات', 'تأمين عام', 'الحماية والادخار'].forEach((s, i) => { const bw = 290, x = w - 180 - bw - i * (bw + 26.6); c.fillStyle = '#fff'; rr(c, x, 650, bw, 96, 48); c.fill(); c.fillStyle = '#34209c'; c.textAlign = 'center'; c.font = '700 38px Tajawal'; c.fillText(s, x + bw / 2, 712); });
+  });
+  const face = (f, u0, u1, out, map, color) => sheet([[[f.at(u0, SY - SH / 2, out), f.at(u1, SY - SH / 2, out), f.at(u1, SY + SH / 2, out), f.at(u0, SY + SH / 2, out)]]], new THREE.MeshBasicMaterial({ map, color, toneMapped: false }));
+  const [A, B, C] = FOLDS, e = 0.012;   // e = the black line between the three panels
+  face(A, A.len - SW, A.len - e, 0.035, welcome, '#dcdae3'); face(B, e, B.len - e, 0.035, topic, '#e2e0ea'); face(C, e, SW, 0.035, portal.tex, '#dedce6');
+  // Reflection in the polished floor: the same three pictures, tiny and blurred with soft borders, mirrored under the floor and added on top of it
+  const PX = 20, PAD = 0.45, cells = [[A, A.len - SW, SW], [B, 0, B.len], [C, 0, SW]].map(([f, u, w]) => ({ f, u, w })), ch = Math.round((SH + 2 * PAD) * PX);
+  let cw = 0; for (const s of cells) { s.x = cw; cw += Math.round((s.w + 2 * PAD) * PX); }
+  const mirror = paint(cw, ch, () => {}), mc = mirror.image.getContext('2d'), DIM = 0.09, small = document.createElement('canvas');
+  const m = sheet(cells.map(({ f, u, w, x }) => { const y0 = SY - SH / 2 - PAD, y1 = SY + SH / 2 + PAD, a = u - PAD, b = u + w + PAD; return [[f.at(a, -y1, 0.03), f.at(b, -y1, 0.03), f.at(b, -y0, 0.03), f.at(a, -y0, 0.03)], [(x + 0.5) / cw, 1, (x + (w + 2 * PAD) * PX - 0.5) / cw, 0]]; }),
+    new THREE.MeshBasicMaterial({ map: mirror, color: new THREE.Color(DIM, DIM, DIM), blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+  m.renderOrder = -1;
+  return kind => {
+    drawTopic(kind);
+    small.width = cw; small.height = ch; const s = small.getContext('2d'); s.fillStyle = '#000'; s.fillRect(0, 0, cw, ch); s.imageSmoothingQuality = 'high';
+    [welcome.image, topic.image, portal.tex.image].forEach((img, i) => s.drawImage(img, cells[i].x + PAD * PX, PAD * PX, cells[i].w * PX, SH * PX));
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {   // average of shifted copies, across then down: a blur every browser can do
+      mc.globalCompositeOperation = 'source-over'; mc.fillStyle = '#000'; mc.fillRect(0, 0, cw, ch); mc.globalCompositeOperation = 'lighter'; mc.globalAlpha = 1 / 15;
+      for (let k = -7; k <= 7; k++) mc.drawImage(small, k * dx, k * dy);
+      mc.globalAlpha = 1; s.drawImage(mirror.image, 0, 0);
+    }
+    mc.globalCompositeOperation = 'multiply'; const g = mc.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, '#000'); g.addColorStop(0.5, '#777'); g.addColorStop(1, '#fff'); mc.fillStyle = g; mc.fillRect(0, 0, cw, ch);
+    mirror.needsUpdate = true;
+  };
+})();
+portal.onShow = showTopic; showTopic('dash');
 
 // ------------------------------------------------------------------ models ---
 const gltf = new GLTFLoader();
@@ -566,49 +570,104 @@ function fit(root, { len, height }) {
 const draco = new DRACOLoader().setDecoderPath('../vendor/three/libs/draco/gltf/');
 gltf.setDRACOLoader(draco);
 draco.preload();
-// Right wall: a walnut display unit with warm light, a coffee counter, and a panel with the lines of business
+// Ceiling services, rings, discs, frames, counter and kiosk: everything built in code, one mesh per finish
 {
-  const K = kit(scene, { matte: { envMapIntensity: 0.8 } }), wood = '#54483e', dark = '#2a2325', W = 4.94;
-  const shadow = canvasPlane(RD, RH, (c, w, h) => {   // soft shadow round the furniture and a glow above it, over the plaster
-    const X = z => (z - Z0) / RD * w, Y = y => h - y / RH * h, s = (z, y, hw, hh, a, bl) => { c.save(); c.shadowColor = `rgba(24,16,18,${a})`; c.shadowBlur = bl; c.shadowOffsetX = 6000; c.fillRect(X(z - hw) - 6000, Y(y + hh), hw * 2 / RD * w, hh * 2 / RH * h); c.restore(); };
-    s(-0.4, 1.15, 1.3, 1.2, 0.75, 46); s(2.6, 0.45, 1.0, 0.5, 0.75, 46); s(2.6, 1.78, 0.9, 0.52, 0.6, 26);
-    wash(c, X(2.6), Y(2.5), 1.3 / RD * w, 0.5 / RH * h, '255,214,160', 0.35);
-  }, 1024);
-  shadow.rotation.y = -Math.PI / 2; shadow.position.set(W - 0.012, RH / 2, ZC); scene.add(shadow);
-  // display unit: local x runs along the wall, z into the room
-  K.at(W, -0.4, -Math.PI / 2);
-  K.box(2.5, 2.3, 0.03, '#40372f', 0, 1.2, 0.02);
-  for (const x of [-1.24, -0.42, 0.42, 1.24]) K.box(0.035, 2.34, 0.36, wood, x, 1.19, 0.19);
-  for (const y of [0.05, 0.62, 1.16, 1.7, 2.35]) K.box(2.51, 0.035, 0.36, wood, 0, y, 0.19);
-  for (const x of [-0.83, 0, 0.83]) { K.box(0.79, 0.54, 0.02, '#5f5247', x, 0.335, 0.365); K.box(0.16, 0.012, 0.02, '#b99a5e', x, 0.53, 0.38, { finish: 'shiny' }); }   // cupboards
-  for (const y of [1.14, 1.68, 2.33]) K.box(2.42, 0.008, 0.014, '#ffd9a0', 0, y - 0.006, 0.05, { finish: 'glow' });
-  const on = (lx, y, lz = 0.2) => [W - lz, y, -0.4 + lx];   // a spot on the unit in room coordinates
-  const PAL = ['#4b3a86', '#d8d0c2', '#2c2a38', '#8a6fd8', '#a88455', '#e4ddd0', '#39305e'];
-  for (const [lx, y, n] of [[-1.18, 0.64, 9], [0.5, 1.18, 8], [-0.36, 1.72, 7]]) { const [x, yy, z] = on(lx, y); books(K, x, yy, z, -Math.PI / 2, PAL, n); }
-  const vase = (lx, y, col, s = 1) => { const [x, yy, z] = on(lx, y); K.at(x, z, 0, yy); K.lathe([[0.001, 0], [0.05 * s, 0], [0.085 * s, 0.07 * s], [0.07 * s, 0.17 * s], [0.03 * s, 0.24 * s], [0.04 * s, 0.28 * s]], col, 0, 0, 0, { seg: 28 }); };
-  vase(0.0, 0.64, '#b98a6a', 1.2); vase(1.02, 0.64, '#d9d0c0', 1.4); vase(-0.62, 1.18, '#4b3a86', 1.1); vase(0.72, 1.72, '#c9a06a', 1.0);
-  for (const [lx, y, h] of [[0.0, 1.18, 0.26], [-0.16, 1.18, 0.19], [-1.02, 1.72, 0.3], [-0.8, 1.72, 0.22]]) {   // awards: glass-like block on a dark foot
-    const [x, yy, z] = on(lx, y); K.at(x, z, -Math.PI / 2, yy); K.box(0.11, 0.03, 0.08, dark, 0, 0.015, 0); K.box(0.075, h, 0.022, h > 0.24 ? '#b99a5e' : '#9d8be0', 0, 0.03 + h / 2, 0, { finish: 'shiny' });
+  const K = kit(scene, { matte: { envMapIntensity: 0.9 } });
+  // ceiling slab: charcoal, a little warmer above the rings
+  sheet([[[[LX0, RH, LZ0], [LX1, RH, LZ0], [LX1, RH, Z1], [LX0, RH, Z1]]]], flat(paint(1024, 640, (c, w, h) => {
+    const k = w / (LX1 - LX0), X = x => (x - LX0) * k, Y = z => h - (z - LZ0) * k; c.fillStyle = '#232328'; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(0,0,0,.35)'; for (let x = -7; x < 7.5; x += 1.6) c.fillRect(X(x), 0, 5, h);
+    for (const [x, z] of RINGS) wash(c, X(x), Y(z), 1.5 * k, 1.5 * k, '255,190,110', 0.16);
+  }), { side: THREE.DoubleSide }));
+  const D = '#4a4a51', D2 = '#3b3b41', STEEL = '#85858b', RED = '#a8242a';
+  const duct = (x0, z0, x1, z1, w, h, y) => {   // rectangular duct with joints every metre or so
+    const alongZ = x0 === x1, len = Math.abs(alongZ ? z1 - z0 : x1 - x0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; K.at(cx, cz, alongZ ? Math.PI / 2 : 0);
+    K.box(len, h, w, D, 0, y, 0); const n = Math.max(1, Math.round(len / 1.2));
+    for (let i = 0; i <= n; i++) K.box(0.03, h + 0.05, w + 0.05, D2, -len / 2 + len * i / n, y, 0);
+    for (let i = 0; i < n; i += 2) { K.box(0.04, 0.03, w + 0.3, STEEL, -len / 2 + len * (i + 0.5) / n, y - h / 2 - 0.016, 0); for (const s of [-1, 1]) K.cyl(0.006, 0.006, RH - y + h / 2, STEEL, -len / 2 + len * (i + 0.5) / n, (RH + y - h / 2) / 2, s * (w / 2 + 0.12), { seg: 6 }); }
+  };
+  duct(-0.5, -2.6, -0.5, 6, 0.62, 0.34, 3.46); duct(-0.2, 1.5, 5, 1.5, 0.46, 0.28, 3.42); duct(-7.6, 2.1, -0.8, 2.1, 0.42, 0.26, 3.42); duct(3.2, -1.6, 3.2, 1.3, 0.36, 0.24, 3.46); duct(0, 4.5, 5, 4.5, 0.4, 0.26, 3.46);
+  for (const [x0, z0, x1, z1, y, r] of [[-2.6, -1.9, -2.6, 6, 3.6, 0.03], [-2.75, -1.8, -2.75, 6, 3.62, 0.02], [2.3, -2.2, 2.3, 6, 3.62, 0.028], [-4.4, 0.4, 5, 0.4, 3.68, 0.02], [-4.4, 4.9, 5, 4.9, 3.66, 0.025]]) {   // conduits
+    const z = x0 === x1, len = z ? z1 - z0 : x1 - x0; K.at((x0 + x1) / 2, (z0 + z1) / 2); K.cyl(r, r, len, D2, 0, y, 0, { seg: 8, ...(z ? { rx: Math.PI / 2 } : { rz: Math.PI / 2 }) });
   }
-  for (const lx of [1.0, 0.98]) { const [x, yy, z] = on(lx, lx === 1 ? 1.18 : 1.72); K.at(x, z, -Math.PI / 2, yy); K.box(0.3, 0.22, 0.02, lx === 1 ? '#d8d0c2' : dark, 0, 0.115, -0.03, { rx: -0.12 }); K.box(0.25, 0.17, 0.004, lx === 1 ? '#6B47F5' : '#c9a06a', 0, 0.116, -0.0185, { rx: -0.12 }); }
-  // coffee counter
-  K.at(W, 2.6, -Math.PI / 2);
-  K.box(1.9, 0.86, 0.46, wood, 0, 0.45, 0.25); K.box(1.96, 0.04, 0.52, '#cfc6b8', 0, 0.9, 0.27, { r: 0.012 }); K.box(1.86, 0.05, 0.4, dark, 0, 0.03, 0.24);
-  for (const x of [-0.63, 0, 0.63]) { K.box(0.61, 0.74, 0.015, '#5f5247', x, 0.47, 0.485); K.box(0.012, 0.16, 0.02, '#b99a5e', x + 0.25, 0.68, 0.5, { finish: 'shiny' }); }
-  K.box(0.3, 0.36, 0.34, dark, 0.62, 1.1, 0.24, { r: 0.025 }); K.box(0.24, 0.05, 0.12, '#a9abb0', 0.62, 1.2, 0.44, { finish: 'shiny' }); K.cyl(0.02, 0.02, 0.05, '#a9abb0', 0.62, 1.16, 0.45, { finish: 'shiny' }); K.box(0.24, 0.02, 0.14, '#a9abb0', 0.62, 0.935, 0.44, { finish: 'shiny' }); K.cyl(0.035, 0.027, 0.07, '#e4ddd0', 0.62, 0.98, 0.44); K.box(0.012, 0.012, 0.004, '#8a6fd8', 0.7, 1.24, 0.415, { finish: 'glow' });
-  for (let i = 0; i < 4; i++) K.cyl(0.036, 0.028, 0.06, '#e4ddd0', 0.32, 0.95 + i * 0.022, 0.2 + (i % 2) * 0.004);
-  coffeeSet(K, W - 0.28, 0.92, 2.55, -0.9); tableLamp(K, W - 0.2, 0.92, 1.88, '#8a6a4a', '#ffdca8');
-  framed(scene, K, 1.72, 0.97, (c, w, h) => {
-    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#5a3fd0'); g.addColorStop(1, '#2d1d6a'); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    c.fillStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.ellipse(w * 0.15, h, w * 0.5, h * 0.5, -0.3, 0, 7); c.fill();
-    c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = '#fff'; c.font = '800 60px Tajawal'; c.fillText('كل تأمين شركتك في مكان واحد', w - 60, h * 0.25);
-    ['الصحة', 'المركبات', 'تأمين عام', 'الحماية والادخار'].forEach((s, i) => {
-      const bw = (w - 120 - 36) / 2, x = w - 60 - bw - (i % 2) * (bw + 36), y = h * 0.37 + (i >> 1) * h * 0.27; c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.roundRect(x, y, bw, h * 0.21, 20); c.fill();
-      c.fillStyle = '#cdbcff'; c.beginPath(); c.arc(x + bw - 52, y + h * 0.105, 16, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '700 50px Tajawal'; c.fillText(s, x + bw - 92, y + h * 0.135);
-    });
-  }, W - 0.02, 1.8, 2.6, -Math.PI / 2, { frame: '#2a2325', px: 1024 });
+  // red sprinkler pipe: follows the folds of the wall, then crosses the room
+  const pipe = (a, b, r = 0.026) => {
+    const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+    K.at(0, 0); K.cyl(r, r, len, RED, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, { seg: 10, rx: e.x, ry: e.y, rz: e.z }); K.ball(r * 1.35, RED, ...b);
+  };
+  {
+    const [A, B, C] = FOLDS, y = 3.2, run = [A.at(0.1, y, 0.09), A.at(A.len, y, 0.1), B.at(B.len, y, 0.1), C.at(C.len - 0.9, y, 0.1), [3.95, y, 1.0], [3.95, y, 5.9]];
+    for (let i = 1; i < run.length; i++) pipe(run[i - 1], run[i]);
+    pipe([-1.35, y, -2.5], [-1.35, y, 5.9]); pipe([-1.35, y, 3.9], [3.95, y, 3.9], 0.02);
+    for (const [x, z] of [[-1.35, -0.6], [-1.35, 2.7], [1.2, 3.9], [3.95, 2.4]]) { pipe([x, y, z], [x, 3.1, z], 0.012); K.at(x, z); K.cyl(0.03, 0.012, 0.012, '#c9c9cc', 0, 3.09, 0, { finish: 'shiny', seg: 12 }); }
+  }
+  // air diffusers: white dishes of rings under the ducts
+  for (const [x, z, y] of [[-0.5, -1.2, 3.24], [-0.5, 3.0, 3.24], [2.5, 1.5, 3.24], [-3.6, 2.1, 3.24], [3.2, -0.7, 3.3], [2.2, 4.5, 3.28]]) {
+    K.at(x, z); K.lathe([[0.31, 0.06], [0.315, 0.02], [0.3, 0], [0.235, 0.045], [0.215, 0.045]], '#e2dfda', 0, y, 0, { seg: 40 }); K.lathe([[0.215, 0.02], [0.2, 0], [0.13, 0.045], [0.11, 0.045]], '#e2dfda', 0, y, 0, { seg: 40 }); K.lathe([[0.11, 0.02], [0.095, 0.0], [0.05, -0.008], [0.001, -0.01]], '#e2dfda', 0, y, 0, { seg: 40 }); K.cyl(0.27, 0.2, 0.06, '#1b1b1e', 0, y + 0.08, 0, { seg: 32 });
+  }
+  // purple acoustic discs
+  for (const [x, z, r, y] of [[-3.3, -0.7, 0.72, 3.12], [-1.55, -1.75, 0.42, 3.06], [1.3, -1.85, 0.46, 3.1], [3.9, -0.1, 0.6, 3.02], [-2.9, 1.5, 0.5, 3.14], [0.75, 1.3, 0.55, 3.08], [2.5, 2.3, 0.6, 3.1], [-1.2, 4.7, 0.62, 3.1], [1.7, 4.9, 0.5, 3.05]]) {
+    K.at(x, z); K.cyl(r, r, 0.045, '#a68fcb', 0, y, 0, { seg: 48 }); K.cyl(r - 0.004, r - 0.004, 0.012, '#6d6080', 0, y + 0.028, 0, { seg: 48 }); for (let i = 0; i < 3; i++) K.cyl(0.003, 0.003, RH - y, STEEL, Math.cos(i * 2.09) * r * 0.7, (RH + y) / 2, Math.sin(i * 2.09) * r * 0.7, { seg: 4 });
+  }
+  // ring lights: bronze band outside, warm strip inside
+  for (const [x, z, y, r] of RINGS) {
+    K.at(x, z); K.cyl(r + 0.02, r + 0.02, 0.055, '#6f5a3c', 0, y + 0.02, 0, { seg: 72, open: true }); K.add(new THREE.TorusGeometry(r, 0.017, 8, 72), '#ffdb9a', 0, y, 0, { rx: Math.PI / 2, finish: 'glow' }); K.cyl(r - 0.012, r - 0.012, 0.03, '#ffc774', 0, y + 0.022, 0, { seg: 72, open: true, finish: 'glow' });
+    for (let i = 0; i < 3; i++) K.cyl(0.0025, 0.0025, RH - y, STEEL, Math.cos(i * 2.09) * r, (RH + y) / 2, Math.sin(i * 2.09) * r, { seg: 4 });
+  }
+  // small cone pendants
+  for (const [x, z] of [[0.5, -0.8], [-2.2, 4.3], [3.0, 0.7]]) { K.at(x, z); K.cyl(0.004, 0.004, RH - 3.16, D2, 0, (RH + 3.16) / 2, 0, { seg: 5 }); K.lathe([[0.02, 0.2], [0.045, 0.17], [0.075, 0.0], [0.07, 0.0], [0.04, 0.16]], '#e4e0d8', 0, 2.98, 0, { seg: 24 }); K.cyl(0.05, 0.05, 0.004, '#ffe6bd', 0, 3.02, 0, { finish: 'glow' }); }
+  // halo round each ring, and its soft reflection in the floor
+  {
+    const tex = paint(128, 128, (c, w) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, w); const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#000'); g.addColorStop(0.38, '#1a0f04'); g.addColorStop(0.64, '#c98a3c'); g.addColorStop(0.7, '#a86f2c'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
+    const flatRings = (sign, k) => sheet(RINGS.map(([x, z, y, r]) => { const s = r * 1.5; return [[[x - s, sign * y, z + s], [x + s, sign * y, z + s], [x + s, sign * y, z - s], [x - s, sign * y, z - s]]]; }), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(k, k, k), blending: THREE.AdditiveBlending, transparent: sign > 0, depthTest: sign > 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+    flatRings(1, 0.2); flatRings(-1, 0.3).renderOrder = -1;
+  }
+
+  // skirting along the folds, black frames round the screens
+  for (const f of FOLDS) { K.at(f.x, f.z, f.ry); K.box(f.len, 0.1, 0.02, '#d9d4ca', f.len / 2, 0.05, 0.012); }
+  { const [A, B, C] = FOLDS, B0 = '#141416';
+    for (const [f, u0, u1] of [[A, A.len - SW - 0.02, A.len], [B, 0, B.len], [C, 0, SW + 0.02]]) { K.at(f.x, f.z, f.ry); K.box(u1 - u0, SH + 0.05, 0.03, B0, (u0 + u1) / 2, SY, 0.016); }
+    // fire call point, sounder and switches on the walnut
+    K.at(C.x, C.z, C.ry); K.box(0.1, 0.1, 0.03, '#b3262b', C.len - 0.75, 1.35, 0.02); K.box(0.06, 0.05, 0.006, '#e8e4da', C.len - 0.75, 1.35, 0.037); K.box(0.085, 0.085, 0.012, '#dedbd4', C.len - 0.79, 1.14, 0.01); K.box(0.085, 0.085, 0.012, '#dedbd4', C.len - 0.69, 1.14, 0.01); K.cyl(0.05, 0.055, 0.05, '#b3262b', C.len - 0.75, 2.75, 0.03, { rx: Math.PI / 2 });
+    K.at(A.x, A.z, A.ry); K.box(0.085, 0.085, 0.012, '#dedbd4', 0.35, 1.2, 0.01); }
+  // glass partitions: slim black rails and patch fittings; window frames
+  const F = '#17171a', skirt = '#d9d4ca';
+  K.at(0, 0);
+  for (const [x, z0, z1, top] of [[X0, -1.2, Z1, 2.95], [X1, -1, 1.75, 2.75]]) {
+    const len = z1 - z0, cz = (z0 + z1) / 2; K.box(0.05, 0.07, len, F, x, 0.035, cz); K.box(0.05, 0.05, len, F, x, top, cz);
+    for (let i = 1, n = Math.round(len / 1.3); i < n; i++) K.box(0.012, top, 0.008, '#8fa8a2', x, top / 2, z0 + len * i / n);
+  }
+  for (const z of [0.02, 0.98]) for (const s of [-1, 1]) { K.cyl(0.012, 0.012, 1.0, '#b9bbc0', X1 + s * 0.05, 1.15, z + 0.02, { finish: 'shiny' }); for (const y of [0.75, 1.55]) K.box(0.05, 0.02, 0.02, '#b9bbc0', X1 + s * 0.025, y, z + 0.02, { finish: 'shiny' }); }   // door pulls
+  for (const [x, w] of WINDOWS) {
+    for (const [ww, hh, xx, yy] of [[w + 0.1, 0.06, x, WY[0]], [w + 0.1, 0.06, x, WY[1]], [0.06, WY[1] - WY[0], x - w / 2, (WY[0] + WY[1]) / 2], [0.06, WY[1] - WY[0], x + w / 2, (WY[0] + WY[1]) / 2], [0.05, WY[1] - WY[0], x, (WY[0] + WY[1]) / 2]]) K.box(ww, hh, 0.1, F, xx, yy, Z1);
+    K.box(w + 0.16, 0.03, 0.2, '#d9d4ca', x, WY[0] - 0.045, Z1 - 0.08);
+  }
+  K.box(X1 - X0, 0.1, 0.02, skirt, (X0 + X1) / 2, 0.05, Z1 - 0.012); for (const [a, b] of [[1.75, DESK.z - DESK.w / 2], [DESK.z + DESK.w / 2, Z1]]) K.box(0.02, 0.1, b - a, skirt, X1 - 0.012, 0.05, (a + b) / 2);
+
+  // reception counter: a white frame with a walnut-tone front, screen, tablet and cups. Local x runs along the wall, z into the room
+  K.at(X1, DESK.z, -Math.PI / 2);
+  const WH = '#e0dcd5';
+  K.box(2.2, 0.06, 0.62, WH, 0, 1.03, 0.34, { r: 0.01 }); for (const s of [-1, 1]) K.box(0.06, 1.0, 0.62, WH, s * 1.07, 0.5, 0.34); K.box(2.08, 0.94, 0.03, '#6d4d38', 0, 0.5, 0.3);
+  for (let i = 0; i < 26; i++) K.box(0.05, 0.94, 0.018, i % 3 ? '#7a5740' : '#83604a', -1.0 + i * 0.08, 0.5, 0.322);
+  K.box(0.54, 0.33, 0.022, '#1a1a1d', 0.25, 1.34, 0.26); K.box(0.05, 0.14, 0.03, '#b9bbc0', 0.25, 1.13, 0.24, { finish: 'shiny' }); K.box(0.2, 0.012, 0.16, '#b9bbc0', 0.25, 1.067, 0.26, { finish: 'shiny' });
+  K.box(0.42, 0.012, 0.13, '#d9d9dc', 0.25, 1.068, 0.47); K.box(0.21, 0.02, 0.28, '#5b46b8', -0.3, 1.07, 0.38, { ry: 0.2 }); K.box(0.21, 0.012, 0.28, '#efece6', -0.29, 1.086, 0.38, { ry: 0.05 });
+  for (let i = 0; i < 3; i++) K.box(0.1, 0.21, 0.006, ['#6B47F5', '#f0edf8', '#6B47F5'][i], 0.78 + i * 0.012, 1.17, 0.3 + i * 0.03, { rx: -0.22 });
+  { const s = picture(0.51, 0.3, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#6B47F5'); g.addColorStop(1, '#2d1d7a'); c.fillStyle = g; c.fillRect(0, 0, w, h); if (aamalWhite) c.drawImage(aamalWhite, w * 0.32, h * 0.3, w * 0.36, w * 0.36 * 828 / 1308); }, 384); s.rotation.y = -Math.PI / 2; s.position.set(X1 - 0.273, 1.34, DESK.z + 0.25); scene.add(s); }
+  coffeeSet(K, X1 - 0.36, 1.06, DESK.z - 0.72, -0.9);
+  colliders.push({ x0: X1 - 0.66, x1: X1 + 1, z0: DESK.z - 1.1, z1: DESK.z + 1.1 }); contact(X1 - 0.33, DESK.z, 0.32, 1.1, 0.6, 50);
+
+  // touch kiosk: a tall phone on a steel plate, by the glass
+  const KX = -3.95, KZ = 0.75, KR = Math.PI / 2 - 0.12;
+  K.at(KX, KZ, KR); K.box(1.0, 2.05, 0.09, '#1a1a1d', 0, 1.08, 0, { r: 0.04 }); K.box(1.03, 0.03, 0.5, '#8b8d92', 0, 0.015, 0, { finish: 'shiny' }); K.box(0.6, 0.06, 0.12, '#1a1a1d', 0, 0.045, 0);
+  const ks = picture(0.9, 1.9, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f6f4fd'); g.addColorStop(1, '#d9d0fa'); c.fillStyle = '#1a1a1d'; c.fillRect(0, 0, w, h); c.fillStyle = g; c.beginPath(); c.roundRect(0, 0, w, h, 34); c.fill();
+    if (aamalDark) c.drawImage(aamalDark, w * 0.27, h * 0.06, w * 0.46, w * 0.46 * 828 / 1308);
+    c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = '#34295E'; c.font = '800 54px Tajawal'; c.fillText('خدمات شركتك', w / 2, h * 0.285);
+    ['الوثائق', 'التعديلات', 'المطالبات', 'سجل الحسابات', 'إدارة المستخدمين'].forEach((s, i) => { const y = h * (0.34 + i * 0.112); c.fillStyle = i ? '#ffffff' : '#6B47F5'; c.beginPath(); c.roundRect(46, y, w - 92, h * 0.092, 24); c.fill(); c.fillStyle = i ? '#34295E' : '#fff'; c.font = '700 44px Tajawal'; c.fillText(s, w / 2, y + h * 0.058); });
+  }, 512);
+  ks.material.color.set('#dcdae4'); ks.position.set(KX + Math.sin(KR) * 0.047, 1.08, KZ + Math.cos(KR) * 0.047); ks.rotation.y = KR; scene.add(ks);
+  colliders.push({ x0: X0 - 1, x1: KX + 0.25, z0: KZ - 0.52, z1: KZ + 0.52 }); contact(KX, KZ, 0.24, 0.52, 0.65, 45);
   K.build();
-  for (const [z0, z1, d] of [[-1.67, 0.87, 0.4], [1.6, 3.6, 0.55]]) { colliders.push({ x0: W - d, x1: W, z0, z1 }); contact(W - d / 2, (z0 + z1) / 2, d / 2, (z1 - z0) / 2, 0.6, 50); }
 }
 // Furniture: one download per file, a copy at each spot [x, z, rotation (deg), size, collider half-size]
 async function prop(file, spots, tint, gloss = 0.7) {
@@ -619,7 +678,7 @@ async function prop(file, spots, tint, gloss = 0.7) {
     holder.position.set(x, 0, z); holder.rotation.y = deg * Math.PI / 180;
     await renderer.compileAsync(holder, camera, scene).catch(() => {});
     scene.add(holder);
-    if (hx) colliders.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz });
+    if (hx) colliders.push({ x0: x - hx < X0 + 0.5 ? X0 - 1 : x - hx, x1: x + hx > X1 - 0.5 ? X1 + 1 : x + hx, z0: z - hz, z1: z + hz > Z1 - 0.5 ? Z1 + 1 : z + hz });   // against a wall: solid all the way through it, so nobody lands behind
     const b = new THREE.Box3().setFromObject(holder), s = b.getSize(new THREE.Vector3()), m = b.getCenter(new THREE.Vector3());
     if (file === 'plant') contact(m.x, m.z, 0.22, 0.22, 0.5, 45);
     else if (file === 'coffee_table') { contact(m.x, m.z, s.x * 0.42, s.z * 0.42, 0.42, 50); contact(m.x, m.z, s.x * 0.25, s.z * 0.25, 0.3, 30); }
@@ -659,7 +718,8 @@ addEventListener('pointermove', e => {
 });
 function collide(x, z) {
   const R = 0.28;
-  x = Math.max(-4.15, Math.min(4.65, x)); z = Math.max(-2.6, Math.min(5.6, z));   // inside the lounge walls
+  x = Math.max(-4.15, Math.min(4.65, x)); z = Math.min(5.6, z);   // inside the lounge walls
+  for (const f of FOLDS) { const d = (x - f.x) * f.nx + (z - f.z) * f.nz; if (d < 0.4) { x += f.nx * (0.4 - d); z += f.nz * (0.4 - d); } }   // and in front of the display wall
   for (let k = 0; k < 2; k++) for (const b of colliders) {
     const cx = Math.max(b.x0, Math.min(b.x1, x)), cz = Math.max(b.z0, Math.min(b.z1, z));
     const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz);
@@ -782,9 +842,9 @@ await Promise.all(CHARACTERS.map(loadCharacter)).catch(e => console.warn('Adviso
 goBtn.disabled = goVRBtn.disabled = false;
 statusEl.textContent = 'جاري تحميل الأثاث…';
 Promise.all([
-  prop('sofa', [[-2.9, 1.2, 90, { len: 2.4 }, 0.5, 1.2]], '#e6dbcd', 1),
-  prop('coffee_table', [[0.4, 0.6, 0, { len: 1.0 }, 0.5, 0.5]], '#d2c6b8', 1),
-  prop('plant', [[4.4, -2.5, 0, { height: 1.7 }, 0.35, 0.35], [-3.8, -2.5, 140, { height: 1.5 }, 0.35, 0.35], [4.4, 5.4, 250, { height: 1.4 }, 0.35, 0.35]], '#d8d0c4'),
+  prop('sofa', [[-3.75, 3.4, 90, { len: 2.2 }, 0.5, 1.1]], '#cfc4d6', 1),
+  prop('coffee_table', [[-2.45, 3.4, 0, { len: 0.9 }, 0.45, 0.45]], '#d2c6b8', 1),
+  prop('plant', [[-4.0, -0.55, 0, { height: 1.7 }, 0.3, 0.3], [4.36, 1.62, 140, { height: 1.5 }, 0.3, 0.3], [4.45, 5.45, 250, { height: 1.5 }, 0.3, 0.3], [-3.95, 5.4, 60, { height: 1.4 }, 0.3, 0.3]], '#d8d0c4'),
 ]).catch(e => console.warn('Some models failed', e)).then(() => { statusEl.textContent = ''; });
 function begin() {
   document.getElementById('start').style.display = 'none';
@@ -832,7 +892,7 @@ const xr = xrControls({
   onHover: (tg, down) => { for (const p of portals) p.setHover(p === tg); vr.setHover(tg?.go ? null : tg, down); },
   press: tg => tg.go ? tg.go() : vr.press(tg),
 });
-window.__business = { vr, xr, portal, player, CHARACTERS, startDialog, goTo, setYaw: v => { yaw = v; }, setPitch: v => { pitch = v; } };   // test hook
+window.__business = { vr, xr, portal, player, CHARACTERS, collide, startDialog, goTo, setYaw: v => { yaw = v; }, setPitch: v => { pitch = v; } };   // test hook
 
 // ------------------------------------------------------------------- loop ---
 const clock3 = new THREE.Clock();
